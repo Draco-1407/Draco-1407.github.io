@@ -733,7 +733,7 @@ const tabsOnN=p=>{let n=0;for(let k=1;k<=NT;k++)if(tabOn(p,k))n++;return n};
 const profOf=p=>(p&&profiles.find(x=>x.id===p.profile))||defProf();
 async function loadProfiles(){try{profiles=await rpc("ugc_dash_profiles",{})||[];renderProfiles();renderPhones();renderPP()}catch(e){}}
 // Start needs a game link in the phone's profile: the first profile without one is opened (false = don't start)
-async function gameReady(ids){if(!profiles.length)await loadProfiles();
+async function gameReady(ids){try{await loadProfiles()}catch(e){}   // (fresh: the link may have been changed on another computer)
   const bad=ids.map(id=>profOf(phones.get(id))).find(pr=>pr&&!pr.game_url);if(!bad)return true;
   await loadProfiles();const b2=profiles.find(x=>x.id===bad.id);if(b2&&b2.game_url)return true;
   toast(`Profile "${bad.name}" has no game link yet - paste it there first`);openProfiles(bad.id);setTimeout(()=>$("prGame").focus(),80);return false}
@@ -747,8 +747,11 @@ async function watchThumbs(){
   const ids=[...new Set([...vis,...(ppId?[ppId]:[])])].filter(isOn);if(!ids.length)return;
   const key=ids.sort().join(",");const fresh=key!==lastVis;lastVis=key;
   try{const r=await rpc("ugc_dash_watch",{p_thumbs:ids,p_since:fresh||!thumbSince?null:iso(thumbSince-3)});
-    thumbSince=r.now;for(const f of r.frames)frames.set(f.id,f);if(r.frames.length){renderPhones();renderPP()}}catch(e){}
+    thumbSince=r.now;for(const f of r.frames)frames.set(f.id,f);if(r.frames.length){renderPhones();renderPP()}
+    // a phone on screen has no picture yet (it sends one at its next report, 5 - 30 s): look again in 3 s, not 10
+    clearTimeout(thumbSoon);if(ids.some(id=>!frames.has(id))&&thumbTries<12){thumbTries++;thumbSoon=setTimeout(watchThumbs,3000)}else if(!ids.some(id=>!frames.has(id)))thumbTries=0}catch(e){}
 }
+let thumbSoon=null,thumbTries=0;
 let liveSince=null,liveT=null;
 async function watchLive(){
   clearTimeout(liveT);if(!liveId)return;
