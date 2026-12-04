@@ -409,7 +409,7 @@ html{-webkit-text-size-adjust:100%}
             <label>Executor <input id="prExec" maxlength="40" placeholder="Arceus X">
               <span class="note">The name of the executor the clones are made from (a label for you).</span></label>
             <label>Clone set (GitHub release) <input id="prRel" maxlength="60" spellcheck="false" placeholder="clones">
-              <span class="note">The tag of the release in your GitHub repo that holds this profile's clone APKs. Set Up Clones installs every clone in it. A phone that has another set needs Set Up Clones again.</span></label>
+              <span class="note">The tag of the release in your GitHub repo that holds this profile's clone APKs. Change it and Save: it asks, then the online phones install the new set, log the accounts in, remove the old set and set everything up again by themselves.</span></label>
             <label class="wide">Autoexec folder <span class="prdir"><span class="axpre">/sdcard/</span><input id="prDir" spellcheck="false" placeholder="Arceus X/Autoexec"></span>
               <span class="note">The executor's auto-run folder on the phone. This profile's scripts are put there.</span></label>
             <label class="prtick"><span class="tickrow"><input type="checkbox" id="prPriv"> Use private server</span>
@@ -820,9 +820,26 @@ $("stopBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
   const c=await askStop(ids.length===1?pname(ids[0]):ids.length+" phones");if(!c)return;
   if(await setFarm(ids,false,c==="leave",true)){sel.clear();save();renderAll()}};
+// another clone set for these phones (profile Save / phones moved to a profile): asks, then runs Set Up Clones on the
+// online ones - it installs the new set, logs the accounts in, removes the old set once the new one works, sets up again
+async function cloneSwitch(ids,rel,pre=""){
+  const on=ids.filter(id=>!isUg(id)&&isOn(id)),off=ids.length-on.length;
+  if(!on.length){toast(`${pre}the phones that need the clone set "${rel}" are offline - press Set Up Clones on them when they are back`.replace(/^t/,pre?"t":"T"));return}
+  const msg=`Change to the clone set "${rel}" now on ${plural(on.length,"online phone")}?\n\n`+
+    `1. Axiom: updated if a newer one is on GitHub (signed differently: removed, installed again and logged in again)\n`+
+    `2. The clones of "${rel}" are downloaded and installed - each download is deleted right after\n`+
+    `3. The tabs open and go to their places\n4. The accounts are logged in on the new clones\n`+
+    `5. The old set's apps are removed - only once the new clones work (no room for both: the old set goes first)\n`+
+    `6. Set up again: permissions, Termux:Boot, the orientation controller, MT Manager's background rule, the Autoexec scripts, the light settings\n`+
+    `7. With Start on, the tabs join the game again\n\nTermux, Termux:Boot and Axiom are never removed. Hands off on those phones' tabs while it runs - every step shows on the phone's card.`+
+    (off?`\n\n${plural(off,"phone")} that need${off===1?"s":""} it ${off===1?"is":"are"} offline: press Set Up Clones on ${off===1?"it":"them"} later.`:"");
+  if(!await ask(msg,"Yes, change now")){toast(`Not changed - press Set Up Clones on those phones when you want the clone set "${rel}"`);return}
+  try{const n=await rpc("ugc_axiom_request",{p_ids:on});if(n)addJob(`Clone set "${rel}"`,"ax",Object.fromEntries(on.map(id=>[id,pname(id)])));
+    toast(n?`Changing the clone set on ${plural(n,"phone")} - the steps show on each card`:"Set Up Clones is already running on those phones - press it again when it is done");axLoad().then(renderPhones)}
+  catch(e){toast("Couldn't start - "+e.message)}}
 $("clonesBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
-  const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Install Axiom (from your GitHub releases)\n2. Log in to your Axiom account - the one-time code comes from the Discord bot (keep discord.com open in Opera with the "UgPhone Axiom codes" script); one code is shared by all phones for 20 minutes\n3. Go to the home screen\n4. Download + install the clone APKs from your release "clones" (ones already installed from the same file are skipped)\n5. Open the clones\n6. Arrange them (5 top, 5 bottom)\n7. Done`;
+  const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Install Axiom (from your GitHub releases)\n2. Log in to your Axiom account - the one-time code comes from the Discord bot (keep discord.com open in Opera with the "UgPhone Axiom codes" script); one code is shared by all phones for 20 minutes\n3. Go to the home screen\n4. Download + install the clone APKs of the phone's profile's clone set (ones already installed from the same file are skipped; each download is deleted after)\n5. Open the clones\n6. Arrange them (5 top, 5 bottom)\n7. Clones installed now: their accounts are logged in\n8. Another set was on the phone: its apps are removed once the new clones work\n9. Set up again: permissions, Termux:Boot, the orientation controller, the Autoexec scripts`;
   if(!await ask(msg,"Yes, start"))return;
   try{const n=await rpc("ugc_axiom_request",{p_ids:ids});if(n)addJob("Set Up Clones","ax",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");axLoad().then(renderPhones)}catch(e){toast("Couldn't start - "+e.message)}
   sel.clear();save();renderPhones()};
@@ -843,7 +860,9 @@ $("updBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
       else per.push(`${nm}: up to date`)}
     if(!todo.length){await ask("Nothing newer on GitHub.\n\n"+per.join("\n")+(notInst?"\n\n(Some clones of the profile's clone set are not installed at all - Set Up Clones installs them.)":""),"OK");return}
     const msg=`Update apps on ${todo.length} phone(s)?\n\n${per.join("\n\n")}\n\nWhile it runs it is hands off on those phones' tabs (like Set Up Clones). A clone that is updated is closed and opened again; Start puts it back in the game. `+
-      `If a new clone file is a different build (signed differently), its old app has to be removed first - that tab is then logged in again from its saved account.`;
+      `If a new clone file is a different build (signed differently), its old app has to be removed first - that tab is then logged in again from its saved account. `+
+      `Axiom signed differently: removed, installed again, logged in again (code from the Discord helper), then the tabs reopen.\n\n`+
+      `Every download is deleted once installed, an app replaced by another one is removed, and everything is set up again: permissions, Termux:Boot, the orientation controller, MT Manager's background rule, the Autoexec scripts. Termux and Termux:Boot are never removed.`;
     if(!await ask(msg,"Yes, update"))return;
     await send("apps-update",todo,"Update Apps");sel.clear();save();renderPhones()}
   finally{delete btn.dataset.busy;btn.disabled=false}};
@@ -1064,8 +1083,10 @@ $("prForm").addEventListener("submit",async e=>{e.preventDefault();
       if(old.cpu_pct!==+cp)ch.push("the new CPU per tab applies in about 15 s");if((old.ram_mb||0)!==ram)ch.push(ram?"tabs over the new RAM limit for 3 minutes are restarted (with Start on)":"no RAM limit now");if(old.autoexec_dir!==dir)ch.push("the scripts move to the new folder in 5 - 30 s");
       if((old.tabs_off||[]).join()!==toff.join())ch.push("tabs switched off are closed, tabs switched on are opened by Start (a phone's own switches stay)");
       if((old.private_server!==false)!==priv)ch.push(priv?"tabs join their own private server from their next join":"tabs join the game publicly from their next join");
-      if((old.clone_release||"clones")!==rel)ch.push(`its phones need Set Up Clones again to get the clone set "${rel}"`)}
-    toast(old?"Profile saved"+(ch.length?" - "+ch.join("; "):""):`Profile "${name}" made - add its scripts, then put phones on it`)}
+      }
+    toast(old?"Profile saved"+(ch.length?" - "+ch.join("; "):""):`Profile "${name}" made - add its scripts, then put phones on it`);
+    // a new clone set: the phones of this profile that don't have it yet change to it (after asking)
+    if(old&&(old.clone_release||"clones")!==rel){const ids=prPhonesOf(old).filter(p=>((p.info||{}).clone_set||"")!==rel).map(p=>p.id);if(ids.length)await cloneSwitch(ids,rel,"Profile saved - ")}}
   catch(err){toast("Couldn't save - "+err.message)}});
 $("prCopy").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||!await prLeaveOk())return;
   let n=(p.name+" copy").slice(0,60),i=2;while(profiles.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=(p.name.slice(0,50)+" copy "+i++);
@@ -1082,7 +1103,9 @@ $("prAssign").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),ids=prTic
   if(!await ask(`Put ${plural(mv.length,"phone")} on the profile "${p.name}"?\nThey follow its game link, CPU per tab and scripts by themselves.`+(on?`\n\n${on} of them ${on===1?"has":"have"} Start on: ${on===1?"its":"their"} tabs move to this profile's game.`:""),"Yes, move"))return;
   try{await rpc("ugc_dash_profile_assign",{p_ids:mv,p_profile:p.id});for(const id of mv){const ph=phones.get(id);if(ph)ph.profile=p.id}sel.clear();save();await loadProfiles();loadSummary();
     const oth=mv.filter(id=>{const cs=((phones.get(id)||{}).info||{}).clone_set;return cs!==undefined&&cs!==p.clone_release}).length;
-    toast(`${plural(mv.length,"phone")} moved to "${p.name}"`+(oth?` - ${oth} of them ${oth===1?"does":"do"} not have its clone set "${p.clone_release}" yet: run Set Up Clones on ${oth===1?"it":"them"}`:""))}
+    toast(`${plural(mv.length,"phone")} moved to "${p.name}"`);
+    const othIds=mv.filter(id=>((phones.get(id)||{}).info||{}).clone_set!==undefined&&((phones.get(id)||{}).info||{}).clone_set!==(p.clone_release||"clones"));
+    if(othIds.length)await cloneSwitch(othIds,p.clone_release||"clones",`${plural(mv.length,"phone")} moved - `)}
   catch(err){toast("Couldn't move the phones - "+err.message)}};
 document.addEventListener("keydown",async e=>{if(e.key==="Escape"&&prOpen&&!document.querySelector(".modal.show")&&await prLeaveOk())closeProfiles()});
 if(location.hash==="#profiles")setTimeout(()=>openProfiles(),700);
