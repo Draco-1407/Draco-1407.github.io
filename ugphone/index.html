@@ -916,7 +916,7 @@ let stOpen=false,stDays=7,stData=null,stTimer=null,stHover=null;
 function openStats(){if(ppId)closePhone();if(prOpen)closeProfiles();stOpen=true;history.replaceState(null,"","#stats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
-  $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stLoad();clearInterval(stTimer);stTimer=setInterval(()=>{if(stOpen&&!document.hidden&&connected)stLoad()},60000)}
+  $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stLoad();clearInterval(stTimer);stTimer=setInterval(()=>{if(stOpen&&!document.hidden&&connected)stLoad()},30000)}
 function closeStats(){stOpen=false;clearInterval(stTimer);history.replaceState(null,"",location.pathname+location.search);
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
@@ -946,51 +946,85 @@ function stDraw(){const r=stData;if(!r)return;
   const fa=r.farming??0,ac=r.accounts??0;$("stFarm").innerHTML=`${fa}<small>/ ${ac}</small>`;
   $("stOnline").innerHTML=`${r.online??0}<small>/ ${(r.phones||[]).length}</small>`;$("stDrops").textContent=r.drops_today??0;
   $("stPct").textContent=r.pct24==null?"-":(+r.pct24).toFixed(+r.pct24>=99.95||+r.pct24===0?0:1)+"%";
-  $("stAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every minute";
-  const {lines,total}=stSeries(r),days=stDays,H=3600,now=r.now,end=Math.floor(now/H)*H,start=end-days*24*H+H;
+  $("stAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every 30 s";
+  const {lines,total}=stSeries(r),days=stDays,H=3600,now=r.now;
   const leg=$("stLeg");leg.innerHTML=lines.length?`<span><i style="background:var(--ink);height:4px"></i>Total</span>`+lines.map(l=>`<span><i style="background:${l.col}"></i>${esc(l.name)}</span>`).join(""):"";
-  // one line per phone only when there is more than one phone (with one, the total is that phone)
-  const shown=lines.length>1?lines:[];
-  const plot=$("stPlot"),W=Math.max(plot.clientWidth,300),Hh=Math.max(plot.clientHeight,260),m={l:44,r:16,t:12,b:30},iw=W-m.l-m.r,ih=Hh-m.t-m.b;
-  plot.querySelector("svg")?.remove();plot.querySelector(".sttip")?.remove();
-  if(!total.size){$("stEmpty").hidden=false;$("stEmpty").textContent="No hours counted yet. Phones are counted every time they report in - the first point shows within the hour.";stTable(lines,total);return}
+  const plot=$("stPlot");
+  if(!total.size){plot.querySelector("svg")?.remove();plot.querySelector(".sttip")?.remove();stPrev=null;
+    $("stEmpty").hidden=false;$("stEmpty").textContent="No hours counted yet. Phones are counted every time they report in - the first point shows within the hour.";stTable(lines,total);return}
   $("stEmpty").hidden=true;
-  let mx=0;for(const v of total.values())mx=Math.max(mx,v);mx=Math.max(mx,1);const yt=stTicksY(mx),ymax=yt[yt.length-1];
-  const X=t=>m.l+(t-start)/(end-start||1)*iw,Y=v=>m.t+ih-v/ymax*ih;
-  // x ticks: about 6-8 across
+  // each hour's point sits in the middle of its hour (the current hour: at "now"); the window ends at "now", so the graph
+  // slides to the left as time goes on
+  let mx=0;for(const v of total.values())mx=Math.max(mx,v);mx=Math.max(mx,1);const yt=stTicksY(mx);
+  const tgt={days,start:now-days*86400,end:now,ymax:yt[yt.length-1],lines,total,now};
+  // the change from what is on screen now: the window slides and every curve reshapes smoothly (0.8 s)
+  cancelAnimationFrame(stAnim);const from=stPrev&&stPrev.days===days?stPrev:null;stPrev=tgt;
+  if(!from||matchMedia("(prefers-reduced-motion: reduce)").matches){stRender(tgt,true);stTable(lines,total);return}
+  const t0=performance.now(),D=800,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  const mix=(a,b,k)=>a+(b-a)*k,mixMap=(fm,tm,k)=>{const o=new Map();for(const [h,v] of tm){const a=fm&&fm.get(h);o.set(h,a==null?v:mix(a,v,k))}return o};
+  const step=ts=>{const k=ease(Math.min(1,(ts-t0)/D));
+    const st={...tgt,start:mix(from.start,tgt.start,k),end:mix(from.end,tgt.end,k),ymax:mix(from.ymax,tgt.ymax,k),total:mixMap(from.total,tgt.total,k),
+      lines:tgt.lines.map(l=>({...l,v:mixMap((from.lines.find(x=>x.id===l.id)||{}).v,l.v,k)}))};
+    stRender(st,k>=1);if(k<1)stAnim=requestAnimationFrame(step)};
+  stAnim=requestAnimationFrame(step);stTable(lines,total)}
+let stPrev=null,stAnim=0;
+// a smooth curve through the points that never swings past them (monotone cubic): no dips below 0 or bumps above a peak
+function stCurve(pts){if(!pts.length)return"";if(pts.length===1)return`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  const n=pts.length,d=[],m=[];for(let i=0;i<n-1;i++)d.push((pts[i+1][1]-pts[i][1])/((pts[i+1][0]-pts[i][0])||1));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=0;m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+  let p=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for(let i=0;i<n-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],dx=(x1-x0)/3;
+    p+=`C${(x0+dx).toFixed(1)} ${(y0+m[i]*dx).toFixed(1)} ${(x1-dx).toFixed(1)} ${(y1-m[i+1]*dx).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`}
+  return p}
+function stRender(st,interactive){const plot=$("stPlot"),H=3600,days=st.days,{start,end,ymax,lines,total,now}=st;
+  const shown=lines.length>1?lines:[];   // one line per phone only when there is more than one phone (with one, the total is that phone)
+  const W=Math.max(plot.clientWidth,300),Hh=Math.max(plot.clientHeight,260),m={l:44,r:16,t:12,b:30},iw=W-m.l-m.r,ih=Hh-m.t-m.b;
+  const X=t=>m.l+(t-start)/(end-start||1)*iw,Y=v=>m.t+ih-Math.max(0,v)/ymax*ih;
+  const at=h=>Math.min(h+H/2,now);   // where an hour's point sits
+  const yt=stTicksY(ymax).filter(v=>v<=ymax+1e-9);
   const xt=[];   // on this computer's clock: 3d = 00:00 and 12:00, 7d = each midnight, 1m = every 5th day, 3m = every 14th day
   {const d=new Date(start*1000);d.setMinutes(0,0,0);if(days<=3)d.setHours(d.getHours()<12?12:24);else d.setHours(24);
    const every=days<=3?0:days<=7?1:days<=30?5:14;
    for(let i=0;i<200&&d/1000<=end;i++){xt.push(Math.floor(d/1000));if(every)d.setDate(d.getDate()+every);else d.setHours(d.getHours()+12)}
-   const gap=days<=3?96:64;let keep=1;while(xt.length>1&&(iw/xt.length)*keep<gap)keep++;   // (narrow screen: fewer labels)
+   const gap=days<=3?96:64;let keep=1;while(xt.length>1&&(iw/xt.length)*keep<gap)keep++;
    if(keep>1){const k2=xt.filter((_,i)=>i%keep===0);xt.length=0;xt.push(...k2)}}
-  const path=v=>{let dd="",pen=false;for(let t=start;t<=end;t+=H){const a=v.get(t);if(a==null){pen=false;continue}dd+=(pen?"L":"M")+X(t).toFixed(1)+" "+Y(a).toFixed(1);pen=true}return dd};
-  const dots=v=>{const pts=[];for(let t=start;t<=end;t+=H){if(v.get(t)!=null&&v.get(t-H)==null&&v.get(t+H)==null)pts.push(`<circle cx="${X(t).toFixed(1)}" cy="${Y(v.get(t)).toFixed(1)}" r="2.5"/>`)}return pts.join("")};
-  let g=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Accounts farming per hour, last ${days} days">`;
+  // the points of a line, in runs without gaps (an hour with no report breaks the line)
+  const runs=v=>{const out=[];let cur=[];const h0=Math.floor(start/H)*H;for(let h=h0;h<=end;h+=H){const a=v.get(h);
+      if(a==null||at(h)<start-H){if(cur.length)out.push(cur);cur=[];continue}cur.push([X(at(h)),Y(a)])}if(cur.length)out.push(cur);return out};
+  const curve=v=>runs(v).map(stCurve).join("");
+  const dots=v=>runs(v).filter(r=>r.length===1).map(r=>`<circle cx="${r[0][0].toFixed(1)}" cy="${r[0][1].toFixed(1)}" r="2.5"/>`).join("");
+  const area=v=>runs(v).filter(r=>r.length>1).map(r=>stCurve(r)+`L${r[r.length-1][0].toFixed(1)} ${Y(0)}L${r[0][0].toFixed(1)} ${Y(0)}Z`).join("");
+  let g=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Accounts farming per hour, last ${days} days"><defs>`+
+    `<linearGradient id="stFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4" stop-opacity=".16"/><stop offset="1" stop-color="#f4f4f4" stop-opacity="0"/></linearGradient>`+
+    `<clipPath id="stClip"><rect x="${m.l}" y="0" width="${iw}" height="${Hh}"/></clipPath></defs>`;
   g+=yt.map(v=>`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join("");
   g+=`<line class="axis" x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
-  g+=xt.map(t=>`<text class="tick" x="${X(t)}" y="${Hh-8}" text-anchor="middle">${esc(stFmtX(t,days))}</text>`).join("");
-  for(const l of shown)g+=`<path d="${path(l.v)}" fill="none" stroke="${l.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="${l.col}">${dots(l.v)}</g>`;
-  g+=`<path d="${path(total)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--ink)">${dots(total)}</g>`;
+  g+=xt.filter(t=>X(t)>=m.l-1&&X(t)<=W-m.r+1).map(t=>`<text class="tick" x="${X(t)}" y="${Hh-8}" text-anchor="middle">${esc(stFmtX(t,days))}</text>`).join("");
+  g+=`<g clip-path="url(#stClip)"><path d="${area(total)}" fill="url(#stFill)" stroke="none"/>`;
+  for(const l of shown)g+=`<path d="${curve(l.v)}" fill="none" stroke="${l.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="${l.col}">${dots(l.v)}</g>`;
+  g+=`<path d="${curve(total)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--ink)">${dots(total)}</g></g>`;
   g+=`<line id="stX" class="axis" y1="${m.t}" y2="${Y(0)}" x1="-9" x2="-9" stroke="#777"/><g id="stDots"></g><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="stHit"/></svg>`;
-  plot.insertAdjacentHTML("beforeend",g);const tip=document.createElement("div");tip.className="sttip";tip.hidden=true;plot.appendChild(tip);
+  const tipWas=plot.querySelector(".sttip");plot.querySelector("svg")?.remove();plot.insertAdjacentHTML("afterbegin",g);
+  let tip=tipWas;if(!tip){tip=document.createElement("div");tip.className="sttip";tip.hidden=true;plot.appendChild(tip)}
+  if(!interactive){tip.hidden=true;return}
   const hit=plot.querySelector("#stHit"),cx=plot.querySelector("#stX"),dg=plot.querySelector("#stDots");
   const show=ev=>{const b=plot.getBoundingClientRect(),px=(ev.touches?ev.touches[0].clientX:ev.clientX)-b.left;
-    let t=Math.round((start+(px-m.l)/iw*(end-start))/H)*H;t=Math.min(end,Math.max(start,t));
-    const tv=total.get(t),x=X(t);cx.setAttribute("x1",x);cx.setAttribute("x2",x);
+    const tx=start+(px-m.l)/iw*(end-start),t0=Math.floor(tx/H)*H;let t=t0,bd=1e9;   // the hour whose point is nearest
+    for(const h of [t0-H,t0,t0+H]){if(total.get(h)==null||h>now)continue;const dd=Math.abs(X(at(h))-px);if(dd<bd){bd=dd;t=h}}
+    const tv=total.get(t),x=X(at(t));cx.setAttribute("x1",x);cx.setAttribute("x2",x);
     dg.innerHTML=[...shown.map(l=>[l.v.get(t),l.col]),[tv,"var(--ink)"]].filter(z=>z[0]!=null).map(([v,c])=>`<circle cx="${x}" cy="${Y(v)}" r="4.5" fill="${c}" stroke="#161616" stroke-width="2"/>`).join("");
     const d=new Date(t*1000),h2=new Date((t+H)*1000),hm=z=>z.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     const f1=v=>v==null?"<em>no report</em>":(+v.toFixed(1)).toString();
-    tip.innerHTML=`<b>${d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}, ${hm(d)} - ${hm(h2)}</b>`+
+    tip.innerHTML=`<b>${d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}, ${hm(d)} - ${hm(h2)}${t+H>now?" (so far)":""}</b>`+
       `<div><i style="background:var(--ink)"></i>Total: ${f1(tv)}</div>`+shown.map(l=>{const v=l.v.get(t),mm=l.mm.get(t);return `<div><i style="background:${l.col}"></i>${esc(l.name)}: ${f1(v)}${mm&&v!=null&&mm[0]!==mm[1]?` <em>(${mm[0]}-${mm[1]})</em>`:""}</div>`}).join("");
     tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(4,x+14+tw>W?x-14-tw:x+14)+"px";tip.style.top=m.t+6+"px"};
   hit.addEventListener("mousemove",show);hit.addEventListener("touchstart",show,{passive:true});hit.addEventListener("touchmove",show,{passive:true});
-  hit.addEventListener("mouseleave",()=>{tip.hidden=true;dg.innerHTML="";cx.setAttribute("x1",-9);cx.setAttribute("x2",-9)});
-  stTable(lines,total)}
+  hit.addEventListener("mouseleave",()=>{tip.hidden=true;dg.innerHTML="";cx.setAttribute("x1",-9);cx.setAttribute("x2",-9)})}
 function stTable(lines,total){const t=$("stTbl");if(t.hidden)return;const hs=[...total.keys()].sort((a,b)=>b-a),multi=lines.length>1;
   t.innerHTML=!hs.length?"":`<table><thead><tr><th>Hour</th><th>Total</th>${multi?lines.map(l=>`<th>${esc(l.name)}</th>`).join(""):""}</tr></thead><tbody>`+
     hs.map(h=>{const d=new Date(h*1000);return `<tr><td>${d.toLocaleDateString([], {month:"short",day:"numeric"})} ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td><td>${(+total.get(h).toFixed(1))}</td>${multi?lines.map(l=>`<td>${l.v.get(h)==null?"-":+l.v.get(h).toFixed(1)}</td>`).join(""):""}</tr>`}).join("")+"</tbody></table>"}
-window.addEventListener("resize",()=>{if(stOpen)stDraw()});
+window.addEventListener("resize",()=>{if(stOpen&&stPrev){cancelAnimationFrame(stAnim);stRender(stPrev,true)}});
 if(location.hash==="#stats")setTimeout(()=>openStats(),700);
 
 $("prNew").onclick=async()=>{if(!await prLeaveOk())return;prCur="new";prDirty=false;renderProfiles();$("prName").focus()};
