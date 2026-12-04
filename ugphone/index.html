@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b0b">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>UgPhone Control</title>
@@ -284,15 +286,36 @@ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" 
 .banner{background:#2a1515;border:1px solid #ef444455;border-radius:14px;padding:10px 14px;display:none}
 .banner.show{display:block}
 /* responsive */
-@media(max-width:1179px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stats cmds" "activity activity" "phones phones"}.log{max-height:320px}}
+@media(max-width:1179px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stats cmds" "phones phones" "activity activity"}.log{max-height:320px}}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
  .rail{position:static;height:auto;flex-direction:row;padding:8px 12px}
  .top{grid-template-columns:minmax(0,1fr)}.top .search{max-width:none;order:2}.tr{justify-content:center;order:3}
  h1{white-space:normal}
- .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"stats" "phones" "cmds" "activity"}
+ .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"stats" "cmds" "phones" "activity"}
  .plist{grid-template-columns:minmax(0,1fr)}
  .phead{grid-template-columns:minmax(0,1fr) auto}.phead .seg{grid-column:1/-1;grid-row:2;justify-self:center}}
+/* phone screens (iPhone / Android): one column, the buttons above the phones, the clone list above the Activity Log,
+   compact counters and buttons, 16 px text in boxes (iPhones zoom in on smaller text), room for the notch / home bar */
+html{-webkit-text-size-adjust:100%}
+@media(max-width:760px){
+ .app{padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .card{padding:16px;border-radius:18px}
+ #filter{display:grid;grid-template-columns:1fr 1fr;gap:6px}.stats .line{padding:10px 10px;background:var(--row)}
+ .acts.main{grid-template-columns:1fr 1fr}.acts.main .act{font-size:13px;min-height:44px;padding:6px 8px;gap:8px}
+ .acts.minor{grid-template-columns:1fr 1fr}.acts.minor .act{min-height:40px}
+ .cmds .ch{flex-wrap:wrap}.cmds .ch h2{flex-basis:100%}
+ .log{max-height:300px}
+ input,textarea,select,.acc input,.search input,.axed input,.axed textarea,.pppaste{font-size:16px!important}
+ .pphead h2{font-size:19px}.ppacts{margin-left:0;width:100%;justify-content:space-between}
+ .box{padding:18px;max-height:calc(100dvh - 24px);overflow:auto}
+ .toast{bottom:max(18px,env(safe-area-inset-bottom))}
+ .prrow{flex-direction:column;align-items:stretch}.prrow>.tabsw{justify-content:flex-start}.prrow>.btn{align-self:flex-start}
+ .pppaste{flex:none;min-height:120px}
+ .prphones{max-height:none}.prphones button{grid-template-columns:10px minmax(0,1fr) auto;row-gap:2px}.prphones .pi{grid-column:2/4;grid-row:2;white-space:normal}}
+@media(max-width:1179px){.cmds .ch{flex-wrap:wrap}.cmds .ch h2{flex-basis:100%}}
+@media(max-width:900px){   /* the phone page: screen, then the clone list, then the Activity Log */
+ .ppleft{order:1}.ppright{order:2}.ppact{order:3}.ppact{min-height:0}.ppact .pplog{max-height:340px;flex:none;height:auto}}
 /* Stats page: numbers on top, then the farming accounts per hour as a line graph (one line per phone + the total) */
 .sttiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;flex:none}
 .sttile{background:var(--card);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:4px}
@@ -454,7 +477,7 @@ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" 
     <label>Supabase project URL <input id="setUrl" autocomplete="off"></label>
     <label>Publishable key <input id="setKey" autocomplete="off" placeholder="sb_publishable_..."></label>
     <p class="note">These stay in this browser only.</p>
-    <p class="note">The game link, CPU per tab and the scripts are in Profiles now (the layers button on the left).</p>
+    <p class="note">The game link, CPU per tab and the scripts are in Profiles now (the layers button).</p>
     <div class="foot"><button type="button" class="btn ghost" id="setCancel">Cancel</button><button class="btn cy" type="submit">Save</button></div>
   </form>
 </div>
