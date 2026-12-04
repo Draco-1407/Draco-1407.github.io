@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>UgPhone Control</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23140a05'/%3E%3Cg fill='none' stroke='%23ffa94d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' transform='translate%281.2 1.6%29 scale%28.9%29'%3E%3Cpath d='M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z'/%3E%3Cpath d='M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4'/%3E%3Ccircle cx='9.9' cy='14.1' r='1'/%3E%3Ccircle cx='14.1' cy='14.1' r='1'/%3E%3Cpath d='M10.9 14.1h2.2'/%3E%3Ccircle cx='16.6' cy='9.7' r='.45' fill='currentColor'/%3E%3Ccircle cx='18.2' cy='11.2' r='.45' fill='currentColor'/%3E%3Ccircle cx='16.6' cy='12.7' r='.45' fill='currentColor'/%3E%3Ccircle cx='15' cy='11.2' r='.45' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm control room for a fleet of cloud phones
+   IDEA: one page: counters, commands and activity on top; every phone (with its screen) below
+   PICTURE: phone cards showing each phone's screen; click one for the live view
+   COLOUR and TYPE: near-black ground, #161616 cards, light orange #ffa94d accent, green/red/amber status; Poppins
+   LAYOUT: rail | top row (phones counters, commands, activity) + full-width phones with pages; stacks on small screens */
+:root{--bg:#0b0b0b;--card:#161616;--rail:#131313;--row:#1f1f1f;--row2:#2a2a2a;--line:#262626;
+--ink:#f4f4f4;--muted:#9a9a9a;--cy:#ffa94d;--cy-ink:#2b1500;--green:#22c55e;--red:#ef4444;--amber:#facc15;--r:22px}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#323232 transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#323232;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:var(--cy)}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+svg{display:block}
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding:16px;min-height:100vh}
+/* rail */
+.rail{background:var(--rail);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;position:sticky;top:16px;height:calc(100vh - 32px)}
+.logo{width:44px;height:44px;border-radius:14px;background:#140a05;color:var(--cy);border:1px solid #ffa94d44;display:grid;place-items:center}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--muted)}
+.ico:hover{background:var(--row2);color:var(--cy)}
+/* top */
+.main{display:flex;flex-direction:column;gap:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:0 16px;min-height:44px;max-width:340px}
+.search input{background:none;border:0;outline:0;flex:1;font-size:15px;min-height:42px}
+.search svg{color:var(--muted);flex:none}
+h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-serif;color:var(--cy);white-space:nowrap}
+.tr{display:flex;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border-radius:999px;background:var(--card);font-weight:600;white-space:nowrap;font-size:13px}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;gap:2px}
+.seg button{min-height:34px;padding:4px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--cy);color:var(--cy-ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 3px #ef444422}
+.dot.on{background:var(--green);box-shadow:0 0 0 3px #22c55e26}.dot.wait{background:var(--amber);box-shadow:0 0 0 3px #facc1526}
+.dot.cy{background:var(--cy);box-shadow:0 0 0 3px #ffa94d26}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 16px;border-radius:999px;background:var(--row2);font-weight:700;font-size:13px;white-space:nowrap}
+.btn:hover:not(:disabled){background:#363636}.btn.cy{background:var(--cy);color:var(--cy-ink)}.btn.ghost{background:none;border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn.sm{min-height:32px;padding:3px 12px;font-size:12px}
+/* bento */
+.bento{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);
+grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" "phones phones phones";flex:1}
+@media(min-width:1180px) and (min-height:700px){
+ .app{height:100vh}.main,.bento,.phonesC,.actC{min-height:0}.bento{grid-template-rows:minmax(300px,auto) minmax(0,1fr)}
+ .plist,.log{flex:1;min-height:0}.actC .log{flex:1 1 0px;height:0;max-height:none}.actC{contain:size}.cmds{gap:10px}
+ .phonesC .plist{grid-template-columns:repeat(5,minmax(0,1fr))}.ph .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(min-width:1180px) and (min-height:820px){   /* 10 phones fill the screen: 5 x 2 */
+ .phonesC .plist{grid-auto-rows:max-content;overflow:auto;align-content:start}}   /* cards as tall as the phone screen needs (no side bars); scroll if more */
+.card{background:var(--card);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font:600 15px/1.2 Poppins,sans-serif;color:var(--ink);flex:1}
+.ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stats{grid-area:stats}.cmds{grid-area:cmds}.actC{grid-area:activity}.phonesC{grid-area:phones}
+.bubble{width:44px;height:44px;border-radius:50%;background:var(--cy);color:var(--cy-ink);display:grid;place-items:center;flex:none}
+.line{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line b{margin-left:auto;min-width:44px;text-align:center;font-size:20px;font-weight:700}   /* centred under the 44px orange circle */
+.line.total b{color:var(--cy)}
+/* phones */
+.phead{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.phead h2{flex:none}
+.pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--muted);font-size:12px;font-weight:600}
+.seg.small{padding:3px}.seg.small button{min-height:28px;padding:2px 14px;font-size:12.5px}
+.pager .btn{width:32px;padding:0}
+.plist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));overflow:auto;align-content:start;padding-right:4px}
+.ph{background:var(--row);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
+.ph.sel{border-color:var(--cy)}
+.pt{display:flex;align-items:center;gap:9px}
+.pt .nm{font-weight:700;font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chk{appearance:none;width:22px;height:22px;border-radius:7px;background:var(--row2);display:grid;place-items:center;flex:none;cursor:pointer;margin:0}
+.chk:checked{background:var(--cy)}
+.chk:checked::after{content:"";width:10px;height:6px;border:solid var(--cy-ink);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+.screen{position:relative;border-radius:12px;background:#0c0c0c;border:1px solid var(--line);overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;width:100%;padding:0;cursor:zoom-in}
+.screen:hover{border-color:#3a3a3a}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ns{color:var(--muted);font-size:12px;text-align:center;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.screen .age{position:absolute;right:8px;bottom:8px;display:none;background:#000b;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;color:#ddd}
+.screen.has .age{display:block}.screen.has .ns{display:none}
+.screen .axcap{display:block!important}
+.screen .exp{position:absolute;inset:0;display:grid;place-items:center;background:#000c;color:var(--red);font-weight:800;font-size:clamp(26px,3.2vw,44px);letter-spacing:.14em;z-index:3;pointer-events:none}
+.screen .ns.cap{position:absolute;left:0;right:0;bottom:0;top:auto;height:auto;padding:6px 8px;background:#000c;font-size:11px;z-index:1}
+.pf{display:flex;align-items:center;gap:10px}
+.main.phone-open .bento{display:none!important}.phone-open .top .search{visibility:hidden}
+.ppage[hidden]{display:none!important}
+.ppage{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
+.pphint,.ppright>.ch,.pphead{flex:none}
+.pphead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prchip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:999px;background:var(--row2);color:#ddd;font-weight:600;font-size:12px;border:1px solid transparent;cursor:pointer}
+.prchip:hover{border-color:var(--cy);color:var(--cy)}.prchip:empty{display:none}
+.prbody{display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:14px;flex:1;min-height:0;align-items:start}
+.prleft{gap:10px}.prlist{display:flex;flex-direction:column;gap:8px}
+.prlist button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 14px;border-radius:14px;background:var(--row);border:1px solid transparent}
+.prlist button:hover{background:var(--row2)}.prlist button.on{border-color:var(--cy);box-shadow:inset 3px 0 0 var(--cy)}
+.prlist .pn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.prlist .pn span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prlist .ps{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prright{gap:14px}.prgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.prgrid .wide{grid-column:1/-1}
+.prgrid label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px}
+.prgrid input,.box select{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--row);padding:8px 12px;font-size:14px;color:inherit;width:100%;outline:none}
+.prgrid input:focus,.box select:focus{border-color:var(--cy)}.prgrid .note{font-weight:400}
+.prdir{display:flex;align-items:center;gap:8px}.prdir input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.prrow{display:flex;align-items:center;gap:12px;background:var(--row);border-radius:14px;padding:10px 14px}.prrow>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.prright .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.prgrid .prtick input{width:18px;height:18px;min-height:0;padding:0;flex:none;accent-color:var(--cy)}
+.prtick .tickrow{display:flex;align-items:center;gap:10px;min-height:42px;font-size:14px;cursor:pointer}
+.prsum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;background:var(--row);border-radius:14px;padding:12px 14px}
+.prsum .sl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.sumt{display:flex;gap:8px;flex-wrap:wrap}
+.sumt span{display:inline-flex;align-items:baseline;gap:6px;background:var(--row2);border-radius:10px;padding:5px 10px;font-size:12px;color:#cfcfcf}
+.sumt b{font-size:16px;color:#fff}.sumt .g b{color:#4ade80}.sumt .y b{color:#facc15}.sumt .r b{color:#f87171}.sumt .m b{color:#aaa}
+.prsum .sn{grid-column:1/-1;color:var(--muted);font-size:12px}
+.prphones{display:flex;flex-direction:column;gap:6px;max-height:264px;overflow:auto}.prphones:empty{display:none}
+.prphones button{display:grid;grid-template-columns:10px minmax(0,1.1fr) minmax(0,2.4fr) auto;gap:10px;align-items:center;text-align:left;padding:8px 12px;border-radius:12px;background:var(--row);border:1px solid transparent;font-size:13px}
+.prphones button:hover{border-color:var(--cy)}.prphones .d{width:9px;height:9px;border-radius:50%;background:#555}.prphones .d.on{background:#22c55e}
+.prphones .pn2{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prphones .pi{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prphones .pi .w{color:#facc15}
+@media(max-width:900px){.prbody{grid-template-columns:1fr}.prgrid{grid-template-columns:1fr}}.pphead h2{margin:0;font:700 22px/1.2 Poppins,sans-serif}
+.ppacts{margin-left:auto;display:flex;gap:10px;align-items:center}
+.bgt{display:flex;align-items:center;gap:9px;height:40px;padding:0 14px 0 10px;border-radius:99px;background:var(--row);font:700 13px Poppins,sans-serif;cursor:pointer;user-select:none;flex:none}
+.bgt input{position:absolute;opacity:0;width:0;height:0}
+.bgt .sw{position:relative;width:38px;height:22px;border-radius:99px;background:#4a4a4a;transition:background .2s;flex:none}
+.bgt .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#d0d0d0;transition:transform .2s,background .2s}
+.bgt input:checked+.sw{background:var(--cy)}.bgt input:checked+.sw::after{transform:translateX(16px);background:#fff}
+.bgt input:focus-visible+.sw{outline:2px solid var(--cy);outline-offset:2px}.bgt.busy{opacity:.6;pointer-events:none}
+.farm{position:relative;width:104px;height:40px;border-radius:99px;background:var(--red);color:#fff;font:700 13.5px Poppins,sans-serif;
+  letter-spacing:.3px;transition:background .25s;padding:0;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.farm i{position:absolute;top:5px;left:5px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);
+  transition:transform .28s cubic-bezier(.4,1.4,.6,1)}
+.farm .ft{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;transition:justify-content .25s}
+.farm.on{background:#22c55e}.farm.on i{transform:translateX(64px)}.farm.on .ft{justify-content:flex-start}
+.farm:disabled{opacity:.6;cursor:wait}.farm:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+.ppbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);gap:14px;flex:1;min-height:auto}
+.ppleft{grid-column:1;grid-row:1}.ppact{grid-column:1;grid-row:2;min-height:220px;contain:size}
+.ppright{grid-column:2;grid-row:1/3;min-height:0}   /* spans screen + activity; the paste box takes up / gives back the spare height */
+.ppact,.ppright{display:flex;flex-direction:column}
+.ppright>.ch{padding:0 8px 0 12px}.ppact>.ch{padding:0 8px 0 12px}   /* titles line up with the rows / boxes below */
+.pplab{flex:none;display:block;margin-top:14px;padding-left:12px;font:700 13px/1.2 Poppins,sans-serif;letter-spacing:.3px;color:var(--ink)}
+.card h2.ppbig{font-weight:700;font-size:17px;letter-spacing:.3px}
+.pplog{display:flex;flex-direction:column;gap:6px;overflow:auto;flex:1;min-height:0;background:var(--row);border-radius:12px;padding:8px}
+.pe{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--row2);border-radius:10px;padding:8px 12px;font-size:12.5px;flex:none}
+.pe i{width:9px;height:9px;border-radius:50%;background:#666}.pe.ok i{background:#22c55e}.pe.warn i{background:var(--amber)}.pe.bad i{background:var(--red)}.pe.info i{background:var(--cy)}
+.pe span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.pe time{color:var(--muted);font-size:11.5px;white-space:nowrap}
+.pplog .none{color:var(--muted);font-size:12.5px;padding:6px 2px}
+/* slim orange scroll bars on the phone page */
+.ppage *{scrollbar-width:thin;scrollbar-color:var(--cy) transparent}
+.ppage ::-webkit-scrollbar{width:6px;height:6px}.ppage ::-webkit-scrollbar-track{background:transparent}
+.ppage ::-webkit-scrollbar-thumb{background:var(--cy);border-radius:99px}.ppage ::-webkit-scrollbar-thumb:hover{background:#ffbe73}
+@media(max-width:900px){.ppbody{grid-template-columns:1fr;grid-template-rows:none}.ppleft,.ppright,.ppact{grid-column:1;grid-row:auto;contain:none}.ppright{contain:none;overflow:visible}}
+.ppleft .screen{cursor:zoom-in}
+.pphint{margin:0;color:var(--muted);font-size:12.5px;line-height:1.5}
+.tgl{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;user-select:none}
+.tgl input{position:absolute;opacity:0;width:0;height:0}
+.tgl .sw{position:relative;width:34px;height:19px;border-radius:99px;background:var(--row2);border:1px solid var(--line);transition:background .18s,border-color .18s;flex:none}
+.tgl .sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#8a8a8a;transition:transform .18s,background .18s}
+.tgl input:checked+.sw{background:var(--cy);border-color:var(--cy)}.tgl input:checked+.sw::after{transform:translateX(15px);background:#1a1a1a}
+.tgl input:checked~*{color:var(--ink)}.tgl:has(input:checked){color:var(--ink)}.tgl input:focus-visible+.sw{outline:2px solid var(--cy);outline-offset:2px}
+.pplist{display:flex;flex-direction:column;gap:7px;flex:none}   /* all 10 clones always shown, never scrolls */
+.prow{flex:none}
+.prow{display:grid;grid-template-columns:76px minmax(0,.85fr) minmax(236px,1.15fr) 42px;gap:8px;align-items:center;background:var(--row);border-radius:12px;padding:7px 8px 7px 12px}
+.prow b{font-size:12.5px}
+.acc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;background:var(--row2);border:1px solid transparent;border-radius:9px;min-width:0}
+.acc input{width:100%;min-width:0;background:transparent;border:0;outline:none;padding:8px 10px;color:inherit;font:500 13px/1.2 ui-monospace,Consolas,monospace}
+.acc input.p{padding-left:6px}.acc>i{font-style:normal;color:var(--muted);font:600 13px ui-monospace,Consolas,monospace}
+.acc:focus-within{border-color:var(--cy)}.acc.err{border-color:var(--red)}.acc.warn{border-color:var(--amber)}
+.pst{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pst i{width:8px;height:8px;border-radius:50%;flex:none;background:#555}.pst.ok i{background:#22c55e}.pst.wait i{background:var(--amber)}.pst.bad i{background:var(--red)}
+.pppaste{flex:1 1 0;min-height:64px;width:100%;resize:none;overflow:auto;margin:8px 0 10px;background:var(--row);border:1px solid transparent;border-radius:12px;color:inherit;padding:10px 12px;font:13px/1.55 ui-monospace,Consolas,monospace;outline:none}.pppaste:focus{border-color:var(--cy)}
+.ppfoot{display:flex;align-items:center;gap:10px;justify-content:flex-end;flex:none}#ppMsg{font-size:12.5px;color:var(--muted);margin-right:auto}
+.ph{cursor:pointer}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmodel{background:var(--row2);border-radius:11px;padding:7px 10px;font-size:11px;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ddd}
+.pen{flex:none;width:24px;height:24px;border-radius:7px;border:0;padding:0;display:grid;place-items:center;background:#ffa94d22;color:var(--cy);cursor:pointer;margin-left:auto}
+.pen:hover{background:#ffa94d44}.pen+.badge{margin-left:0}
+.screen.tall{aspect-ratio:16/9}
+.cstat{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--row2);border-radius:11px;padding:7px 7px;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstat i{width:8px;height:8px;border-radius:50%;flex:none;background:#555}.cstat i.ok{background:#22c55e}.cstat i.part{background:var(--amber)}.cstat i.bad{background:var(--red)}
+.cstat span{overflow:hidden;text-overflow:ellipsis}
+.csys{display:flex;align-items:center;justify-content:space-between;gap:4px;background:var(--row2);border-radius:11px;padding:7px 10px;font-size:10.5px;letter-spacing:-.2px;font-weight:600;white-space:nowrap}
+.csys b{color:#555;font-weight:400}.csys span{flex:none}.csys em{font-style:normal;color:var(--muted);font-weight:500;margin-right:3px}
+.csys.g2{display:grid;grid-template-columns:auto auto;justify-content:space-between;row-gap:4px}.csys.g2 span:nth-child(even){text-align:right}
+.csys .ld.ok{color:#22c55e}.csys .ld.mid{color:var(--amber)}.csys .ld.hi{color:var(--red)}
+.prow b small{display:block;font:500 9.5px/1.25 ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:-.3px;white-space:nowrap;margin-top:2px}
+.meta{font-size:12px;color:var(--muted);flex:1}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--cy);color:var(--cy-ink);white-space:nowrap}
+.badge.off{background:#3a3a3a;color:#ddd}.badge.bad{background:var(--red);color:#fff}.badge.warn{background:var(--amber);color:#2a1a00}
+.empty{background:var(--row);border-radius:16px;padding:20px;text-align:center;color:var(--muted);grid-column:1/-1}
+/* commands */
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 8px 4px 10px;border-radius:14px;background:var(--row);text-align:left;font-weight:600;width:100%}
+.row:hover{background:var(--row2)}
+.row .ri{width:30px;height:30px;border-radius:10px;background:var(--row2);display:grid;place-items:center;color:var(--red);flex:none;font-weight:700}
+.row .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:8px}
+.act{min-height:38px;padding:6px 10px;border-radius:12px;background:var(--row);font-weight:600;font-size:13px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act{display:flex;align-items:center;justify-content:center;gap:clamp(10px,.9vw,16px);padding:6px 10px;line-height:16px}.act .ai{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none}.act .ai svg{display:block}
+.act:hover{background:var(--row2);color:var(--cy)}
+.grp{display:flex;flex-direction:column;gap:6px}
+.gl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.acts.main .act{min-height:42px;font-size:14px;font-weight:700;border:1px solid #ffa94d55;background:#ffa94d14}
+.acts.main .act:hover{background:#ffa94d2b}
+.acts.main .act.go{border-color:#22c55e88;background:#22c55e1f}.acts.main .act.go:hover{background:#22c55e38;color:#fff}
+.acts.main .act.halt{border-color:#ef444488;background:#ef44441f}.acts.main .act.halt:hover{background:#ef444438;color:#fff}
+.acts.minor{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}.acts.minor .act{min-height:32px;font-size:12.5px}
+.adv{margin-top:auto}.adv summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px;min-height:28px;width:max-content}
+.adv summary::-webkit-details-marker{display:none}.adv summary::before{content:"\203A";display:inline-block;transition:transform .15s;font-size:17px;line-height:1}
+.adv summary:hover{color:var(--cy)}.adv[open] summary::before{transform:rotate(90deg)}.adv[open] summary{margin-bottom:8px}.adv .custom{margin-top:0}
+.stats .line{width:100%;text-align:left;padding:11px 10px;border-radius:12px;border-top:0;cursor:pointer}
+.stats .line:hover{background:var(--row)}.stats .line.on{background:var(--row);box-shadow:inset 3px 0 0 var(--cy)}
+.pst.stopd{opacity:.62}
+.pst.off i{background:#555}.pst.off{color:var(--muted)}
+.prow.toff>b,.prow.toff .acc{opacity:.45}
+.prow b small .ram{display:block}.prow b small.over .ram{color:var(--red)}
+@media(max-width:600px){   /* phone screens: name + switch on top, the account box under them, then its status */
+ .prow{grid-template-columns:minmax(0,1fr) 42px;grid-template-areas:"n t" "a a" "s s";row-gap:6px}
+ .prow>b{grid-area:n}.prow>.acc{grid-area:a}.prow>.pst{grid-area:s}.prow>.tsw{grid-area:t}
+ .prow b small{display:inline;margin-left:8px}.prow b small .ram{display:inline;margin-left:6px}
+ .ppright>.ch{flex-wrap:wrap;row-gap:8px}.ppright>.ch h2{flex-basis:100%}}
+.tsw{width:38px;height:22px;border-radius:99px;background:#22c55e;position:relative;flex:none;justify-self:end;transition:background .15s;border:0;padding:0;cursor:pointer}
+.tsw::after{content:"";position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.tsw.off{background:#555}.tsw.off::after{left:3px}.tsw.own{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--cy)}.tsw:disabled{opacity:.5}
+.tabsw{display:flex;gap:6px;flex-wrap:wrap;flex:none}.prrow>.tabsw{flex:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
+.tabsw button{width:34px;height:34px;border-radius:10px;font-weight:700;font-size:13px;background:var(--cy);color:var(--cy-ink);border:0}
+.tabsw button.off{background:var(--row2);color:var(--muted);text-decoration:line-through}
+.ev .lb{font-weight:600}.ev .h>b{width:100%;order:5;line-height:1.3}.ev .h>.note{margin-left:auto}.ev .h>.step,.ev .h>.c{order:6;flex:none;width:100%}.ev .h>.c:empty,.ev .h>.step:empty{display:none}.ev .h>.cnt{order:7}.ev .step{font-size:12px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.row .ri.go{color:var(--cy);font-size:12px}.row .ri.wn{color:var(--amber);font-size:12px}
+.custom{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.cin{display:flex;gap:8px}
+.cin input{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--row);padding:8px 14px;font-size:16px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.note{margin:0;color:var(--muted);font-size:12px}
+/* activity */
+.log{display:flex;flex-direction:column;gap:8px;overflow:auto;padding-right:6px}
+.ev{background:var(--row);border-radius:14px;padding:10px 12px}
+.ev .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;text-align:left}
+.ev .c{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev .cnt{font-size:12px;color:var(--muted);width:100%}
+.chev{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--row2);color:var(--muted);flex:none}
+.chev:hover{color:var(--cy);background:#333}.chev svg{transition:transform .15s}.chev.open{color:var(--cy)}.chev.open svg{transform:rotate(180deg)}
+.ev pre{margin:8px 0 0;padding:10px;background:#0f0f0f;border-radius:10px;font-size:12px;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.ev .res{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.ev .res .rn{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600}
+/* modals */
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:10}
+.modal.show{display:grid}
+.box.axbox{width:min(980px,100%);max-height:calc(100vh - 32px)}
+.box .axdir{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;text-align:left}.axdir input{flex:1;min-width:200px}.axpre{color:var(--muted);font:13px ui-monospace,Consolas,monospace}
+.axbody{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;min-height:0;height:min(56vh,520px)}
+.axside{display:flex;flex-direction:column;gap:8px;min-height:0}.axlist{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px;background:var(--row);border-radius:12px;padding:8px}
+.axlist button{text-align:left;padding:8px 10px;border-radius:9px;background:var(--row2);font:600 12.5px ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid transparent;flex:none}
+.axlist button.on{border-color:var(--cy)}.axlist .none{color:var(--muted);font-size:12.5px;padding:6px}
+.axadd{display:flex;gap:8px}.axadd .btn{flex:1;justify-content:center;text-align:center}.axup{cursor:pointer}
+.axed{display:flex;flex-direction:column;gap:8px;min-height:0}
+.axed input,.axed textarea{background:var(--row);border:1px solid transparent;border-radius:10px;color:inherit;padding:9px 12px;font:13px/1.5 ui-monospace,Consolas,monospace;outline:none}
+.axed textarea{flex:1;min-height:0;resize:none}.axed input:focus,.axed textarea:focus{border-color:var(--cy)}
+.axmsg{margin-right:auto;color:var(--muted);font-size:12.5px}
+#axm *{scrollbar-width:thin;scrollbar-color:var(--cy) transparent}#axm ::-webkit-scrollbar{width:6px;height:6px}#axm ::-webkit-scrollbar-thumb{background:var(--cy);border-radius:99px}
+@media(max-width:760px){.axbody{grid-template-columns:1fr;height:auto}.axlist{max-height:160px}.axed textarea{height:300px}}
+#confirm{z-index:12}
+.box{width:min(520px,100%);background:var(--card);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.box h3{margin:0;color:var(--cy);font:700 19px Poppins,sans-serif}
+.box label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.box input{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--row);padding:8px 12px;font-size:16px}
+.box .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.box.live{width:min(1100px,100%);gap:10px}
+.live .ch h3{flex:1}
+.lscreen{position:relative;border-radius:14px;background:#0c0c0c;border:1px solid var(--line);aspect-ratio:16/9;max-height:72vh;display:grid;place-items:center;overflow:hidden}
+.lscreen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--row2);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.banner{background:#2a1515;border:1px solid #ef444455;border-radius:14px;padding:10px 14px;display:none}
+.banner.show{display:block}
+/* responsive */
+@media(max-width:1179px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stats cmds" "activity activity" "phones phones"}.log{max-height:320px}}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr);padding:12px;gap:12px}
+ .rail{position:static;height:auto;flex-direction:row;padding:8px 12px}
+ .top{grid-template-columns:minmax(0,1fr)}.top .search{max-width:none;order:2}.tr{justify-content:center;order:3}
+ h1{white-space:normal}
+ .bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"stats" "phones" "cmds" "activity"}
+ .plist{grid-template-columns:minmax(0,1fr)}
+ .phead{grid-template-columns:minmax(0,1fr) auto}.phead .seg{grid-column:1/-1;grid-row:2;justify-self:center}}
+/* Stats page: numbers on top, then the farming accounts per hour as a line graph (one line per phone + the total) */
+.sttiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;flex:none}
+.sttile{background:var(--card);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.sttile span{color:var(--muted);font-size:13px;font-weight:500}.sttile b{font:700 30px/1.15 Poppins,sans-serif;color:var(--ink)}.sttile b small{font-size:15px;color:var(--muted);font-weight:600;margin-left:4px}
+.stchart{flex:1;min-height:0}.stchart .ch{flex-wrap:wrap;gap:10px}
+.stleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink)}.stleg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.stplot{position:relative;min-height:320px;flex:1}.stplot svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.stplot .tick{fill:var(--muted);font:500 11.5px Poppins,sans-serif}.stplot .grid{stroke:#2a2a2a;stroke-width:1}.stplot .axis{stroke:#3a3a3a;stroke-width:1}
+.sttip{position:absolute;pointer-events:none;background:#0e0e0e;border:1px solid #333;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.5;color:var(--ink);white-space:nowrap;z-index:2;box-shadow:0 8px 24px #0008}
+.sttip b{display:block;margin-bottom:2px}.sttip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}.sttip em{font-style:normal;color:var(--muted)}
+.stempty[hidden]{display:none}.stempty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.sttable{max-height:340px;overflow:auto;border-top:1px solid var(--line)}.sttable table{width:100%;border-collapse:collapse;font-size:13px}
+.sttable th,.sttable td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}.sttable th:first-child,.sttable td:first-child{text-align:left}.sttable th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+@media(max-width:900px){.sttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.stplot{min-height:260px}.stchart .ch h2{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="App">
+    <div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z"/><path d="M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4"/><circle cx="9.9" cy="14.1" r="1"/><circle cx="14.1" cy="14.1" r="1"/><path d="M10.9 14.1h2.2"/><circle cx="16.6" cy="9.7" r=".45" fill="currentColor"/><circle cx="18.2" cy="11.2" r=".45" fill="currentColor"/><circle cx="16.6" cy="12.7" r=".45" fill="currentColor"/><circle cx="15" cy="11.2" r=".45" fill="currentColor"/></svg></div>
+    <button class="ico" id="openProfiles" title="Profiles: game link, CPU per tab, executor folder and scripts - each phone is on one" aria-label="Profiles" style="margin-top:14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
+    <button class="ico" id="openStats" title="Stats: accounts farming now, and per hour over 3 days to 3 months" aria-label="Stats" style="margin:6px 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg></button>
+    <button class="ico" id="openSettings" title="Settings" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.4 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </nav>
+
+  <div class="main">
+    <header class="top">
+      <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search phones..." aria-label="Search phones"></label>
+      <h1>UgPhone Control</h1>
+      <div class="tr"><span class="pill"><span class="dot" id="connDot"></span><span id="connTxt">Not connected</span></span></div>
+    </header>
+    <div class="banner" id="banner"></div>
+
+    <div class="bento">
+      <section class="card stats" aria-label="Phones counters">
+        <div class="ch"><h2>Phones</h2><div class="bubble" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/></svg></div></div>
+        <div id="filter" aria-label="Show phones">
+          <button type="button" class="line total on" data-f="all" title="Show every phone"><span class="dot cy"></span><span>Total phones</span><b id="nTot">0</b></button>
+          <button type="button" class="line" data-f="on" title="Show only the phones that are online"><span class="dot on"></span><span>Online</span><b id="nOn">0</b></button>
+          <button type="button" class="line" data-f="off" title="Show only the phones that are offline"><span class="dot"></span><span>Offline</span><b id="nOff">0</b></button>
+          <button type="button" class="line" data-f="proc" title="Show only the phones that are working on a set-up or a command"><span class="dot wait"></span><span>Processing</span><b id="nProc">0</b></button>
+        </div>
+      </section>
+
+      <section class="card cmds" aria-label="Commands">
+        <div class="ch"><h2>Commands</h2><button class="btn sm" id="selAll" title="Select every phone that matches the search and filter">Select all</button><button class="btn sm" id="selOn">Online</button><button class="btn sm ghost" id="selNone">None</button></div>
+        <div class="grp"><span class="gl">Set up</span><div class="acts main"><button class="act" id="autoBtn" title="Set a new UgPhone up from zero (root, Termux, the One-Line Set Up Command)"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span>Auto Set Up</button><button class="act" id="clonesBtn" title="Install Axiom and the clone apps on the ticked phones"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 20h18z"/><path d="M8.5 14h7"/></svg></span>Set Up Clones</button><button class="act" id="updBtn" title="Install the APKs on your GitHub that are newer than the ones on the ticked phones (floating apps, Axiom, the profile's clone set) - it shows what is newer first"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></span>Update Apps</button><button class="act" id="signBtn" title="Log every clone in with the account saved for it on its phone page. Clones already logged in with that account are skipped"><span class="ai" style="color:#22c55e" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span>Log In Accounts</button></div></div>
+        <div class="grp"><span class="gl">Run</span><div class="acts main"><button class="act go" id="startBtn" title="Flip the ticked phones to Start: every logged-in clone joins the game and is kept in it"><span class="ai" style="color:#22c55e" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>Start</button><button class="act halt" id="stopBtn" title="Flip the ticked phones to Stop = hands off. It asks first: stay in the game or leave it"><span class="ai" style="color:var(--red)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></svg></span>Stop</button></div></div>
+        <div class="acts minor"><button class="act" id="tabsBtn" title="Close every tab (frees their RAM), wait 3 minutes, open them again in their places - with Start on they rejoin the game"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span>Restart Tabs</button><button class="act" id="reboot"><span class="ai" style="color:var(--red)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg></span>Restart phone</button><button class="act" id="profBtn" title="Profiles: the game link, CPU per tab, executor folder and scripts. Each phone is on one profile"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Profiles</button><button class="act" id="cancelBtn" title="Cancel an Auto Set Up or Set Up Clones that is running, and commands still waiting"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Cancel</button></div>
+        <details class="adv"><summary>Advanced</summary>
+        <form class="custom" id="customForm">
+          <div class="ch"><h2>Custom command</h2><div class="seg" id="mode"><button type="button" data-m="sh" class="on">Root shell</button><button type="button" data-m="fw">floatwin</button></div></div>
+          <div class="cin"><input id="customIn" autocomplete="off" aria-label="Custom command"><button class="btn cy" type="submit">Send</button></div>
+        </form></details>
+      </section>
+
+      <section class="card actC" aria-label="Activity">
+        <div class="ch"><h2>Activity</h2><button class="btn sm ghost" id="clearLog">Clear</button></div>
+        <div class="log" id="log"></div>
+      </section>
+
+      <section class="card phonesC" aria-label="Phones">
+        <div class="phead"><h2>Phones</h2>
+          <span class="pager"><span id="shownTxt"></span>
+          <button class="btn sm" id="prev" aria-label="Previous page">‹</button><span id="pageTxt">1 / 1</span><button class="btn sm" id="next" aria-label="Next page">›</button></span></div>
+        <div class="plist" id="plist"></div>
+      </section>
+    </div>
+
+    <section class="ppage" id="prpage" hidden aria-label="Profiles">
+      <div class="pphead">
+        <button class="btn" id="prBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
+        <h2>Profiles</h2>
+        <span class="ppacts"><button class="btn cy" id="prNew">New profile</button></span>
+      </div>
+      <div class="prbody">
+        <div class="card prleft"><p class="note">A profile is one set of farm settings. Every phone is on one profile and follows it by itself.</p><div class="prlist" id="prList"></div></div>
+        <form class="card prright" id="prForm" autocomplete="off">
+          <div class="ch"><h2 class="ppbig" id="prTitle">PROFILE</h2><span class="badge" id="prDef" hidden>DEFAULT</span></div>
+          <div class="prsum" id="prSum" hidden></div>
+          <div class="prgrid">
+            <label class="wide">Name <input id="prName" maxlength="60" placeholder="e.g. Adopt Me"></label>
+            <label class="wide">Game link <input id="prGame" placeholder="https://www.roblox.com/games/1234567/Game-Name">
+              <span class="note">Start puts every account of the phones on this profile in this game. With Start on, a new link moves the tabs to the new game.</span></label>
+            <label>CPU per tab (% of one core) <input id="prCpu" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="50">
+              <span class="note">0 to 100, 0 = no limit. A change applies in about 15 s, no restart. A tab that is not in the game is never limited; a tab in the game is limited 15 s after its script's signal (2 minutes after joining at the latest) and then always, also during Stop.</span></label>
+            <label>RAM per tab (GB) <input id="prRam" type="number" min="0" max="64" step="0.1" inputmode="decimal" placeholder="0">
+              <span class="note">0 = no limit. A tab that uses more RAM than this for 3 minutes is closed, opened again and put back in the game (with Start on; one tab at a time). Each tab's RAM shows on its phone page.</span></label>
+            <label>Executor <input id="prExec" maxlength="40" placeholder="Arceus X">
+              <span class="note">The name of the executor the clones are made from (a label for you).</span></label>
+            <label>Clone set (GitHub release) <input id="prRel" maxlength="60" spellcheck="false" placeholder="clones">
+              <span class="note">The tag of the release in your GitHub repo that holds this profile's clone APKs. Set Up Clones installs every clone in it. A phone that has another set needs Set Up Clones again.</span></label>
+            <label class="wide">Autoexec folder <span class="prdir"><span class="axpre">/sdcard/</span><input id="prDir" spellcheck="false" placeholder="Arceus X/Autoexec"></span>
+              <span class="note">The executor's auto-run folder on the phone. This profile's scripts are put there.</span></label>
+            <label class="prtick"><span class="tickrow"><input type="checkbox" id="prPriv"> Use private server</span>
+              <span class="note">On: every account joins its own free private server. Off: accounts join the game publicly, the same as pressing Play. A change is used the next time a tab joins (Restart Tabs makes every tab join again).</span></label>
+          </div>
+          <div class="prrow"><div><b>Tabs</b><span class="note" id="prTabN"></span></div><div class="tabsw" id="prTabs"></div></div>
+          <div class="prrow"><div><b>Scripts</b><span class="note" id="prScN"></span></div><button type="button" class="btn" id="prScripts">Edit scripts</button></div>
+          <div class="prrow"><div><b>Phones</b><span class="note" id="prPhN"></span></div><button type="button" class="btn" id="prAssign">Put ticked phones here</button></div>
+          <div class="prphones" id="prPhones"></div>
+          <div class="foot"><span id="prMsg" class="axmsg"></span><button type="button" class="btn ghost" id="prDel">Delete</button><button type="button" class="btn ghost" id="prMkDef" title="New phones start on the default profile">Make default</button><button type="button" class="btn" id="prCopy">Copy</button><button class="btn cy" type="submit">Save</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="ppage" id="stpage" hidden aria-label="Stats">
+      <div class="pphead">
+        <button class="btn" id="stBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
+        <h2>Stats</h2><span class="ppacts"><span class="note" id="stAt"></span></span>
+      </div>
+      <div class="sttiles">
+        <div class="sttile" title="Accounts in the game whose script ran, on phones that are online - out of all saved accounts on tabs that are on"><span>Accounts farming now</span><b id="stFarm">-</b></div>
+        <div class="sttile" title="Phones that reported in during the last 2 minutes - out of the phones that have accounts"><span>Phones online</span><b id="stOnline">-</b></div>
+        <div class="sttile" title="Times a tab fell out of the game (disconnected, kicked, back on the home page, or the script didn't run) and was put back in - since midnight on this computer's clock. The phones' Activity Logs keep 3 days"><span>Drops today</span><b id="stDrops">-</b></div>
+        <div class="sttile" title="Of every account on a tab that is on, the share of the last 24 hours it was farming (checked every time a phone reports in)"><span>Farming, last 24 h</span><b id="stPct">-</b></div>
+      </div>
+      <div class="card stchart">
+        <div class="ch"><h2>Accounts farming per hour</h2>
+          <div class="seg" id="stRange" role="group" aria-label="How long to show"><button type="button" data-d="3">3d</button><button type="button" data-d="7" class="on">7d</button><button type="button" data-d="30">1m</button><button type="button" data-d="90">3m</button></div>
+          <button type="button" class="btn sm ghost" id="stTblBtn" aria-pressed="false">Table</button></div>
+        <div class="stleg" id="stLeg"></div>
+        <div class="stplot" id="stPlot"><div class="stempty" id="stEmpty">Loading...</div></div>
+        <div class="sttable" id="stTbl" hidden></div>
+        <p class="note" style="margin:0">Each point = the average number of accounts farming during that hour (in the game, script ran). Counted every time a phone reports in (every 5 - 30 s); kept for 100 days.</p>
+      </div>
+    </section>
+    <section class="ppage" id="ppage" hidden aria-label="Phone page">
+      <div class="pphead">
+        <button class="btn" id="ppBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
+        <h2 id="ppName"></h2><span class="badge" id="ppBadge"></span><button type="button" class="prchip" id="ppProf" title="This phone's profile - click to open it"></button>
+        <span class="ppacts"><button class="farm" id="ppFarm" role="switch" aria-checked="false" title="Start: every logged-in clone joins the game and is kept in it. Stop = hands off: nothing is opened, joined, pressed or checked on the tabs until Start (it asks: stay in the game or leave it)"><span class="ft">Stop</span><i></i></button></span>
+      </div>
+      <div class="ppbody">
+        <div class="card ppleft">
+          <div class="screen" id="ppScreen"><img alt="" hidden><span class="age"></span><div class="ns">Loading screen...</div></div>
+          <div class="crow"><div class="cmodel" id="ppModel"></div><div class="cstat" id="ppStat"><i></i><span></span></div></div>
+          <div class="csys" id="ppSys" title="Whole phone, checked every 5 s"><span class="cpu"></span><b>|</b><span class="ram"></span><b>|</b><span class="tmp"></span><b>|</b><span class="ld"></span></div>
+        </div>
+        <div class="card ppact"><div class="ch"><h2 class="ppbig">ACTIVITY LOG</h2><span class="pphint" id="ppActN"></span></div><div class="pplog" id="ppLog"></div></div>
+        <div class="card ppright">
+          <div class="ch"><h2 class="ppbig">CLONE ACCOUNTS</h2><button type="button" class="btn sm" id="ppBackProf" hidden title="Clear this phone's own tab switches: every tab follows the profile again">Back to profile</button><label class="tgl"><input type="checkbox" id="ppShow"><span class="sw"></span>Show Passwords</label></div>
+          <div id="ppList" class="pplist"></div>
+          <label class="pplab" for="ppPaste">PASTE ACCOUNTS HERE</label>
+          <textarea class="pppaste" id="ppPaste" spellcheck="false" aria-label="Accounts, one per line" placeholder="One account per line:  username:password   or   username:password:cookie  - then press Confirm"></textarea>
+          <div class="ppfoot"><span id="ppMsg"></span><button class="btn" id="ppClear">Clear</button><button class="btn" id="ppConfirm" title="Put the pasted accounts into clones 1-10 (line 1 = clone 1 ...). Only the username and the password are taken - a cookie after them is left out">Confirm</button><button class="btn cy" id="ppSave">Save</button></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <form class="box" id="setForm">
+    <h3 id="setTitle">Settings</h3>
+    <label>Dashboard password <input id="setPass" type="password" autocomplete="off" placeholder="from your UgPhone Control password file"></label>
+    <label>Supabase project URL <input id="setUrl" autocomplete="off"></label>
+    <label>Publishable key <input id="setKey" autocomplete="off" placeholder="sb_publishable_..."></label>
+    <p class="note">These stay in this browser only.</p>
+    <p class="note">The game link, CPU per tab and the scripts are in Profiles now (the layers button on the left).</p>
+    <div class="foot"><button type="button" class="btn ghost" id="setCancel">Cancel</button><button class="btn cy" type="submit">Save</button></div>
+  </form>
+</div>
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="box"><h3 id="cfTitle">Are you sure?</h3><p id="cfTxt" style="margin:0;white-space:pre-wrap"></p>
+    <div class="foot"><button class="btn ghost" id="cfNo">Cancel</button><button class="btn cy" id="cfYes">Yes</button></div></div>
+</div>
+<div class="modal" id="stopm" role="dialog" aria-modal="true" aria-labelledby="stTitle">
+  <div class="box"><h3 id="stTitle">Stop</h3><p id="stTxt" style="margin:0;white-space:pre-wrap"></p>
+    <div class="foot"><button class="btn ghost" id="stNo" style="margin-right:auto">Cancel</button><button class="btn" id="stStay">Stay in game</button><button class="btn cy" id="stLeave">Leave game</button></div></div>
+</div>
+<div class="modal" id="axm" role="dialog" aria-modal="true" aria-labelledby="axTitle">
+  <div class="box axbox"><h3 id="axTitle">AUTOEXEC SCRIPTS</h3>
+    <p class="note" id="axDirTxt"></p>
+    <p class="note">No button needed: when you save, every phone on this profile that is online puts the files in that folder by itself within 5 - 30 s (an offline phone when it is back). A tab that is already in the game keeps running the old script until it joins again - Restart Tabs makes every tab join again. Files that were already in the folder are never touched.</p>
+    <div class="axbody">
+      <div class="axside"><div class="axlist" id="axList"></div>
+        <div class="axadd"><button type="button" class="btn sm" id="axNew">New</button><label class="btn sm axup">Add .txt file<input type="file" id="axFile" accept=".txt,.lua,text/plain" multiple hidden></label></div></div>
+      <div class="axed"><input id="axName" autocomplete="off" spellcheck="false" placeholder="file name, e.g. farm.txt" maxlength="80">
+        <textarea id="axText" spellcheck="false" placeholder="paste the script here"></textarea></div>
+    </div>
+    <div class="foot"><span id="axMsg" class="axmsg"></span><button type="button" class="btn ghost" id="axDel">Delete</button><button type="button" class="btn ghost" id="axClose">Close</button><button type="button" class="btn cy" id="axSave">Save</button></div>
+  </div>
+</div>
+<div class="modal" id="rename" role="dialog" aria-modal="true" aria-labelledby="rnTitle">
+  <form class="box" id="rnForm"><h3 id="rnTitle">Phone</h3>
+    <label>Name <input id="rnIn" maxlength="60" autocomplete="off"></label>
+    <label id="rnProfL">Profile <select id="rnProf"></select></label>
+    <p class="note" id="rnNote" hidden>This phone is linked to a UgPhone, so it shows its UgPhone name. Rename it in UgPhone instead - the dashboard follows within a minute.</p>
+    <div class="foot"><button type="button" class="btn ghost" id="rnForget" style="margin-right:auto">Remove from list</button><button type="button" class="btn ghost" id="rnNo">Cancel</button><button class="btn cy" type="submit">Save</button></div></form>
+</div>
+<div class="modal" id="live" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+  <div class="box live"><div class="ch"><span class="dot" id="lvDot"></span><h3 id="lvTitle">Phone</h3><span class="note" id="lvAge"></span><button class="btn ghost" id="lvClose">Close</button></div>
+    <div class="lscreen"><img id="lvImg" alt="" hidden><div class="ns" id="lvMsg">Starting live view...</div></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("ugc_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem("ugc_"+k,JSON.stringify(v))}catch(e){}}};
+const gbs=mb=>(mb/1024).toFixed(mb<10240?1:0).replace(/\.0$/,"")+" GB";   // MB -> "1.5 GB"
+const DEF_URL="https://ibdpdvrkjfzpjzjyrbzb.supabase.co", DEF_KEY="sb_publishable_wqm7TCrsgiJswlFHU-9lPg_EdBAeQYm";
+const PAGE=10, OFFLINE_AFTER=150;
+let cfg={url:store.get("sb_url",DEF_URL),key:store.get("sb_key",DEF_KEY),pass:store.get("sb_pass","")};
+const phones=new Map(), frames=new Map();
+let seen={}, open={}, total=0, now=0, since=null, afterCmd=store.get("after_cmd",9e15);
+let sel=new Set(store.get("sel2",[])), batches=store.get("batches",[]);
+let mode="sh", filter="all", query="", page=0, liveId=null, connected=false;
+const vis=new Set();
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function banner(m){const b=$("banner");b.textContent=m||"";b.classList.toggle("show",!!m)}
+function setConn(ok,txt){connected=ok;$("connDot").className="dot"+(ok?" on":"");$("connTxt").textContent=txt}
+function ago(s){if(!s)return"never";const d=Math.max(0,(now||Date.now()/1000)-s);return d<60?Math.round(d)+"s ago":d<3600?Math.round(d/60)+"m ago":d<86400?Math.round(d/3600)+"h ago":Math.round(d/86400)+"d ago"}
+const iso=e=>new Date(e*1000).toISOString();
+function save(){store.set("sel2",[...sel]);store.set("batches",batches.slice(0,40));store.set("after_cmd",afterCmd)}
+const isOn=id=>!isExp(id)&&now-(seen[id]||0)<OFFLINE_AFTER;
+const isExp=id=>id.startsWith("ug:")?ug.devices.some(d=>"ug:"+d.id===id&&d.expired):ug.devices.some(d=>d.expired&&d.phone&&d.phone.id===id);
+const pname=id=>phones.get(id)?.name||id;
+
+// A wrong password is not sent again (the database locks a place out after 8 wrong ones in 15 minutes): nothing goes out
+// until another password is saved in Settings; while locked out, nothing goes out until the lock is over
+let badPass=null,lockedTill=0;
+async function rpc(fn,args){
+  if(!cfg.url||!cfg.key||!cfg.pass){openSettings();throw new Error("setup")}
+  if(cfg.pass===badPass)throw new Error("wrong password");
+  if(Date.now()<lockedTill)throw new Error("locked");
+  const h={"apikey":cfg.key,"Content-Type":"application/json"};
+  if(cfg.key.startsWith("eyJ"))h.Authorization="Bearer "+cfg.key;
+  let r;
+  try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify({p_secret:cfg.pass,...args})})}
+  catch(e){setConn(false,"Offline - retrying");throw e}
+  if(r.ok){banner("");const t=await r.text();return t?JSON.parse(t):null}
+  let msg="";try{msg=(await r.json()).message||""}catch(e){}
+  if(/wrong dash secret/.test(msg)){badPass=cfg.pass;setConn(false,"Wrong password");banner("Wrong dashboard password. Open Settings (gear icon) and paste the password from your UgPhone Control password file. (After 8 wrong passwords in 15 minutes the dashboard is locked for a while.)")}
+  else if(/locked: too many wrong passwords/.test(msg)){const mm=+(/(\d+) min/.exec(msg)||[0,15])[1];lockedTill=Date.now()+mm*60000;setConn(false,"Locked");
+    banner(`Too many wrong passwords from here - the dashboard is locked for ${mm} minute${mm===1?"":"s"}. It connects again by itself after that.`)}
+  else if(r.status===401||r.status===403){setConn(false,"Key rejected");banner("Supabase rejected the publishable key. Check it in Settings.")}
+  else if(r.status===404){setConn(false,"Not set up");banner("The database isn't set up yet: run setup.sql in Supabase > SQL Editor.")}
+  else banner("Supabase error "+r.status+": "+msg);
+  throw new Error(msg?r.status+" "+msg:String(r.status));
+}
+
+async function poll(){
+  try{
+    const r=await rpc("ugc_dash_poll",{p_since:since===null?null:iso(since-5),p_after_cmd:Math.floor(afterCmd)});
+    now=r.now;since=r.now;total=r.total;seen=r.seen||{};open=r.open||{};
+    for(const p of r.changed)phones.set(p.id,p);
+    for(const id of [...phones.keys()]) if(!(id in seen)){phones.delete(id);sel.delete(id)}
+    const byId=new Map();for(const b of batches)for(const c in b.ids)byId.set(+c,b);
+    for(const x of r.results){const b=byId.get(x.id);if(b&&!b.res[x.id])b.res[x.id]={ok:x.ok,out:x.out,at:x.at}}
+    const waiting=batches.flatMap(b=>Object.keys(b.ids).map(Number).filter(c=>!b.res[c]));
+    afterCmd=waiting.length?Math.min(...waiting)-1:r.last_cmd;
+    for(const b of batches){const ids=Object.keys(b.ids);if(!b.told&&ids.length&&ids.every(c=>b.res[c])){b.told=1;
+      if(document.hidden){const bad=ids.filter(c=>!b.res[c].ok).length;notify(`"${b.cmd}" finished`,`${ids.length-bad} ok, ${bad} failed`)}}}
+    setConn(true,"Connected");save();renderAll();
+  }catch(e){}
+}
+
+const isUg=id=>id.startsWith("ug:");
+function ugExtra(){return ug.devices.filter(d=>!d.phone).map(d=>({id:"ug:"+d.id,name:d.name||"UgPhone",ug:d,info:{}}))}
+const jobOn=j=>!!(j&&(j.status==="running"||j.status==="pending"));
+const isProc=p=>!!(open[p.id]||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||AX_ACTIVE.includes((axJob(p.id)||{}).status))));
+function list(){return [...phones.values(),...ugExtra()].filter(p=>(filter==="all"||(filter==="proc"?isProc(p):(filter==="on")===isOn(p.id)))&&
+  (!query||String(p.name).toLowerCase().includes(query)||p.id.toLowerCase().includes(query)||String(p.info?.model||"").toLowerCase().includes(query)||(!isUg(p.id)&&String((profOf(p)||{}).name||"").toLowerCase().includes(query))))
+  .sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}))}
+
+function cardHTML(p){if(isUg(p.id))return `<div class="pt"><input type="checkbox" class="chk" data-sel="${esc(p.id)}" aria-label="Select ${esc(p.name)}">
+  <span class="dot"></span><span class="nm"></span><button class="pen" data-edit="${esc(p.id)}" title="Remove from list" aria-label="Edit ${esc(p.name)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button><span class="badge"></span></div>
+  <div class="screen" style="cursor:default"><img alt="Phone screen when it failed" hidden><div class="ns"></div></div>
+  <div class="pf"><span class="meta"></span></div>`;return `<div class="pt"><input type="checkbox" class="chk" data-sel="${esc(p.id)}" aria-label="Select ${esc(p.name)}">
+  <span class="dot"></span><span class="nm"></span><button class="pen" data-edit="${esc(p.id)}" title="Rename, change its profile or remove from list" aria-label="Edit ${esc(p.name)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button><span class="badge"></span></div>
+  <button class="screen tall" data-live="${esc(p.id)}" aria-label="Open live screen"><img alt="" hidden><span class="age"></span><div class="ns"></div></button>
+  <div class="crow"><div class="cmodel"></div><div class="cstat" title="Clones really running: process alive, using CPU (not frozen), not 'not responding', window on screen. Checked every 5 s."><i></i><span></span></div></div>
+  <div class="csys g2" title="Whole phone, checked every 5 s"><span class="cpu"></span><span class="ram"></span><span class="tmp"></span><span class="ld"></span></div>`}
+
+const io=new IntersectionObserver(es=>{for(const e of es){const id=e.target.dataset.n;if(id.startsWith("ug:"))continue;e.isIntersecting?vis.add(id):vis.delete(id)}},{root:null,threshold:.15});
+function renderPhones(){
+  const el=$("plist"),all=list(),pages=Math.max(1,Math.ceil(all.length/PAGE));
+  if(page>=pages)page=pages-1;
+  const show=all.slice(page*PAGE,page*PAGE+PAGE);
+  const n=phones.size+ugExtra().length;$("shownTxt").textContent=n?`${all.length} of ${n}`:"";
+  $("pageTxt").textContent=`${page+1} / ${pages}`;$("prev").disabled=page===0;$("next").disabled=page>=pages-1;
+  if(!show.length){for(const c of [...el.querySelectorAll(".ph")]){io.unobserve(c);c.remove()}vis.clear();
+    if(!el.querySelector(".empty"))el.insertAdjacentHTML("beforeend",'<div class="empty"></div>');
+    el.querySelector(".empty").textContent=!cfg.pass?"Open Settings (gear icon) and enter your dashboard password to connect.":!connected?"Connecting...":!n?"No phones yet. New UgPhones appear here once the UgPhone helper is running.":"No phones match.";return}
+  el.querySelector(".empty")?.remove();
+  const keep=new Set(show.map(p=>p.id));
+  for(const c of [...el.children]) if(!keep.has(c.dataset.n)){io.unobserve(c);vis.delete(c.dataset.n);c.remove()}
+  show.forEach((p,i)=>{
+    let c=el.querySelector(`.ph[data-n="${CSS.escape(p.id)}"]`);
+    if(!c){c=document.createElement("article");c.className="ph";c.dataset.n=p.id;c.innerHTML=cardHTML(p);io.observe(c)}
+    if(el.children[i]!==c)el.insertBefore(c,el.children[i]||null);
+    c.classList.toggle("sel",sel.has(p.id));c.querySelector(".chk").checked=sel.has(p.id);
+    expTag(c,isExp(p.id));
+    if(isUg(p.id)&&p.ug.expired){c.querySelector(".pt .dot").className="dot";c.querySelector(".nm").textContent=p.name;
+      const b=c.querySelector(".pt .badge");b.className="badge off";b.textContent="OFFLINE";
+      c.querySelector(".ns").textContent="";c.querySelector(".ns").classList.remove("cap");c.querySelector(".screen img").hidden=true;
+      c.querySelector(".meta").textContent="UgPhone · expired - renew it on UgPhone";return}
+    if(isUg(p.id)){const j=p.ug.job,st=j&&(j.status==="running"||j.status==="pending")?"busy":j&&j.status==="fail"?"fail":"new";
+      c.querySelector(".pt .dot").className="dot"+(st==="busy"?" wait":"");c.querySelector(".nm").textContent=p.name;
+      const b=c.querySelector(".pt .badge");b.className="badge"+(st==="busy"?" warn":st==="fail"?" bad":" off");b.textContent=st==="busy"?(j.status==="pending"?"WAITING":"SETTING UP"):st==="fail"?"FAILED":"NEW";
+      c.querySelector(".ns").textContent=st==="new"?"Not set up yet - tick it and press Auto Set Up":(j.step||"Waiting for the UgPhone helper");
+      const im=c.querySelector(".screen img"),sh=st==="fail"&&j.shot;c.querySelector(".ns").classList.toggle("cap",!!sh);im.hidden=!sh;if(sh&&im.src!==sh)im.src=sh;
+      im.title=sh?j.step:"";
+      c.querySelector(".meta").textContent="UgPhone · not set up"+(j?" · "+ago(j.at):"");return}
+    const on=isOn(p.id),inf=p.info||{},busy=open[p.id]||ugBusy(p);
+    const ax=axJob(p.id),axOn=ax&&AX_ACTIVE.includes(ax.status);
+    c.querySelector(".pt .dot").className="dot"+(busy||axOn?" wait":on?" on":"");
+    c.querySelector(".nm").textContent=p.name||p.id;
+    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||axOn?" warn":ax&&ax.status==="fail"&&ax.at>axState.now-600?" bad":on?"":" off");
+    b.textContent=ugBusy(p)?"SETTING UP":axOn?"SETTING UP CLONES":busy?"PROCESSING":ax&&ax.status==="fail"&&ax.at>axState.now-600?"CLONES FAILED":on?"ONLINE":"OFFLINE";
+    c.querySelector(".nm").title=`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`;
+    {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
+     {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:inf.model||"Phone";cm.title=(pr?"Profile: "+pr.name+"\n":"")+(inf.model||"")}
+     cs.querySelector("span").textContent=isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} Roblox`:!tabsOnN(p)?"All tabs off":"No clones";
+     cs.querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad"
+     const sy=c.querySelector(".csys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
+     sy.querySelector(".cpu").innerHTML=`<em>CPU:</em>${has&&inf.cpu!=null?inf.cpu+"%":"-"}`;
+     sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+Math.round(inf.ram_total_mb/1024)+"GB":"-"}`;
+     sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?inf:null)}
+    {const sc=c.querySelector(".screen");let cap=sc.querySelector(".axcap");const showCap=ax&&(axOn||ax.at>axState.now-600);
+     if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap axcap";sc.appendChild(cap)}
+     if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(ax.status==="done"?"Clones done - ":ax.status==="fail"?"Clones failed - ":"")+ax.note+((ax.status==="waiting_code"||ax.status==="fetching")&&!(axState.discord_seen&&axState.now-axState.discord_seen<90)?" - the Discord helper isn't running: open discord.com in Opera":"")}}
+    const s=c.querySelector(".screen"),f=frames.get(p.id),img=s.querySelector("img");
+    if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;
+      img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
+    else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=isExp(p.id)?"":ugBusy(p)?ugJob(p).step:!on?"Offline":inf.screen_tool===false?"Update this phone to see its screen":"Loading screen..."}
+  });
+}
+function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector(".exp");
+  if(on&&!x){x=document.createElement("div");x.className="exp";x.textContent="EXPIRED";sc.appendChild(x)}if(x)x.hidden=!on}
+function renderTarget(){}
+function renderSummary(){const on=[...phones.keys()].filter(isOn).length,extra=ugExtra().length,tot=total+extra;
+  const proc=new Set([...Object.keys(open),...ug.devices.filter(d=>d.job&&(d.job.status==="running"||d.job.status==="pending")).map(d=>d.id),
+    ...axState.jobs.filter(j=>AX_ACTIVE.includes(j.status)).map(j=>j.phone)]).size;
+  $("nTot").textContent=tot;$("nOn").textContent=on;$("nOff").textContent=tot-on;$("nProc").textContent=proc}
+const CMD_LABEL={"reboot":"Restart phone","setup":"Auto Set Up","clones-signin":"Log In Accounts","clones-restart":"Restart Tabs","clones-leave":"Stop (leave game)","farm-ack on":"Start","farm-ack off":"Stop (stay in game)"};
+const labelOf=b=>b.label||CMD_LABEL[b.cmd]||(/^clones-signin \d+$/.test(b.cmd||"")?"Log In (clone "+b.cmd.split(" ")[1]+")":"Custom command");
+// a button that starts a set-up job (Auto Set Up through the UgPhone website, Set Up Clones) or just reports (Cancel): its
+// result is read from the job lists - "wait" until the job that belongs to this press is done or has failed
+function jobRes(b){const out={};for(const k of Object.keys(b.job.items)){let st="wait",note="";
+    if(b.job.type==="note")st="ok";
+    else if(b.job.type==="ax"){const j=axJob(k);if(j&&j.at>=b.at-15){note=j.note||"";st=AX_ACTIVE.includes(j.status)?"wait":j.status==="done"?"ok":"bad"}}
+    else{const d=ug.devices.find(x=>x.id===k),j=d&&d.job;if(j&&j.at>=b.at-15){note=j.step||"";st=jobOn(j)?"wait":j.status==="done"?"ok":"bad"}}
+    out[k]={st,note}}return out}
+function addJob(label,type,items,text){batches.unshift({cmd:"",label,at:Math.floor(now||Date.now()/1000),ids:{},res:{},job:{type,items,text:text||""}});save();renderLog()}
+function renderLog(){
+  const el=$("log");
+  if(!batches.length){el.innerHTML='<div class="empty">The buttons you press on this page show up here with their result.</div>';return}
+  const BW='<span class="badge warn">PROCESSING</span>',BB=ok=>'<span class="badge bad">'+(ok?"SOME FAILED":"FAILED")+'</span>',BO='<span class="badge">OK</span>';
+  el.innerHTML=batches.map((b,i)=>{
+    const lab=`<span class="lb">(${esc(labelOf(b))})</span>`;
+    if(b.job){const res=jobRes(b),ks=Object.keys(res),wait=ks.filter(k=>res[k].st==="wait").length,bad=ks.filter(k=>res[k].st==="bad").length,ok=ks.length-wait-bad;
+      const one=ks.length===1,step=b.job.text||(one?res[ks[0]].note:"");
+      return `<div class="ev"><div class="h">${wait?BW:bad?BB(ok):BO}<b>${one?esc(b.job.items[ks[0]]):ks.length+" phones"} ${lab}</b><span class="step" title="${esc(step)}">${esc(step)}</span><span class="note">${esc(ago(b.at))}</span>
+      ${one?"":`<span class="cnt">${ok} ok · ${bad} failed · ${wait} working</span>`}</div></div>`}
+    const ids=Object.keys(b.ids),done=ids.filter(c=>b.res[c]),bad=done.filter(c=>!b.res[c].ok).length,ok=done.length-bad,wait=ids.length-done.length;
+    const st=wait?BW:bad?BB(ok):BO;
+    const one=ids.length===1,r=one&&b.res[ids[0]],custom=labelOf(b)==="Custom command";
+    let body="";
+    if(b.open&&one){body=r&&r.out?`<pre>${esc(r.out)}</pre>`:'<p class="note" style="margin:8px 0 0">'+(r?"No output.":"Waiting for the phone...")+"</p>"}
+    else if(b.open){const rows=[...ids].sort((x,y)=>(b.res[x]?(b.res[x].ok?2:0):1)-(b.res[y]?(b.res[y].ok?2:0):1)).slice(0,100);
+      body='<div class="res">'+rows.map(c=>{const x=b.res[c];return `<div><div class="rn">${x?(x.ok?BO:'<span class="badge bad">FAILED</span>'):'<span class="badge warn">WAITING</span>'}${esc(pname(b.ids[c]))}</div>${x&&x.out?`<pre>${esc(x.out)}</pre>`:""}</div>`}).join("")+(ids.length>100?`<p class="note">...and ${ids.length-100} more</p>`:"")+"</div>"}
+    return `<div class="ev"><div class="h">${st}<b>${one?esc(pname(b.ids[ids[0]])):ids.length+" phones"} ${lab}</b><span class="c" title="${esc(b.cmd)}">${custom?esc(b.cmd):""}</span><span class="note">${esc(ago(b.at))}</span>
+      <button class="chev${b.open?" open":""}" data-b="${i}" aria-expanded="${!!b.open}" aria-label="${b.open?"Hide":"Show"} the output"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      ${one?"":`<span class="cnt">${ok} ok · ${bad} failed · ${wait} waiting</span>`}</div>${body}</div>`}).join("");
+}
+function renderAll(){renderPhones();renderTarget();renderSummary();renderLog();renderPP()}
+
+async function send(cmd,ids,label,quiet){
+  if(!ids.length){toast("Tick at least one phone first");return}
+  try{const r=await rpc("ugc_dash_send",{p_ids:ids,p_cmd:cmd});const map={};for(const x of r)map[x.id]=x.phone;
+    if(!r.length){toast("Those phones are gone");return}
+    let b=null;if(!quiet){b={cmd,label:label||"",at:Math.floor(Date.now()/1000),ids:map,res:{},open:false};batches.unshift(b);
+      afterCmd=Math.min(afterCmd,Math.min(...r.map(x=>x.id))-1);save();renderLog()}
+    toast(`Sent to ${r.length} phone${r.length>1?"s":""} - phones pick it up within a few seconds`);setTimeout(poll,1500);return b||true}
+  catch(e){toast("Couldn't send - "+e.message)}
+}
+// a command's answers: waits until every phone answered (or ms passed); -> {cmdId: {ok, out}} (missing = no answer)
+async function sendWait(cmd,ids,label,ms){const b=await send(cmd,ids,label);if(!b||b===true)return null;const t0=Date.now();
+  while(Date.now()-t0<ms){await new Promise(r=>setTimeout(r,2000));await poll();if(Object.keys(b.ids).every(c=>b.res[c]))break}
+  return b}
+// Stop asks first: stay in the game or leave it (null = backed out)
+function askStop(who){return new Promise(res=>{
+  $("stTxt").textContent=`Stop on ${who}?\nStop = hands off: nothing is opened, joined, pressed or checked on the tabs until Start. Tabs that are in the game keep their CPU limit.\n\nStay in game: the tabs stay where they are and keep farming, but nothing puts them back if they drop out.\nLeave game: every tab that is in the game is closed and opened again on the Roblox home page.`;
+  $("stopm").classList.add("show");
+  const done=v=>{$("stopm").classList.remove("show");$("stNo").onclick=$("stStay").onclick=$("stLeave").onclick=null;res(v)};
+  $("stNo").onclick=()=>done(null);$("stStay").onclick=()=>done("stay");$("stLeave").onclick=()=>done("leave");$("stStay").focus()})}
+// flip the Start / Stop switch of phones. logIt = pressed on the main page: it shows in Activity and the phone answers
+// when it has really switched (farm-ack); leave = also make every tab leave the game
+async function setFarm(ids,on,leave,logIt){const ok=[];
+  for(const id of ids){try{await rpc("ugc_dash_farm",{p_phone:id,p_on:on});const p=phones.get(id);if(p){p.farm=on;p.bg_off=!on}ok.push(id)}
+    catch(e){toast(`Couldn't change ${pname(id)} - `+e.message)}}
+  if(!ok.length)return false;
+  if(!on&&leave)await send("clones-leave",ok,"Stop (leave game)",!logIt);
+  else if(logIt)await send("farm-ack "+(on?"on":"off"),ok,on?"Start":"Stop (stay in game)");
+  return true}
+function ask(text,yes="Yes"){return new Promise(res=>{$("cfTxt").textContent=text;$("cfYes").textContent=yes;$("confirm").classList.add("show");
+  const done=v=>{$("confirm").classList.remove("show");$("cfYes").onclick=$("cfNo").onclick=null;res(v)};
+  $("cfYes").onclick=()=>done(true);$("cfNo").onclick=()=>done(false);$("cfYes").focus()})}
+// profiles: the game link, CPU per tab, executor folder and scripts live in a profile; every phone is on one
+let profiles=[];
+const NT=10;   // tabs (clones) per phone
+const defProf=()=>profiles.find(x=>x.is_default)||profiles[0]||null;
+// tabs on / off: the profile says which tabs are off; a phone's own switch (tabs_over) wins over it
+const tabOwn=(p,k)=>!!(p&&p.tabs_over&&Object.prototype.hasOwnProperty.call(p.tabs_over,k));
+const tabOn=(p,k)=>{if(tabOwn(p,k))return !!p.tabs_over[k];const pr=profOf(p);return !(pr&&(pr.tabs_off||[]).includes(k))};
+const tabsOnN=p=>{let n=0;for(let k=1;k<=NT;k++)if(tabOn(p,k))n++;return n};
+const profOf=p=>(p&&profiles.find(x=>x.id===p.profile))||defProf();
+async function loadProfiles(){try{profiles=await rpc("ugc_dash_profiles",{})||[];renderProfiles();renderPhones();renderPP()}catch(e){}}
+// Start needs a game link in the phone's profile: the first profile without one is opened (false = don't start)
+async function gameReady(ids){if(!profiles.length)await loadProfiles();
+  const bad=ids.map(id=>profOf(phones.get(id))).find(pr=>pr&&!pr.game_url);if(!bad)return true;
+  await loadProfiles();const b2=profiles.find(x=>x.id===bad.id);if(b2&&b2.game_url)return true;
+  toast(`Profile "${bad.name}" has no game link yet - paste it there first`);openProfiles(bad.id);setTimeout(()=>$("prGame").focus(),80);return false}
+const placeOf=u=>{const m=/(?:games\/|placeId=)(\d{3,})/i.exec(u||"");return m?m[1]:""};
+function openSettings(){$("setUrl").value=cfg.url;$("setKey").value=cfg.key;$("setPass").value=cfg.pass;$("settings").classList.add("show");$(cfg.pass?"setUrl":"setPass").focus()}
+
+/* screens: small previews for phones on screen, fast frames for the one opened in the live view */
+let thumbSince=null,lastVis="";
+async function watchThumbs(){
+  if(document.hidden||liveId||!connected)return;
+  const ids=[...new Set([...vis,...(ppId?[ppId]:[])])].filter(isOn);if(!ids.length)return;
+  const key=ids.sort().join(",");const fresh=key!==lastVis;lastVis=key;
+  try{const r=await rpc("ugc_dash_watch",{p_thumbs:ids,p_since:fresh||!thumbSince?null:iso(thumbSince-3)});
+    thumbSince=r.now;for(const f of r.frames)frames.set(f.id,f);if(r.frames.length){renderPhones();renderPP()}}catch(e){}
+}
+let liveSince=null,liveT=null;
+async function watchLive(){
+  clearTimeout(liveT);if(!liveId)return;
+  try{const r=await rpc("ugc_dash_watch",{p_thumbs:[],p_live:liveId,p_since:liveSince?iso(liveSince-1):null});
+    now=r.now;const f=r.frames.find(x=>x.id===liveId);
+    if(f&&(!liveSince||f.at>=liveSince-1)){frames.set(f.id,f);$("lvImg").src="data:image/jpeg;base64,"+f.img;$("lvImg").hidden=false;$("lvMsg").hidden=true;
+      if(f.w&&f.h)document.querySelector(".lscreen").style.aspectRatio=f.w+"/"+f.h}
+    liveSince=liveSince||r.now;const lf=frames.get(liveId);
+    $("lvAge").textContent=lf&&!$("lvImg").hidden?"updated "+ago(lf.at):"waiting for the phone...";
+    $("lvDot").className="dot"+(isOn(liveId)?" on":"");
+  }catch(e){}
+  liveT=setTimeout(watchLive,2000);
+}
+/* Auto Set Up: the UgPhone helper (Tampermonkey on ugphone.com) lists your UgPhones and sets up the ones picked here */
+let ug={devices:[],now:0,helper_seen:null},ugKnown=store.get("ug_known",{});
+function notify(title,body){try{if("Notification" in window&&Notification.permission==="granted"){new Notification(title,{body,icon:document.querySelector('link[rel=icon]').href});return}}catch(e){}toast(title+" - "+body)}
+const ugOf=p=>p.info&&p.info.ug_id?ug.devices.find(d=>d.id===p.info.ug_id):null;
+const ugJob=p=>(ugOf(p)||{}).job;
+const ugBusy=p=>{const j=ugJob(p);return !!(j&&(j.status==="running"||j.status==="pending"))};
+const helperOn=()=>ug.helper_seen&&ug.now-ug.helper_seen<180;
+let axState={jobs:[],now:0},axKnown={};const AX_ACTIVE=["queued","waiting_code","fetching","code","using"];
+const axJob=id=>axState.jobs.find(j=>j.phone===id);
+async function axLoad(){try{axState=await rpc("ugc_axiom_list",{})}catch(e){return}
+  for(const j of axState.jobs){const k=j.phone,prev=axKnown[k];
+    if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail")){const p=phones.get(k);notify(j.status==="done"?"Set Up Clones done":"Set Up Clones failed",(p?p.name:k)+": "+j.note)}
+    axKnown[k]=j.status}}
+async function ugLoad(){if(!cfg.pass)return;await axLoad();try{ug=await rpc("ugc_ug_list",{})}catch(e){return}
+  for(const d of ug.devices){const j=d.job;if(!j)continue;const prev=ugKnown[j.id];
+    if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail"))notify(j.status==="done"?"Auto Set Up done":"Auto Set Up failed",(d.name||d.id)+": "+(j.step||j.status));
+    ugKnown[j.id]=j.status}
+  for(const id of [...sel]) if(isUg(id)&&!ugExtra().some(p=>p.id===id)) sel.delete(id);
+  store.set("ug_known",ugKnown);renderPhones();renderSummary();renderLog()}
+$("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone first");return}
+  const ids=[...sel],full=[],rerun=[],skip=[];
+  const expd=ids.filter(isExp);
+  for(const id of ids){if(isExp(id))continue;if(isUg(id)){full.push(id.slice(3));continue}
+    const p=phones.get(id);if(!p)continue;if(isOn(id))rerun.push(id);else if(p.info&&p.info.ug_id)full.push(p.info.ug_id);else skip.push(id)}
+  if(!full.length&&!rerun.length){toast(expd.length?"Those phones are expired on UgPhone - renew them first":"Those phones are offline and not linked to a UgPhone");return}
+  let msg=`Auto Set Up ${full.length+rerun.length} phone(s)?`;
+  if(full.length)msg+=`\n- ${full.length} through the UgPhone website (root, Termux, One-Line Set Up Command)`;
+  if(rerun.length)msg+=`\n- ${rerun.length} already set up: rerun the One-Line Set Up Command in Termux`;
+  if(skip.length)msg+=`\n(${skip.length} offline phone(s) skipped)`;
+  if(expd.length)msg+=`\n(${expd.length} expired phone(s) skipped)`;
+  if(full.length&&!helperOn())msg+=`\n\nThe UgPhone helper isn't running right now - open ugphone.com in Opera GX so it can start.`;
+  try{if("Notification" in window&&Notification.permission==="default"&&!store.get("notif_asked",false)){store.set("notif_asked",true);Notification.requestPermission()}}catch(e){}
+  if(!await ask(msg,"Yes, start"))return;
+  if(rerun.length)send("setup",rerun,"Auto Set Up");
+  if(full.length)try{const n=await rpc("ugc_ug_request",{p_ids:full});
+    if(n)addJob("Auto Set Up","ug",Object.fromEntries(full.map(u=>[u,(ug.devices.find(d=>d.id===u)||{}).name||"UgPhone"])));toast(n?`${n} phone(s) queued for Auto Set Up`:"Those phones are already in line");ugLoad()}catch(e){toast("Couldn't start - "+e.message)}
+  sel.clear();save();renderPhones()};
+const ugIdOf=id=>isUg(id)?id.slice(3):(phones.get(id)?.info?.ug_id||null);
+$("cancelBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone first");return}
+  const all=[...sel],ids=all.filter(id=>!isUg(id)),ugIds=[...new Set(all.map(ugIdOf).filter(Boolean))];
+  if(!await ask(`Cancel what is running on ${sel.size} phone(s)?\nAuto Set Up, Set Up Clones and commands still waiting are cancelled. Whatever already happened on the phone stays. (Start / Stop is not changed.)`,"Yes, cancel"))return;
+  try{const r=await rpc("ugc_dash_stop",{p_ids:ids,p_ug_ids:ugIds});const n=(r.auto||0)+(r.clones||0)+(r.commands||0);
+    const txt=n?`cancelled ${r.auto} Auto Set Up, ${r.clones} Set Up Clones, ${r.commands} waiting command(s)`:"nothing was running";
+    addJob("Cancel","note",Object.fromEntries(all.map(id=>[id,isUg(id)?(ugExtra().find(p=>p.id===id)||{}).name||"UgPhone":pname(id)])),txt);
+    toast(n?"Cancelled: "+txt.slice(10):"Nothing was running - sent a cancel to the phones anyway");ugLoad()}catch(e){toast("Couldn't cancel - "+e.message)}
+  sel.clear();save();renderPhones()};
+$("startBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
+  if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  if(!await gameReady(ids))return;
+  if(!await ask(`Start on ${ids.length} phone(s)?\nEvery logged-in clone joins the game and is kept in it.`,"Start"))return;
+  if(await setFarm(ids,true,false,true)){sel.clear();save();renderAll()}};
+$("stopBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
+  if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  const c=await askStop(ids.length===1?pname(ids[0]):ids.length+" phones");if(!c)return;
+  if(await setFarm(ids,false,c==="leave",true)){sel.clear();save();renderAll()}};
+$("clonesBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
+  if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Install Axiom (from your GitHub releases)\n2. Log in to your Axiom account - the one-time code comes from the Discord bot (keep discord.com open in Opera with the "UgPhone Axiom codes" script); one code is shared by all phones for 20 minutes\n3. Go to the home screen\n4. Download + install the clone APKs from your release "clones" (ones already installed from the same file are skipped)\n5. Open the clones\n6. Arrange them (5 top, 5 bottom)\n7. Done`;
+  if(!await ask(msg,"Yes, start"))return;
+  try{const n=await rpc("ugc_axiom_request",{p_ids:ids});if(n)addJob("Set Up Clones","ax",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");axLoad().then(renderPhones)}catch(e){toast("Couldn't start - "+e.message)}
+  sel.clear();save();renderPhones()};
+// Update Apps: 1) every ticked phone checks GitHub (apps-check) 2) the list of what is newer is shown 3) Yes -> apps-update
+$("updBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
+  if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  const on=ids.filter(id=>isOn(id));if(!on.length){toast("Those phones are offline");return}
+  const btn=$("updBtn");if(btn.dataset.busy)return;btn.dataset.busy=1;btn.disabled=true;
+  try{toast(`Checking GitHub for newer apps on ${on.length} phone(s)...`);
+    const b=await sendWait("apps-check",on,"Update Apps - checking",90000);if(!b)return;
+    const per=[],todo=[];let notInst=false;
+    for(const c in b.ids){const id=b.ids[c],r=b.res[c],nm=pname(id);
+      if(!r){per.push(`${nm}: no answer yet - not updated`);continue}
+      if(!r.ok){per.push(`${nm}: couldn't check - ${String(r.out||"").split("\n").pop()}`);continue}
+      const lines=String(r.out||"").split("\n").map(x=>x.trim()).filter(x=>/ - newer on GitHub| - not installed/.test(x));
+      const nw=lines.filter(x=>/ - newer on GitHub/.test(x));if(lines.some(x=>/not installed/.test(x)))notInst=true;
+      if(nw.length){todo.push(id);per.push(`${nm}:\n`+nw.map(x=>"  • "+x.replace(/ - newer on GitHub.*$/,"")).join("\n"))}
+      else per.push(`${nm}: up to date`)}
+    if(!todo.length){await ask("Nothing newer on GitHub.\n\n"+per.join("\n")+(notInst?"\n\n(Some clones of the profile's clone set are not installed at all - Set Up Clones installs them.)":""),"OK");return}
+    const msg=`Update apps on ${todo.length} phone(s)?\n\n${per.join("\n\n")}\n\nWhile it runs it is hands off on those phones' tabs (like Set Up Clones). A clone that is updated is closed and opened again; Start puts it back in the game. `+
+      `If a new clone file is a different build (signed differently), its old app has to be removed first - that tab is then logged in again from its saved account.`;
+    if(!await ask(msg,"Yes, update"))return;
+    await send("apps-update",todo,"Update Apps");sel.clear();save();renderPhones()}
+  finally{delete btn.dataset.busy;btn.disabled=false}};
+$("signBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
+  if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  const off=ids.filter(id=>!isOn(id)).length;
+  const msg=`Log in the accounts on ${ids.length} phone(s)?\nEvery clone uses the account saved for it on its phone page (click a phone to see them). Clones with no account are skipped. A clone already logged in as its saved account is skipped (so this is also the retry for the ones that failed); one logged in as a different account is logged out and logged in with the saved one. It works during Stop too.`+(off?`\n\n${off} of them ${off===1?"is":"are"} offline - ${off===1?"it":"they"} will log in when ${off===1?"it comes":"they come"} back.`:"");
+  if(!await ask(msg,"Log in"))return;
+  await send("clones-signin",ids,"Log In Accounts");
+  sel.clear();save();renderPhones()};
+
+// ---------- Profiles page ----------
+let prCur=null,prDirty=false,prOpen=false,prOff=new Set();   // prCur: a profile's id, or "new"; prOff: the tabs switched off in the editor
+function prTabsDraw(){$("prTabs").innerHTML=Array.from({length:NT},(_,i)=>i+1).map(k=>`<button type="button" data-pt="${k}" class="${prOff.has(k)?"off":""}" title="Tab ${k}: ${prOff.has(k)?"off":"on"}" aria-pressed="${!prOff.has(k)}">${k}</button>`).join("");
+  $("prTabN").textContent=`${NT-prOff.size} of ${NT} on`+(prOff.size?` - off: ${[...prOff].sort((a,b)=>a-b).join(", ")}`:"")+". A tab that is off is closed and stays closed. A phone's own switch (on its page) wins over this."}
+const prTicked=()=>[...sel].filter(id=>!isUg(id));
+const gameName=u=>{const m=/\/games\/\d+\/([^/?#]+)/i.exec(u||"");let n="";if(m)try{n=decodeURIComponent(m[1]).replace(/-/g," ")}catch(e){n=m[1]}return n||(placeOf(u)?"game "+placeOf(u):"")};
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor:"Arceus X",autoexec_dir:"Arceus X/Autoexec",tabs_off:[],private_server:true,clone_release:"clones",ram_mb:0}:profiles.find(x=>x.id===prCur);if(!p)return;
+  $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prPriv").checked=p.private_server!==false;prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
+  $("prMsg").textContent=prCur==="new"?"New profile - fill it in and press Save":""}
+function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id===prCur),n=prTicked().length;
+  $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.is_default);
+  $("prScN").textContent=p?`${plural(p.scripts,"file")} - the phones get them in /sdcard/${p.autoexec_dir}`:"Save the profile first, then add its scripts";
+  $("prPhN").textContent=p?`${plural(p.phones,"phone")} on this profile`+(n?` - ${n} ticked on the dashboard`:" - to move phones here, tick them on the dashboard first"):"Save the profile first";
+  $("prScripts").disabled=!p;$("prAssign").disabled=!p||!n;$("prAssign").textContent=n?`Put the ${plural(n,"ticked phone")} here`:"Put ticked phones here";
+  $("prDel").disabled=!p||p.is_default;$("prDel").title=p&&p.is_default?"The default profile can't be deleted - make another profile the default first":"";
+  $("prMkDef").disabled=!p||p.is_default;$("prCopy").disabled=!p;prSum()}
+// ---- the profile's summary: its phones and their accounts (counted by the database; only tabs that are on) ----
+let sumData={};   // { phone id: [accounts, farming, in the game - script not confirmed, need you, not in the game] }
+const prPhonesOf=pr=>[...phones.values()].filter(p=>!isUg(p.id)&&(profOf(p)||{}).id===pr.id).sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+// a phone that is offline can't be farming: its accounts count as "not in the game" (the ones that need you stay)
+const phSum=p=>{const c=sumData[p.id]||[0,0,0,0,0];return isOn(p.id)?c:[c[0],0,0,c[3],c[0]-c[3]]};
+async function loadSummary(){if(!prOpen)return;try{sumData=await rpc("ugc_dash_summary",{})||{}}catch(e){return}prSum()}
+function prSum(){const box=$("prSum"),list=$("prPhones");if(!prOpen)return;const pr=prCur==="new"?null:profiles.find(x=>x.id===prCur);
+  if(!pr){box.hidden=true;list.innerHTML="";return}
+  const ps=prPhonesOf(pr),on=ps.filter(p=>isOn(p.id)).length,t=[0,0,0,0,0];for(const p of ps)phSum(p).forEach((v,i)=>t[i]+=v);
+  box.hidden=false;
+  box.innerHTML=`<span class="sl">Phones</span><div class="sumt"><span><b>${ps.length}</b>total</span><span class="g"><b>${on}</b>online</span><span class="m"><b>${ps.length-on}</b>offline</span></div>
+    <span class="sl">Accounts</span><div class="sumt"><span><b>${t[0]}</b>total</span><span class="g" title="In the game and the script ran"><b>${t[1]}</b>farming</span>
+    <span class="y" title="In the game, but the script's signal is not there (yet)"><b>${t[2]}</b>in game, not confirmed</span>
+    <span class="m" title="Logged in or logged out, not in the game - also every account of a phone that is offline"><b>${t[4]}</b>not in game</span>
+    <span class="r" title="Log in failed, a pop-up, an account locked or banned by Roblox, or the script did not run after 3 rejoins"><b>${t[3]}</b>need you</span></div>
+    <span class="sn">Accounts on tabs that are on. A phone that is offline counts as not in the game.</span>`;
+  list.innerHTML=ps.map(p=>{const o=isOn(p.id),c=phSum(p),cs=(p.info||{}).clone_set;
+    const warn=cs===undefined?"":!cs?"no clones yet - run Set Up Clones":cs!==pr.clone_release?`has the clone set "${cs}" - run Set Up Clones for "${pr.clone_release}"`:"";
+    const info=(o?(c[0]?`${c[1]} / ${c[0]} farming`+(c[2]?` · ${c[2]} not confirmed`:"")+(c[3]?` · ${c[3]} need you`:""):"no accounts saved"):"offline"+(c[0]?` · ${plural(c[0],"account")}`+(c[3]?` · ${c[3]} need you`:""):""))+(warn?` · <span class="w">${esc(warn)}</span>`:"");
+    return `<button type="button" data-ph="${esc(p.id)}" title="Open ${esc(p.name)}"><i class="d ${o?"on":""}"></i><span class="pn2">${esc(p.name)}</span><span class="pi">${info}</span><span class="badge ${p.farm?"":"off"}">${p.farm?"START":"STOP"}</span></button>`}).join("")}
+function renderProfiles(){if(!prOpen)return;
+  if(prCur!=="new"&&!profiles.some(x=>x.id===prCur))prCur=profiles.length?defProf().id:"new";
+  $("prList").innerHTML=profiles.map(p=>`<button type="button" data-pr="${p.id}" class="${p.id===prCur?"on":""}"><span class="pn"><span>${esc(p.name)}</span>${p.is_default?'<span class="badge">DEFAULT</span>':""}</span>
+    <span class="ps">${esc(gameName(p.game_url)||"no game link yet")}</span><span class="ps">${plural(p.phones,"phone")} · CPU ${p.cpu_pct?p.cpu_pct+"%":"no limit"}${p.ram_mb?" · RAM "+gbs(p.ram_mb):""} · ${plural(p.scripts,"script")} · ${NT-(p.tabs_off||[]).length}/${NT} tabs${p.private_server===false?" · public join":""}</span></button>`).join("")
+    +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':"");
+  if(!prDirty)prFill();prSide()}
+async function prLeaveOk(){return !prDirty||await ask("This profile has changes that are not saved. Leave them?","Leave")}
+function openProfiles(id){if(ppId)closePhone();if(stOpen)closeStats();prOpen=true;if(id!=null)prCur=id;prDirty=false;
+  history.replaceState(null,"","#profiles");document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
+  $("prpage").hidden=false;$("prpage").style.display="";window.scrollTo(0,0);renderProfiles();loadProfiles();loadSummary()}
+function closeProfiles(){prOpen=false;prDirty=false;history.replaceState(null,"",location.pathname+location.search);
+  document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
+  $("prpage").hidden=true;$("prpage").style.display="none";renderAll()}
+$("profBtn").onclick=$("openProfiles").onclick=()=>{if(!prOpen)openProfiles()};
+setInterval(()=>{if(prOpen&&!document.hidden&&connected)loadSummary()},10000);setInterval(()=>{if(prOpen)prSum()},5000);
+$("prPhones").addEventListener("click",async e=>{const b=e.target.closest("[data-ph]");if(!b||!await prLeaveOk())return;openPhone(b.dataset.ph)});
+$("prBack").onclick=async()=>{if(await prLeaveOk())closeProfiles()};
+// ---------- Stats page ----------
+// Phone lines use the categorical slots in a fixed order (dark-surface steps of the validated default palette); the total is
+// the text ink, thicker. Colour follows the phone (sorted by name), so a range change never repaints a phone
+const ST_COL=["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
+let stOpen=false,stDays=7,stData=null,stTimer=null,stHover=null;
+function openStats(){if(ppId)closePhone();if(prOpen)closeProfiles();stOpen=true;history.replaceState(null,"","#stats");
+  document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
+  $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stLoad();clearInterval(stTimer);stTimer=setInterval(()=>{if(stOpen&&!document.hidden&&connected)stLoad()},60000)}
+function closeStats(){stOpen=false;clearInterval(stTimer);history.replaceState(null,"",location.pathname+location.search);
+  document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
+  $("stpage").hidden=true;$("stpage").style.display="none";renderAll()}
+$("openStats").onclick=()=>{if(!stOpen)openStats()};$("stBack").onclick=closeStats;
+$("stRange").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;stDays=+b.dataset.d;
+  for(const x of $("stRange").querySelectorAll("button"))x.classList.toggle("on",x===b);stLoad()});
+$("stTblBtn").onclick=()=>{const t=$("stTbl"),on=t.hidden;t.hidden=!on;$("stTblBtn").setAttribute("aria-pressed",on);$("stTblBtn").classList.toggle("cy",on);stDraw()};
+async function stLoad(){const d0=new Date();d0.setHours(0,0,0,0);const days=stDays;
+  try{const r=await rpc("ugc_dash_stats",{p_days:days,p_today:Math.floor(d0/1000)});if(days!==stDays)return;stData=r;stDraw()}
+  catch(e){if(!stData){$("stEmpty").hidden=false;$("stEmpty").textContent="Couldn't load the stats - "+e.message}}}
+// the hourly points: per phone [hour, avg x10, lowest, highest] -> { hours, lines: [{id,name,col,v:Map(hour -> avg)}], total: Map }
+function stSeries(r){const ph=(r.phones||[]).filter(p=>r.series&&r.series[p.id]),lines=[];
+  const named=ph.map(p=>({id:p.id,name:p.name||p.id})).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  named.forEach((p,i)=>{const v=new Map(),mm=new Map();for(const [h,a,lo,hi] of r.series[p.id]){v.set(h,a/10);mm.set(h,[lo,hi])}
+    lines.push({id:p.id,name:i<8?p.name:"Other phones",col:i<8?ST_COL[i]:"#8a8a8a",v,mm,other:i>=8})});
+  // a 9th phone and on: folded into one "Other phones" line (never a new colour)
+  const main=lines.filter(l=>!l.other),oth=lines.filter(l=>l.other);
+  if(oth.length){const v=new Map();for(const l of oth)for(const [h,a] of l.v)v.set(h,(v.get(h)||0)+a);main.push({id:"_other",name:`Other phones (${oth.length})`,col:"#8a8a8a",v,mm:new Map()})}
+  const total=new Map();for(const l of lines)for(const [h,a] of l.v)total.set(h,(total.get(h)||0)+a);
+  return {lines:main,total}}
+function stTicksY(max){const t=max<=5?1:max<=10?2:max<=25?5:max<=50?10:max<=100?20:Math.ceil(max/5/10)*10;const out=[];for(let v=0;v<=max+1e-9;v+=t)out.push(v);if(out[out.length-1]<max)out.push(out[out.length-1]+t);return out}
+function stFmtX(t,days){const d=new Date(t*1000);
+  return days<=3?d.toLocaleDateString([], {weekday:"short"})+" "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
+        :d.toLocaleDateString([], {month:"short",day:"numeric"})}
+function stDraw(){const r=stData;if(!r)return;
+  const fa=r.farming??0,ac=r.accounts??0;$("stFarm").innerHTML=`${fa}<small>/ ${ac}</small>`;
+  $("stOnline").innerHTML=`${r.online??0}<small>/ ${(r.phones||[]).length}</small>`;$("stDrops").textContent=r.drops_today??0;
+  $("stPct").textContent=r.pct24==null?"-":(+r.pct24).toFixed(+r.pct24>=99.95||+r.pct24===0?0:1)+"%";
+  $("stAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every minute";
+  const {lines,total}=stSeries(r),days=stDays,H=3600,now=r.now,end=Math.floor(now/H)*H,start=end-days*24*H+H;
+  const leg=$("stLeg");leg.innerHTML=lines.length?`<span><i style="background:var(--ink);height:4px"></i>Total</span>`+lines.map(l=>`<span><i style="background:${l.col}"></i>${esc(l.name)}</span>`).join(""):"";
+  // one line per phone only when there is more than one phone (with one, the total is that phone)
+  const shown=lines.length>1?lines:[];
+  const plot=$("stPlot"),W=Math.max(plot.clientWidth,300),Hh=Math.max(plot.clientHeight,260),m={l:44,r:16,t:12,b:30},iw=W-m.l-m.r,ih=Hh-m.t-m.b;
+  plot.querySelector("svg")?.remove();plot.querySelector(".sttip")?.remove();
+  if(!total.size){$("stEmpty").hidden=false;$("stEmpty").textContent="No hours counted yet. Phones are counted every time they report in - the first point shows within the hour.";stTable(lines,total);return}
+  $("stEmpty").hidden=true;
+  let mx=0;for(const v of total.values())mx=Math.max(mx,v);mx=Math.max(mx,1);const yt=stTicksY(mx),ymax=yt[yt.length-1];
+  const X=t=>m.l+(t-start)/(end-start||1)*iw,Y=v=>m.t+ih-v/ymax*ih;
+  // x ticks: about 6-8 across
+  const xt=[];   // on this computer's clock: 3d = 00:00 and 12:00, 7d = each midnight, 1m = every 5th day, 3m = every 14th day
+  {const d=new Date(start*1000);d.setMinutes(0,0,0);if(days<=3)d.setHours(d.getHours()<12?12:24);else d.setHours(24);
+   const every=days<=3?0:days<=7?1:days<=30?5:14;
+   for(let i=0;i<200&&d/1000<=end;i++){xt.push(Math.floor(d/1000));if(every)d.setDate(d.getDate()+every);else d.setHours(d.getHours()+12)}
+   const gap=days<=3?96:64;let keep=1;while(xt.length>1&&(iw/xt.length)*keep<gap)keep++;   // (narrow screen: fewer labels)
+   if(keep>1){const k2=xt.filter((_,i)=>i%keep===0);xt.length=0;xt.push(...k2)}}
+  const path=v=>{let dd="",pen=false;for(let t=start;t<=end;t+=H){const a=v.get(t);if(a==null){pen=false;continue}dd+=(pen?"L":"M")+X(t).toFixed(1)+" "+Y(a).toFixed(1);pen=true}return dd};
+  const dots=v=>{const pts=[];for(let t=start;t<=end;t+=H){if(v.get(t)!=null&&v.get(t-H)==null&&v.get(t+H)==null)pts.push(`<circle cx="${X(t).toFixed(1)}" cy="${Y(v.get(t)).toFixed(1)}" r="2.5"/>`)}return pts.join("")};
+  let g=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Accounts farming per hour, last ${days} days">`;
+  g+=yt.map(v=>`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join("");
+  g+=`<line class="axis" x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+  g+=xt.map(t=>`<text class="tick" x="${X(t)}" y="${Hh-8}" text-anchor="middle">${esc(stFmtX(t,days))}</text>`).join("");
+  for(const l of shown)g+=`<path d="${path(l.v)}" fill="none" stroke="${l.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="${l.col}">${dots(l.v)}</g>`;
+  g+=`<path d="${path(total)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--ink)">${dots(total)}</g>`;
+  g+=`<line id="stX" class="axis" y1="${m.t}" y2="${Y(0)}" x1="-9" x2="-9" stroke="#777"/><g id="stDots"></g><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="stHit"/></svg>`;
+  plot.insertAdjacentHTML("beforeend",g);const tip=document.createElement("div");tip.className="sttip";tip.hidden=true;plot.appendChild(tip);
+  const hit=plot.querySelector("#stHit"),cx=plot.querySelector("#stX"),dg=plot.querySelector("#stDots");
+  const show=ev=>{const b=plot.getBoundingClientRect(),px=(ev.touches?ev.touches[0].clientX:ev.clientX)-b.left;
+    let t=Math.round((start+(px-m.l)/iw*(end-start))/H)*H;t=Math.min(end,Math.max(start,t));
+    const tv=total.get(t),x=X(t);cx.setAttribute("x1",x);cx.setAttribute("x2",x);
+    dg.innerHTML=[...shown.map(l=>[l.v.get(t),l.col]),[tv,"var(--ink)"]].filter(z=>z[0]!=null).map(([v,c])=>`<circle cx="${x}" cy="${Y(v)}" r="4.5" fill="${c}" stroke="#161616" stroke-width="2"/>`).join("");
+    const d=new Date(t*1000),h2=new Date((t+H)*1000),hm=z=>z.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    const f1=v=>v==null?"<em>no report</em>":(+v.toFixed(1)).toString();
+    tip.innerHTML=`<b>${d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}, ${hm(d)} - ${hm(h2)}</b>`+
+      `<div><i style="background:var(--ink)"></i>Total: ${f1(tv)}</div>`+shown.map(l=>{const v=l.v.get(t),mm=l.mm.get(t);return `<div><i style="background:${l.col}"></i>${esc(l.name)}: ${f1(v)}${mm&&v!=null&&mm[0]!==mm[1]?` <em>(${mm[0]}-${mm[1]})</em>`:""}</div>`}).join("");
+    tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(4,x+14+tw>W?x-14-tw:x+14)+"px";tip.style.top=m.t+6+"px"};
+  hit.addEventListener("mousemove",show);hit.addEventListener("touchstart",show,{passive:true});hit.addEventListener("touchmove",show,{passive:true});
+  hit.addEventListener("mouseleave",()=>{tip.hidden=true;dg.innerHTML="";cx.setAttribute("x1",-9);cx.setAttribute("x2",-9)});
+  stTable(lines,total)}
+function stTable(lines,total){const t=$("stTbl");if(t.hidden)return;const hs=[...total.keys()].sort((a,b)=>b-a),multi=lines.length>1;
+  t.innerHTML=!hs.length?"":`<table><thead><tr><th>Hour</th><th>Total</th>${multi?lines.map(l=>`<th>${esc(l.name)}</th>`).join(""):""}</tr></thead><tbody>`+
+    hs.map(h=>{const d=new Date(h*1000);return `<tr><td>${d.toLocaleDateString([], {month:"short",day:"numeric"})} ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td><td>${(+total.get(h).toFixed(1))}</td>${multi?lines.map(l=>`<td>${l.v.get(h)==null?"-":+l.v.get(h).toFixed(1)}</td>`).join(""):""}</tr>`}).join("")+"</tbody></table>"}
+window.addEventListener("resize",()=>{if(stOpen)stDraw()});
+if(location.hash==="#stats")setTimeout(()=>openStats(),700);
+
+$("prNew").onclick=async()=>{if(!await prLeaveOk())return;prCur="new";prDirty=false;renderProfiles();$("prName").focus()};
+$("prList").addEventListener("click",async e=>{const b=e.target.closest("[data-pr]");if(!b||+b.dataset.pr===prCur)return;if(!await prLeaveOk())return;prCur=+b.dataset.pr;prDirty=false;renderProfiles()});
+$("prForm").addEventListener("input",()=>{prDirty=true;$("prMsg").textContent="Not saved yet"});
+$("prTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pt]");if(!b)return;const k=+b.dataset.pt;if(prOff.has(k))prOff.delete(k);else prOff.add(k);prTabsDraw();prDirty=true;$("prMsg").textContent="Not saved yet"});
+$("prForm").addEventListener("submit",async e=>{e.preventDefault();
+  const name=$("prName").value.trim(),g=$("prGame").value.trim(),cp=$("prCpu").value.trim()||"50",ex=$("prExec").value.trim()||"Arceus X",dir=$("prDir").value.trim().replace(/^\/+|\/+$/g,"")||"Arceus X/Autoexec";
+  if(!name){toast("Give the profile a name");$("prName").focus();return}
+  if(g&&!placeOf(g)){toast("That game link has no game number in it - copy the link from the game's page");$("prGame").focus();return}
+  if(!(/^\d+$/.test(cp)&&+cp>=0&&+cp<=100)){toast("CPU per tab: a whole number from 0 to 100 (0 = no limit)");$("prCpu").focus();return}
+  const rg=$("prRam").value.trim()||"0",ram=Math.round(+rg*1024);
+  if(!/^\d+(\.\d+)?$/.test(rg)||+rg>64||(ram>0&&ram<300)){toast("RAM per tab: in GB, e.g. 1.5 - from 0.3 up (0 = no limit)");$("prRam").focus();return}
+  if(!/^[A-Za-z0-9 _.\/()+-]+$/.test(dir)||dir.includes("..")){toast("Folder: letters, numbers, spaces and / only");$("prDir").focus();return}
+  const rel=$("prRel").value.trim()||"clones",priv=$("prPriv").checked;
+  if(!/^[A-Za-z0-9._-]{1,60}$/.test(rel)){toast("Clone set: the release's tag from GitHub - letters, numbers, . _ - only (no spaces)");$("prRel").focus();return}
+  const old=prCur==="new"?null:profiles.find(x=>x.id===prCur),toff=[...prOff].sort((a,b)=>a-b);
+  try{prCur=await rpc("ugc_dash_profile_save",{p_id:old?old.id:null,p_name:name,p_game:g,p_cpu:+cp,p_executor:ex,p_dir:dir,p_tabs_off:toff,p_private:priv,p_release:rel,p_ram:ram});prDirty=false;await loadProfiles();$("prMsg").textContent="Saved";
+    const ch=[];if(old&&old.phones){if(old.game_url!==g)ch.push(g?"phones with Start on move their tabs to the new game":"the game link is removed");
+      if(old.cpu_pct!==+cp)ch.push("the new CPU per tab applies in about 15 s");if((old.ram_mb||0)!==ram)ch.push(ram?"tabs over the new RAM limit for 3 minutes are restarted (with Start on)":"no RAM limit now");if(old.autoexec_dir!==dir)ch.push("the scripts move to the new folder in 5 - 30 s");
+      if((old.tabs_off||[]).join()!==toff.join())ch.push("tabs switched off are closed, tabs switched on are opened by Start (a phone's own switches stay)");
+      if((old.private_server!==false)!==priv)ch.push(priv?"tabs join their own private server from their next join":"tabs join the game publicly from their next join");
+      if((old.clone_release||"clones")!==rel)ch.push(`its phones need Set Up Clones again to get the clone set "${rel}"`)}
+    toast(old?"Profile saved"+(ch.length?" - "+ch.join("; "):""):`Profile "${name}" made - add its scripts, then put phones on it`)}
+  catch(err){toast("Couldn't save - "+err.message)}});
+$("prCopy").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||!await prLeaveOk())return;
+  let n=(p.name+" copy").slice(0,60),i=2;while(profiles.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=(p.name.slice(0,50)+" copy "+i++);
+  try{prCur=await rpc("ugc_dash_profile_copy",{p_id:p.id,p_name:n});prDirty=false;await loadProfiles();toast(`Copied to "${n}" with its scripts - rename it and change what is different`);$("prName").focus();$("prName").select()}catch(err){toast("Couldn't copy - "+err.message)}};
+$("prDel").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),d=defProf();if(!p||p.is_default)return;
+  if(!await ask(`Delete the profile "${p.name}" and its ${plural(p.scripts,"script")}?`+(p.phones?`\nIts ${plural(p.phones,"phone")} ${p.phones===1?"goes":"go"} to the default profile "${d.name}" and ${p.phones===1?"follows":"follow"} that one.`:""),"Delete"))return;
+  try{await rpc("ugc_dash_profile_delete",{p_id:p.id});prCur=d.id;prDirty=false;for(const ph of phones.values())if(ph.profile===p.id)ph.profile=d.id;await loadProfiles();toast(`Deleted "${p.name}"`)}catch(err){toast("Couldn't delete - "+err.message)}};
+$("prMkDef").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||p.is_default)return;
+  try{await rpc("ugc_dash_profile_default",{p_id:p.id});await loadProfiles();toast(`New phones start on "${p.name}" from now on. Phones already set up stay on their profile`)}catch(err){toast("Couldn't change the default - "+err.message)}};
+$("prAssign").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),ids=prTicked();if(!p||!ids.length)return;
+  if(prDirty){toast("Save the profile first");return}
+  const mv=ids.filter(id=>(profOf(phones.get(id))||{}).id!==p.id);if(!mv.length){toast("Those phones are on this profile already");return}
+  const on=mv.filter(id=>(phones.get(id)||{}).farm).length;
+  if(!await ask(`Put ${plural(mv.length,"phone")} on the profile "${p.name}"?\nThey follow its game link, CPU per tab and scripts by themselves.`+(on?`\n\n${on} of them ${on===1?"has":"have"} Start on: ${on===1?"its":"their"} tabs move to this profile's game.`:""),"Yes, move"))return;
+  try{await rpc("ugc_dash_profile_assign",{p_ids:mv,p_profile:p.id});for(const id of mv){const ph=phones.get(id);if(ph)ph.profile=p.id}sel.clear();save();await loadProfiles();loadSummary();
+    const oth=mv.filter(id=>{const cs=((phones.get(id)||{}).info||{}).clone_set;return cs!==undefined&&cs!==p.clone_release}).length;
+    toast(`${plural(mv.length,"phone")} moved to "${p.name}"`+(oth?` - ${oth} of them ${oth===1?"does":"do"} not have its clone set "${p.clone_release}" yet: run Set Up Clones on ${oth===1?"it":"them"}`:""))}
+  catch(err){toast("Couldn't move the phones - "+err.message)}};
+document.addEventListener("keydown",async e=>{if(e.key==="Escape"&&prOpen&&!document.querySelector(".modal.show")&&await prLeaveOk())closeProfiles()});
+if(location.hash==="#profiles")setTimeout(()=>openProfiles(),700);
+
+// ---------- Autoexec scripts (of one profile) ----------
+let scFiles=[],scCur=null,scProf=null;
+const scOk=n=>/^[A-Za-z0-9 _.()+-]{1,80}$/.test(n)&&!n.startsWith(".");
+function scRender(){$("axList").innerHTML=scFiles.length?scFiles.map(f=>`<button type="button" data-ax="${esc(f.name)}" class="${f.name===scCur?"on":""}" title="${esc(f.name)}">${esc(f.name)}</button>`).join(""):`<div class="none">No files yet - New or Add .txt file</div>`;
+  $("axDel").disabled=!scCur}
+function scOpen(name){const f=scFiles.find(x=>x.name===name);scCur=f?f.name:null;$("axName").value=f?f.name:"";$("axText").value=f?f.content:"";$("axMsg").textContent=f?`Saved ${ago(f.at)}`:"New file - type a name, paste, Save";scRender()}
+async function scLoad(pick){try{scFiles=await rpc("ugc_dash_scripts",{p_profile:scProf})||[]}catch(e){toast("Couldn't load the scripts - "+e.message);return}
+  scOpen(pick!==undefined?pick:(scFiles[0]?scFiles[0].name:null));loadProfiles()}
+$("prScripts").onclick=()=>{const p=profiles.find(x=>x.id===prCur);if(!p)return;if(prDirty){toast("Save the profile first");return}
+  scProf=p.id;$("axTitle").textContent="AUTOEXEC SCRIPTS - "+p.name.toUpperCase();$("axDirTxt").textContent=`Folder on the phones of this profile: /sdcard/${p.autoexec_dir} (you change it in the profile)`;
+  scFiles=[];scOpen(null);$("axm").classList.add("show");scLoad()};
+$("axClose").onclick=()=>$("axm").classList.remove("show");
+$("axList").addEventListener("click",e=>{const b=e.target.closest("[data-ax]");if(b)scOpen(b.dataset.ax)});
+$("axNew").onclick=()=>{scOpen(null);$("axName").focus()};
+$("axFile").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let n=0,last=null;
+  for(const f of fs){let name=f.name.replace(/[^A-Za-z0-9 _.()+-]/g,"_").slice(0,80);if(!scOk(name)){toast(`Skipped ${f.name}: bad name`);continue}
+    if(f.size>500000){toast(`Skipped ${f.name}: bigger than 500 KB`);continue}
+    try{await rpc("ugc_dash_script_save",{p_name:name,p_content:await f.text(),p_old:null,p_profile:scProf});n++;last=name}catch(err){toast(`Couldn't add ${f.name} - `+err.message)}}
+  if(n){toast(`Added ${n} file(s) - the phones on this profile get them by themselves in 5 - 30 s. Tabs already in the game use them the next time they join`);scLoad(last)}};
+$("axSave").onclick=async()=>{const name=$("axName").value.trim();
+  if(!name&&!scCur)return;
+  if(!scOk(name)){toast("File name: letters, numbers, spaces, . _ - ( ) + only (max 80)");$("axName").focus();return}
+  if(name!==scCur&&scFiles.some(f=>f.name===name)&&!await ask(`A file called ${name} already exists. Replace it?`,"Replace"))return;
+  try{await rpc("ugc_dash_script_save",{p_name:name,p_content:$("axText").value,p_old:scCur,p_profile:scProf});toast(`Saved ${name} - the phones on this profile get it by themselves in 5 - 30 s. Tabs already in the game use it the next time they join`);scLoad(name)}catch(e){toast("Couldn't save - "+e.message)}};
+$("axDel").onclick=async()=>{if(!scCur||!await ask(`Delete ${scCur}?\nIt is removed from the folder of every phone on this profile too.`,"Delete"))return;
+  try{await rpc("ugc_dash_script_delete",{p_name:scCur,p_profile:scProf});toast(`Deleted ${scCur} - the phones remove it by themselves in 5 - 30 s`);scLoad()}catch(e){toast("Couldn't delete - "+e.message)}};
+setInterval(ugLoad,10000);setTimeout(ugLoad,1500);
+
+// phone activity
+const EVK={mode:"info",closed:"bad",reopened:"warn",restart:"info",signed_in:"ok",signed_out:"bad",failed:"bad",agreed:"info",needs_you:"warn",popup:"info",farm:"ok",farm_out:"warn"};
+function evTime(t){const d=new Date(t*1000),n=new Date(),same=d.toDateString()===n.toDateString();
+  return (same?"":d.toLocaleDateString([], {month:"short",day:"numeric"})+" ")+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+async function ppEvents(){if(!ppId)return;let r;try{r=await rpc("ugc_dash_events",{p_phone:ppId,p_after:0})}catch(e){return}
+  $("ppLog").innerHTML=r.length?r.map(e=>`<div class="pe ${EVK[e.kind]||""}" title="${esc(e.text)}"><i></i><span>${esc(e.text)}</span><time title="${esc(new Date(e.at*1000).toLocaleString())}">${evTime(e.at)} · ${ago(e.at)}</time></div>`).join(""):"";
+  $("ppActN").textContent=r.length?`last ${r.length}`:""}
+// ---------- phone page: clone accounts ----------
+let ppId=null,ppRows=[],ppDirty=false,ppTimer=null;
+const ST={new:["","Not logged in yet"],signing_in:["wait","Logging in..."],signed_in:["ok","Logged in"],signed_out:["bad","Logged out"],failed:["bad","Failed"],needs_you:["wait","Needs you"],in_game:["ok","In game"]};
+const accEl=k=>$("ppList").querySelector(`.acc[data-k="${k}"]`);
+function getL(k){const a=accEl(k);if(!a)return"";const u=a.querySelector(".u").value.trim(),p=cutCookie(a.querySelector(".p").value).trim();return u||p?u+":"+p:""}   // (a cookie can never be part of what is saved)
+// "username:password" or "username:password:cookie" -> [username, password]. A Roblox cookie (it starts with _|WARNING) is
+// cut off right here in the browser: it is never shown in a box, never saved and never sent anywhere
+function cutCookie(p){const w=String(p).search(/:?_\|WARNING/i);return w<0?String(p):String(p).slice(0,w)}
+function splitAcc(v){v=String(v||"").trim();const c=v.indexOf(":");return c<0?[v,""]:[v.slice(0,c).trim(),cutCookie(v.slice(c+1))]}
+function setL(k,v){const a=accEl(k);if(!a)return;const [u,p]=splitAcc(v);a.querySelector(".u").value=u;a.querySelector(".p").value=p}
+function ppHTML(){let h="";for(let k=1;k<=10;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p" type="password" autocomplete="new-password" spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
+function openPhone(id){if(prOpen)closeProfiles();if(stOpen)closeStats();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
+  document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";   // a page of its own: only the side bar, the title and Connected stay
+  document.querySelector(".top .search").style.visibility="hidden";
+  $("ppage").hidden=false;$("ppage").style.display="";window.scrollTo(0,0);$("ppList").innerHTML=ppHTML();
+  for(const a of $("ppList").querySelectorAll(".acc")){const u=a.querySelector(".u"),pw=a.querySelector(".p");pw.type=$("ppShow").checked?"text":"password";
+    a.oninput=()=>{ppDirty=true;a.classList.remove("err","warn");$("ppMsg").textContent="Not saved yet";
+      if(u.value.includes(":")){const [nu,np]=splitAcc(u.value);u.value=nu;if(np)pw.value=np;pw.focus()}   // typed ":" in the name box -> on to the password; pasted "user:pass" there -> split (its password replaces the old one)
+      if(/_\|WARNING/i.test(pw.value))pw.value=cutCookie(pw.value)}}   // (a cookie pasted along with it is left out)
+  $("ppMsg").textContent="";renderPP();ppLoad(true);clearInterval(ppTimer);ppTimer=setInterval(()=>ppLoad(false),10000);setTimeout(watchThumbs,300)}
+function closePhone(){ppId=null;clearInterval(ppTimer);history.replaceState(null,"",location.pathname+location.search);
+  document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
+  $("ppage").hidden=true;$("ppage").style.display="none";renderAll()}
+async function ppLoad(fill){if(!ppId)return;ppEvents();let r;try{r=await rpc("ugc_dash_logins",{p_phone:ppId})}catch(e){return}ppRows=r;
+  for(let k=1;k<=NT;k++){const x=r.find(y=>y.clone===k),row=$("ppList").querySelector(`.prow[data-k="${k}"]`);if(!row)continue;
+    if((fill||!ppDirty)&&!row.querySelector(".acc").contains(document.activeElement))setL(k,x?x.username+":"+x.password:"")}
+  ppStatuses()}
+// each row: its status (what the phone saw last) and its on / off switch. A tab that is off shows "Off"
+function ppStatuses(){if(!ppId)return;const p=phones.get(ppId);let own=0;
+  for(let k=1;k<=NT;k++){const x=(ppRows||[]).find(y=>y.clone===k),row=$("ppList").querySelector(`.prow[data-k="${k}"]`);if(!row)continue;
+    const on=tabOn(p,k),mine=tabOwn(p,k),sw=row.querySelector(".tsw");if(mine)own++;
+    row.classList.toggle("toff",!on);sw.classList.toggle("off",!on);sw.classList.toggle("own",mine);sw.setAttribute("aria-checked",on);
+    sw.title=(on?`Tab ${k} is on. Click: switch it off on this phone - it is closed and stays closed`:`Tab ${k} is off. Click: switch it on on this phone - Start opens it`)+(mine?"\nThis phone's own switch (it wins over the profile)":"\nFollows the profile");
+    const st=row.querySelector(".pst"),sp=st.querySelector("span");
+    if(!on){st.className="pst off";sp.textContent="Off"+(mine?" (this phone's switch)":" (in the profile)");st.title=sp.textContent+" - the tab is closed and nothing opens it until it is switched on";continue}
+    if(!ppRows){st.className="pst";sp.textContent="-";st.title="";continue}   // (the accounts are still loading)
+    if(x&&x.status==="signed_out"&&/^Account locked.*tab closed/.test(x.note||"")){   // Roblox locked it: the phone logged it out and closed the tab
+      row.classList.add("toff");st.className="pst bad";sp.textContent="Locked – closed"+(x.at?" · "+ago(x.at):"");
+      st.title=`Roblox locked ${x.username}. The phone logged it out and closed this tab.\nSave a new account for clone ${k}: the tab opens and logs in by itself`;continue}
+    const m=x?ST[x.status]||["",x.status]:["","No account"],stopd=x&&!(p||{}).farm;st.className="pst "+m[0]+(stopd?" stopd":"");
+    sp.textContent=x?m[1]+(x.note&&x.status!=="signed_in"?": "+x.note:"")+(x.at?" · "+ago(x.at):""):"No account";
+    st.title=sp.textContent+(x?"":" - this tab is on but has no account: it waits. Save one here and it logs in by itself")+(stopd?"\nStop is on: the tabs are not checked, so this is the last thing the phone saw":"")}
+  const bp=$("ppBackProf");bp.hidden=!own;bp.textContent=own?`Back to profile (${own})`:"Back to profile"}
+// LOAD = the phone's 1-minute load average: how many threads want a CPU core at the same moment (its number of cores = all
+// busy). Threads of a tab that is paused by its CPU cap count as waiting too, so a high load alone doesn't mean the phone
+// is overloaded - it is when the CPU is also nearly full. So: red = load above 2x the cores AND CPU 85%+,
+// amber = load above the cores AND CPU 70%+, else green
+function setLoad(el,inf){if(!el)return;const l=inf&&inf.load!=null?+inf.load:null,n=(inf&&+inf.cores)||8,c=inf&&inf.cpu!=null?+inf.cpu:0;
+  const k=l==null?"":l>2*n&&c>=85?"hi":l>n&&c>=70?"mid":"ok";
+  el.className="ld"+(k?" "+k:"");
+  el.innerHTML=`<em>LOAD:</em>${l==null?"-":l.toFixed(l<10?1:0)}`;
+  el.title=l==null?"":`Load ${l}: about ${Math.round(l)} threads want a CPU core at the same moment (this phone has ${n} cores). `+
+    (k==="ok"&&l>n?`The CPU is only ${c}% busy, so the waiting ones are threads of tabs paused by their CPU cap - the phone has room.`:
+     k==="ok"?"The phone has room.":k==="mid"?`The CPU is ${c}% busy: getting full.`:`The CPU is ${c}% busy: overloaded - lower "CPU per tab" in Settings.`)}
+// per tab, under its name: CPU it uses now (% of one core) and its FPS - from the phone, every few seconds
+function renderTabs(inf){const m=new Map(((inf&&inf.tabs)||[]).map(t=>[+t[0],t]));
+  for(const row of $("ppList").querySelectorAll(".prow")){const sm=row.querySelector("b small");if(!sm)continue;const t=m.get(+row.dataset.k);
+    if(!t){sm.textContent="";sm.title="";continue}
+    const [k,cap,used,fps,ram]=t,lim=+((profOf(phones.get(ppId))||{}).ram_mb||0),over=lim>0&&ram>lim;
+    sm.innerHTML=esc((used==null?"-":Math.round(used)+"%")+(fps==null?"":" · "+(+fps).toFixed(+fps<10?1:0)+"fps"))+(ram>0?`<span class="ram">RAM ${esc(gbs(ram).replace(" ",""))}</span>`:"");
+    sm.classList.toggle("over",over);
+    sm.title=`Tab ${k}: using ${used==null?"?":used+"%"} of one core (${cap==null?"no cap right now":"cap "+cap+"%"}) · ${fps==null?"FPS not read yet":fps+" FPS (read every 10 s)"} · RAM ${gbs(ram)}`+
+      (lim?` (limit ${gbs(lim)}${over?": over it - restarted if it stays over for 3 minutes":""})`:" (no RAM limit in the profile)")}}
+function renderFarm(p){const b=$("ppFarm"),on=!!(p&&p.farm);if(b.dataset.busy)return;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);b.querySelector(".ft").textContent=on?"Start":"Stop"}
+function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p){$("ppName").textContent=ppId;return}
+  const on=isOn(ppId),inf=p.info||{};$("ppName").textContent=p.name||ppId;
+  const b=$("ppBadge");b.className="badge"+(on?"":" off");b.textContent=on?"ONLINE":"OFFLINE";
+  $("ppModel").textContent=inf.model||"Phone";{const pr=profOf(p);$("ppProf").textContent=pr?"Profile: "+pr.name:"";$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
+  $("ppStat").querySelector("span").textContent=!on?"Offline":tot?`${act} / ${tot} Roblox`:!tabsOnN(p)?"All tabs off":"No clones";ppStatuses();
+  $("ppStat").querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad";
+  const sy=$("ppSys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
+  sy.querySelector(".cpu").innerHTML=`<em>CPU:</em>${has&&inf.cpu!=null?inf.cpu+"%":"-"}`;
+  sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+Math.round(inf.ram_total_mb/1024)+"GB":"-"}`;
+  sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?inf:null);
+  renderTabs(on?inf:null);
+  const s=$("ppScreen"),img=s.querySelector("img"),f=frames.get(ppId);
+  if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
+    s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
+  else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=on?"Loading screen...":"Offline"}}
+async function ppSave(){if(!ppId)return;const list=[];for(let k=1;k<=10;k++)list.push({clone:k,login:getL(k)});
+  // the same account twice on this page: only the first one is saved
+  for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
+  const seenU={},here=[];for(const x of list){const u=x.login.split(":")[0].trim().toLowerCase();if(!u)continue;
+    if(seenU[u]){here.push(`Clone ${x.clone}: ${x.login.split(":")[0].trim()} is already on clone ${seenU[u]} of this phone`);accEl(x.clone).classList.add("warn");x.skip=1}else seenU[u]=x.clone}
+  const toSave=list.map(x=>x.skip?{clone:x.clone,keep:1}:x).filter(x=>!x.keep);
+  let r;try{r=await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:toSave})}catch(e){$("ppMsg").textContent="Couldn't save: "+e.message;return}
+  for(const e of r.errors||[])accEl(e.clone)?.classList.add("err");
+  ppDirty=!!(r.errors||[]).length;for(const w of r.warnings||[])accEl(w.clone)?.classList.add("warn");
+  $("ppMsg").textContent=`Saved ${r.saved} account${r.saved===1?"":"s"}`+(r.errors&&r.errors.length?" - not saved: "+r.errors.map(e=>`clone ${e.clone} (${e.error})`).join(", "):"");
+  const ws=[...(r.warnings||[]).map(w=>`Clone ${w.clone}: ${w.username} is already on ${w.where}`),...here];
+  if(ws.length){ppDirty=true;$("ppMsg").textContent+=` - ${ws.length} repeated, not saved`;
+    ask(`Saved the rest. ${ws.length===1?"This account is":"These accounts are"} already used, so ${ws.length===1?"it was":"they were"} not saved:\n\n`+ws.join("\n"),"OK")}
+  // the clones whose account is new or different are logged in right away (only those; also during Stop)
+  const chg=(r.changed||[]).filter(k=>k>=1&&k<=10).sort((a,b)=>a-b);
+  if(chg.length){const on=isOn(ppId);
+    if(await send("clones-signin "+chg.join(" "),[ppId],"Log In Accounts",true))
+      $("ppMsg").textContent+=` - logging in clone ${chg.join(", ")} now`+(on?"":" (the phone is offline: when it is back)")}
+  ppLoad(false)}
+$("ppFarm").onclick=async()=>{if(!ppId)return;const b=$("ppFarm"),p=phones.get(ppId),on=!(p&&p.farm);let leave=false;
+  if(on&&!await gameReady([ppId]))return;
+  if(!on){const c=await askStop(p?p.name:ppId);if(!c)return;leave=c==="leave"}
+  b.dataset.busy=1;b.disabled=true;b.classList.toggle("on",on);b.querySelector(".ft").textContent=on?"Start":"Stop";
+  if(await setFarm([ppId],on,leave,false))
+    toast(on?"Started - every logged-in clone joins the game and is put back in if it drops out":leave?"Stopped - the tabs leave the game. Hands off until Start":"Stopped - hands off until Start. The tabs stay in the game");
+  delete b.dataset.busy;b.disabled=false;renderFarm(phones.get(ppId));ppLoad(false)};
+const RESTART_MSG=n=>`Restart the tabs on ${n}?\nEvery clone tab is closed (this frees all their RAM). 3 minutes later they open again one by one and go back to their places. With Start on, they then join the game and farm again by themselves.\nTakes about 6-8 minutes.`;
+$("tabsBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
+  if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  if(!await ask(RESTART_MSG(ids.length===1?pname(ids[0]):ids.length+" phone(s)"),"Restart Tabs"))return;await send("clones-restart",ids,"Restart Tabs");sel.clear();save();renderPhones()};
+$("ppList").addEventListener("click",async e=>{const b=e.target.closest("[data-tab]");if(!b||!ppId)return;const k=+b.dataset.tab,p=phones.get(ppId);if(!p)return;
+  const on=!tabOn(p,k);b.disabled=true;
+  try{p.tabs_over=await rpc("ugc_dash_tab_set",{p_phone:ppId,p_clone:k,p_on:on})||{};ppStatuses();renderPhones();
+    toast(on?`Tab ${k} is on for this phone - `+(p.farm?"Start opens it and puts it in the game":"it opens when Start is on"):`Tab ${k} is off for this phone - it is closed and stays closed`)}
+  catch(err){toast("Couldn't switch the tab - "+err.message)}b.disabled=false});
+$("ppBackProf").onclick=async()=>{const p=phones.get(ppId);if(!p)return;const ks=Object.keys(p.tabs_over||{}).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
+  const pr=profOf(p),chg=ks.filter(k=>!!p.tabs_over[k]===(pr.tabs_off||[]).includes(k));
+  if(!await ask(`Back to the profile "${pr.name}" on ${p.name}?\nThis phone's own switches (tab ${ks.join(", ")}) are cleared, so every tab follows the profile again.`+(chg.length?`\n\nThat changes tab ${chg.join(", ")}: `+chg.map(k=>`${k} goes ${(pr.tabs_off||[]).includes(k)?"off":"on"}`).join(", ")+".":"\n\nNo tab changes - they already are as the profile says."),"Back to profile"))return;
+  try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});p.tabs_over={};ppStatuses();renderPhones();toast("This phone follows its profile's tabs again")}catch(err){toast("Couldn't do that - "+err.message)}};
+$("ppBack").onclick=closePhone;$("ppProf").onclick=()=>{const id=+$("ppProf").dataset.pr;if(id)openProfiles(id)};$("ppSave").onclick=ppSave;$("ppScreen").onclick=()=>ppId&&openLive(ppId);
+$("ppShow").onchange=()=>{for(const i of $("ppList").querySelectorAll(".acc .p"))i.type=$("ppShow").checked?"text":"password"};
+// Paste accounts in the box (one per line: username:password or username:password:cookie), then Confirm: clones 1-10 are
+// filled in order (line 1 -> clone 1 ...) with the username and the password only. The box is emptied, so no cookie stays
+// on the page. Nothing is stored until Save
+$("ppConfirm").onclick=()=>{const all=$("ppPaste").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(!all.length){$("ppMsg").textContent="Paste the accounts in the box first - one per line";$("ppPaste").focus();return}
+  const good=[];let bad=0,ck=0;for(const l of all){const [u,p]=splitAcc(l);if(u&&p){good.push(u+":"+p);if(/_\|WARNING/i.test(l))ck++}else bad++}
+  if(!good.length){$("ppMsg").textContent="No account found - each line has to be username:password (a cookie after it is fine)";return}
+  const use=good.slice(0,10);use.forEach((l,i)=>{setL(i+1,l);accEl(i+1).classList.remove("err","warn")});
+  ppDirty=true;$("ppPaste").value="";
+  $("ppMsg").textContent=`Filled clone${use.length===1?" 1":"s 1-"+use.length} - press Save`+(ck?" (cookies left out)":"")+(good.length>10?` - only the first 10 of ${good.length} were used`:"")+(bad?` - ${bad} line${bad===1?"":"s"} skipped (no password)`:"")};
+$("ppClear").onclick=()=>{$("ppPaste").value="";$("ppMsg").textContent="";$("ppPaste").focus()};
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&ppId&&!document.querySelector(".modal.show"))closePhone()});
+{const m=/#phone=([^&]+)/.exec(location.hash);if(m)setTimeout(()=>openPhone(decodeURIComponent(m[1])),600)}
+
+
+function openLive(id){liveId=id;liveSince=null;$("lvTitle").textContent=pname(id);$("lvImg").hidden=true;$("lvMsg").hidden=false;
+  $("lvMsg").textContent=isOn(id)?"Starting live view... (the phone needs a few seconds)":"This phone is offline.";$("lvAge").textContent="";$("live").classList.add("show");watchLive()}
+function closeLive(){liveId=null;clearTimeout(liveT);$("live").classList.remove("show")}
+
+$("reboot").onclick=async()=>{if(!sel.size){toast("Tick at least one phone first");return}
+  const ids=[...sel].filter(id=>!isUg(id));if(!ids.length){toast("Those phones aren't set up yet");return}
+  if(await ask(`Restart ${ids.length} phone(s)?`,"Yes, restart"))send("reboot",ids,"Restart phone")};
+$("plist").addEventListener("click",e=>{
+  const s=e.target.closest("[data-sel]");if(s){const id=s.dataset.sel;s.checked?sel.add(id):sel.delete(id);save();renderPhones();renderTarget();return}
+  const l=e.target.closest("[data-live]");if(l&&!isUg(l.dataset.live)){openPhone(l.dataset.live);return}
+  const cd=e.target.closest(".ph");if(cd&&!e.target.closest("[data-edit],[data-sel],button,input")&&!isUg(cd.dataset.n)){openPhone(cd.dataset.n);return}
+  const r=e.target.closest("[data-edit]");if(r){const id=r.dataset.edit,u=isUg(id);$("rnIn").value=u?(ugExtra().find(p=>p.id===id)||{}).name||"UgPhone":pname(id);$("rename").dataset.n=id;$("rnProfL").style.display=u?"none":"";
+    $("rnProf").innerHTML=profiles.map(o=>`<option value="${o.id}">${esc(o.name)}${o.is_default?" (default)":""}</option>`).join("");$("rnProf").value=String((profOf(phones.get(id))||{}).id??"");$("rnTitle").textContent=u?"UgPhone (not set up yet)":id;
+    $("rnIn").disabled=u;$("rnNote").hidden=!(u||phones.get(id)?.info?.ug_id);$("rename").classList.add("show");(u?$("rnNo"):$("rnIn")).focus()}});
+$("rnForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("rnIn").value.trim(),id=$("rename").dataset.n;$("rename").classList.remove("show");
+  const ph=phones.get(id),pv=+$("rnProf").value,pr=profiles.find(o=>o.id===pv);if(isUg(id)||!ph)return;
+  if(v&&v!==ph.name)try{await rpc("ugc_dash_rename",{p_id:id,p_name:v});ph.name=v;renderAll();toast("Renamed")}catch(e){}
+  if(pr&&pr.id!==(profOf(ph)||{}).id)try{await rpc("ugc_dash_profile_assign",{p_ids:[id],p_profile:pr.id});ph.profile=pr.id;renderAll();loadProfiles();
+    toast(`${ph.name} is on the profile "${pr.name}" now - it follows its game link, CPU per tab and scripts by itself`)}catch(e){toast("Couldn't change the profile - "+e.message)}});
+$("rnForget").onclick=async()=>{const id=$("rename").dataset.n,u=isUg(id),nm=u?$("rnIn").value:pname(id);$("rename").classList.remove("show");
+  if(!await ask(`Remove ${nm} from the dashboard?\nThis only clears it from this list - the cloud phone on UgPhone is not deleted or reset.\nIf it still exists on UgPhone (or is online), it comes back here by itself within a minute or two.`,"Yes, remove"))return;
+  try{const ugId=ugIdOf(id);if(ugId)await rpc("ugc_ug_hide",{p_ids:[ugId]});
+    if(!u){await rpc("ugc_dash_forget",{p_id:id});if(phones.delete(id))total=Math.max(0,total-1);delete seen[id]}
+    sel.delete(id);save();toast(`Removed ${nm}`);await ugLoad();renderAll()}catch(e){toast("Couldn't remove - "+e.message)}};
+$("rnNo").onclick=()=>$("rename").classList.remove("show");
+$("selAll").onclick=()=>{list().forEach(p=>sel.add(p.id));save();renderPhones();renderTarget()};
+$("selOn").onclick=()=>{sel.clear();[...phones.keys()].filter(isOn).forEach(id=>sel.add(id));save();renderPhones();renderTarget()};
+$("selNone").onclick=()=>{sel.clear();save();renderPhones();renderTarget()};
+$("prev").onclick=()=>{page--;renderPhones();$("plist").scrollTop=0};$("next").onclick=()=>{page++;renderPhones();$("plist").scrollTop=0};
+$("filter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;page=0;for(const x of $("filter").children)x.classList.toggle("on",x===b);renderPhones()});
+$("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();page=0;renderPhones()});
+$("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
+  for(const x of $("mode").children)x.classList.toggle("on",x===b)});
+$("customForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("customIn").value.trim();if(!v)return;
+  const ids=[...sel].filter(id=>!isUg(id));if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  if(mode==="sh"&&!await ask(`Run as root on ${ids.length} phone(s):\n${v}`,"Yes, run it"))return;send(mode==="sh"?"sh "+v:v,ids,"Custom command");$("customIn").value=""});
+$("log").addEventListener("click",e=>{const h=e.target.closest("[data-b]");if(!h)return;const b=batches[+h.dataset.b];b.open=!b.open;save();renderLog()});
+$("clearLog").onclick=()=>{batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()};
+$("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
+$("setForm").addEventListener("submit",async e=>{e.preventDefault();
+  const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
+  const connChanged=n.url!==cfg.url||n.key!==cfg.key||n.pass!==cfg.pass;
+  cfg=n;store.set("sb_url",cfg.url);store.set("sb_key",cfg.key);store.set("sb_pass",cfg.pass);$("settings").classList.remove("show");
+  if(connChanged){phones.clear();profiles=[];since=null;setConn(false,"Connecting...");renderAll();await poll();loadProfiles()}});
+$("lvClose").onclick=closeLive;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLive();for(const m of document.querySelectorAll(".modal.show"))m.classList.remove("show")}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();watchThumbs()}});
+
+renderAll();
+if(cfg.pass){poll();setTimeout(loadProfiles,600)}else openSettings();
+setInterval(()=>{if(!document.hidden&&connected&&!prDirty)loadProfiles()},30000);
+setInterval(()=>{if(!document.hidden)poll()},5000)   // phones (online, CPU / RAM / TEMP / LOAD, tabs): asked every 5 s;
+setInterval(watchThumbs,10000);setTimeout(watchThumbs,2500);
+}
+</script>
+</body>
+</html>
