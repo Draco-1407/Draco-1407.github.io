@@ -436,7 +436,7 @@ html{-webkit-text-size-adjust:100%}
         <div class="sttile" title="Of every account on a tab that is on, the share of the last 24 hours it was farming (checked every time a phone reports in)"><span>Farming, last 24 h</span><b id="stPct">-</b></div>
       </div>
       <div class="card stchart">
-        <div class="ch"><h2>Accounts farming per hour</h2>
+        <div class="ch"><h2>Accounts farming per hour (all phones)</h2>
           <div class="seg" id="stRange" role="group" aria-label="How long to show"><button type="button" data-d="3">3d</button><button type="button" data-d="7" class="on">7d</button><button type="button" data-d="30">1m</button><button type="button" data-d="90">3m</button></div>
           <button type="button" class="btn sm ghost" id="stTblBtn" aria-pressed="false">Table</button></div>
         <div class="stleg" id="stLeg"></div>
@@ -948,7 +948,7 @@ function stDraw(){const r=stData;if(!r)return;
   $("stPct").textContent=r.pct24==null?"-":(+r.pct24).toFixed(+r.pct24>=99.95||+r.pct24===0?0:1)+"%";
   $("stAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every 30 s";
   const {lines,total}=stSeries(r),days=stDays,H=3600,now=r.now;
-  const leg=$("stLeg");leg.innerHTML=lines.length?`<span><i style="background:var(--ink);height:4px"></i>Total</span>`+lines.map(l=>`<span><i style="background:${l.col}"></i>${esc(l.name)}</span>`).join(""):"";
+  $("stLeg").innerHTML="";   // one line (every phone together): the title names it
   const plot=$("stPlot");
   if(!total.size){plot.querySelector("svg")?.remove();plot.querySelector(".sttip")?.remove();stPrev=null;
     $("stEmpty").hidden=false;$("stEmpty").textContent="No hours counted yet. Phones are counted every time they report in - the first point shows within the hour.";stTable(lines,total);return}
@@ -978,7 +978,7 @@ function stCurve(pts){if(!pts.length)return"";if(pts.length===1)return`M${pts[0]
     p+=`C${(x0+dx).toFixed(1)} ${(y0+m[i]*dx).toFixed(1)} ${(x1-dx).toFixed(1)} ${(y1-m[i+1]*dx).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`}
   return p}
 function stRender(st,interactive){const plot=$("stPlot"),H=3600,days=st.days,{start,end,ymax,lines,total,now}=st;
-  const shown=lines.length>1?lines:[];   // one line per phone only when there is more than one phone (with one, the total is that phone)
+  const shown=[];   // one line only: all phones together (the tooltip still lists each phone)
   const W=Math.max(plot.clientWidth,300),Hh=Math.max(plot.clientHeight,260),m={l:44,r:16,t:12,b:30},iw=W-m.l-m.r,ih=Hh-m.t-m.b;
   const X=t=>m.l+(t-start)/(end-start||1)*iw,Y=v=>m.t+ih-Math.max(0,v)/ymax*ih;
   const at=h=>Math.min(h+H/2,now);   // where an hour's point sits
@@ -996,14 +996,14 @@ function stRender(st,interactive){const plot=$("stPlot"),H=3600,days=st.days,{st
   const dots=v=>runs(v).filter(r=>r.length===1).map(r=>`<circle cx="${r[0][0].toFixed(1)}" cy="${r[0][1].toFixed(1)}" r="2.5"/>`).join("");
   const area=v=>runs(v).filter(r=>r.length>1).map(r=>stCurve(r)+`L${r[r.length-1][0].toFixed(1)} ${Y(0)}L${r[0][0].toFixed(1)} ${Y(0)}Z`).join("");
   let g=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Accounts farming per hour, last ${days} days"><defs>`+
-    `<linearGradient id="stFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4" stop-opacity=".16"/><stop offset="1" stop-color="#f4f4f4" stop-opacity="0"/></linearGradient>`+
+    `<linearGradient id="stFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa94d" stop-opacity=".28"/><stop offset="1" stop-color="#ffa94d" stop-opacity="0"/></linearGradient>`+
     `<clipPath id="stClip"><rect x="${m.l}" y="0" width="${iw}" height="${Hh}"/></clipPath></defs>`;
   g+=yt.map(v=>`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tick" x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join("");
   g+=`<line class="axis" x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}"/>`;
   g+=xt.filter(t=>X(t)>=m.l-1&&X(t)<=W-m.r+1).map(t=>`<text class="tick" x="${X(t)}" y="${Hh-8}" text-anchor="middle">${esc(stFmtX(t,days))}</text>`).join("");
   g+=`<g clip-path="url(#stClip)"><path d="${area(total)}" fill="url(#stFill)" stroke="none"/>`;
   for(const l of shown)g+=`<path d="${curve(l.v)}" fill="none" stroke="${l.col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g fill="${l.col}">${dots(l.v)}</g>`;
-  g+=`<path d="${curve(total)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--ink)">${dots(total)}</g></g>`;
+  g+=`<path d="${curve(total)}" fill="none" stroke="var(--cy)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g fill="var(--cy)">${dots(total)}</g></g>`;
   g+=`<line id="stX" class="axis" y1="${m.t}" y2="${Y(0)}" x1="-9" x2="-9" stroke="#777"/><g id="stDots"></g><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" id="stHit"/></svg>`;
   const tipWas=plot.querySelector(".sttip");plot.querySelector("svg")?.remove();plot.insertAdjacentHTML("afterbegin",g);
   let tip=tipWas;if(!tip){tip=document.createElement("div");tip.className="sttip";tip.hidden=true;plot.appendChild(tip)}
@@ -1013,16 +1013,16 @@ function stRender(st,interactive){const plot=$("stPlot"),H=3600,days=st.days,{st
     const tx=start+(px-m.l)/iw*(end-start),t0=Math.floor(tx/H)*H;let t=t0,bd=1e9;   // the hour whose point is nearest
     for(const h of [t0-H,t0,t0+H]){if(total.get(h)==null||h>now)continue;const dd=Math.abs(X(at(h))-px);if(dd<bd){bd=dd;t=h}}
     const tv=total.get(t),x=X(at(t));cx.setAttribute("x1",x);cx.setAttribute("x2",x);
-    dg.innerHTML=[...shown.map(l=>[l.v.get(t),l.col]),[tv,"var(--ink)"]].filter(z=>z[0]!=null).map(([v,c])=>`<circle cx="${x}" cy="${Y(v)}" r="4.5" fill="${c}" stroke="#161616" stroke-width="2"/>`).join("");
+    dg.innerHTML=[[tv,"var(--cy)"]].filter(z=>z[0]!=null).map(([v,c])=>`<circle cx="${x}" cy="${Y(v)}" r="4.5" fill="${c}" stroke="#161616" stroke-width="2"/>`).join("");
     const d=new Date(t*1000),h2=new Date((t+H)*1000),hm=z=>z.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
     const f1=v=>v==null?"<em>no report</em>":(+v.toFixed(1)).toString();
     tip.innerHTML=`<b>${d.toLocaleDateString([], {weekday:"short",month:"short",day:"numeric"})}, ${hm(d)} - ${hm(h2)}${t+H>now?" (so far)":""}</b>`+
-      `<div><i style="background:var(--ink)"></i>Total: ${f1(tv)}</div>`+shown.map(l=>{const v=l.v.get(t),mm=l.mm.get(t);return `<div><i style="background:${l.col}"></i>${esc(l.name)}: ${f1(v)}${mm&&v!=null&&mm[0]!==mm[1]?` <em>(${mm[0]}-${mm[1]})</em>`:""}</div>`}).join("");
+      `<div><i style="background:var(--cy)"></i>All phones: ${f1(tv)}</div>`+(lines.length>1?lines:[]).map(l=>{const v=l.v.get(t),mm=l.mm.get(t);return `<div><em>${esc(l.name)}: ${f1(v)}${mm&&v!=null&&mm[0]!==mm[1]?` (${mm[0]}-${mm[1]})`:""}</em></div>`}).join("");
     tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(4,x+14+tw>W?x-14-tw:x+14)+"px";tip.style.top=m.t+6+"px"};
   hit.addEventListener("mousemove",show);hit.addEventListener("touchstart",show,{passive:true});hit.addEventListener("touchmove",show,{passive:true});
   hit.addEventListener("mouseleave",()=>{tip.hidden=true;dg.innerHTML="";cx.setAttribute("x1",-9);cx.setAttribute("x2",-9)})}
-function stTable(lines,total){const t=$("stTbl");if(t.hidden)return;const hs=[...total.keys()].sort((a,b)=>b-a),multi=lines.length>1;
-  t.innerHTML=!hs.length?"":`<table><thead><tr><th>Hour</th><th>Total</th>${multi?lines.map(l=>`<th>${esc(l.name)}</th>`).join(""):""}</tr></thead><tbody>`+
+function stTable(lines,total){const t=$("stTbl");if(t.hidden)return;const hs=[...total.keys()].sort((a,b)=>b-a),multi=false;
+  t.innerHTML=!hs.length?"":`<table><thead><tr><th>Hour</th><th>Accounts farming (all phones)</th>${multi?lines.map(l=>`<th>${esc(l.name)}</th>`).join(""):""}</tr></thead><tbody>`+
     hs.map(h=>{const d=new Date(h*1000);return `<tr><td>${d.toLocaleDateString([], {month:"short",day:"numeric"})} ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td><td>${(+total.get(h).toFixed(1))}</td>${multi?lines.map(l=>`<td>${l.v.get(h)==null?"-":+l.v.get(h).toFixed(1)}</td>`).join(""):""}</tr>`}).join("")+"</tbody></table>"}
 window.addEventListener("resize",()=>{if(stOpen&&stPrev){cancelAnimationFrame(stAnim);stRender(stPrev,true)}});
 if(location.hash==="#stats")setTimeout(()=>openStats(),700);
