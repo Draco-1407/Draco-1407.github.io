@@ -1389,7 +1389,7 @@ async function ppSave(){if(!ppId)return;const list=[];for(let k=1;k<=NT;k++)list
   if(ws.length){ppDirty=true;$("ppMsg").textContent+=` - ${ws.length} repeated, not saved`;
     ask(`Saved the rest. ${ws.length===1?"This account is":"These accounts are"} already used, so ${ws.length===1?"it was":"they were"} not saved:\n\n`+ws.join("\n"),"OK")}
   // the clones whose account is new or different are logged in right away (only those; also during Stop)
-  const chg=(r.changed||[]).filter(k=>k>=1&&k<=10).sort((a,b)=>a-b);
+  const chg=(r.changed||[]).filter(k=>k>=1&&k<=NT).sort((a,b)=>a-b);
   if(chg.length){const on=isOn(ppId);
     if(await send("clones-signin "+chg.join(" "),[ppId],"Log In Accounts",true))
       $("ppMsg").textContent+=` - logging in clone ${chg.join(", ")} now`+(on?"":" (the phone is offline: when it is back)")}
