@@ -88,6 +88,10 @@ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" 
 .chk{appearance:none;width:22px;height:22px;border-radius:7px;background:var(--row2);display:grid;place-items:center;flex:none;cursor:pointer;margin:0}
 .chk:checked{background:var(--cy)}
 .chk:checked::after{content:"";width:10px;height:6px;border:solid var(--cy-ink);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px)}
+input.chk.chk{appearance:none;-webkit-appearance:none;width:22px;height:22px;min-height:0;padding:0;border-radius:7px;border:1.5px solid #3a3a3a;background:var(--row2);display:grid;place-items:center;flex:none;cursor:pointer;margin:0;transition:background .15s,border-color .15s,box-shadow .15s}
+input.chk.chk:hover{border-color:var(--cy)}input.chk.chk:focus-visible{outline:none;box-shadow:0 0 0 3px #ffa94d40}
+input.chk.chk:checked{background:var(--cy);border-color:var(--cy)}input.chk.chk:disabled{cursor:default;opacity:.55}input.chk.chk:disabled:hover{border-color:#3a3a3a}
+input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .screen{position:relative;border-radius:12px;background:#0c0c0c;border:1px solid var(--line);overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;width:100%;padding:0;cursor:zoom-in}
 .screen:hover{border-color:#3a3a3a}
 .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -119,7 +123,7 @@ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" 
 .prgrid input[readonly]{opacity:.7;cursor:default}.prdir{display:flex;align-items:center;gap:8px}.prdir input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .prrow{display:flex;align-items:center;gap:12px;background:var(--row);border-radius:14px;padding:10px 14px}.prrow>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .prright .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
-.prgrid .prtick input{width:18px;height:18px;min-height:0;padding:0;flex:none;accent-color:var(--cy)}
+
 .prtick .tickrow{display:flex;align-items:center;gap:10px;min-height:42px;font-size:14px;cursor:pointer}
 .prsum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;align-items:center;background:var(--row);border-radius:14px;padding:12px 14px}
 .prsum .sl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -261,9 +265,9 @@ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" 
 .modal.show{display:grid}
 .box .pklist{display:flex;flex-direction:column;gap:6px;max-height:min(55vh,460px);overflow:auto;background:var(--row);border-radius:12px;padding:8px}
 .box .pklist label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--row2);cursor:pointer;font-weight:600;font-size:14px}
-.box .pklist label.lock{opacity:.6;cursor:default}.box .pklist input{min-height:0;padding:0;border-radius:4px;width:18px;height:18px;margin:0;accent-color:var(--cy);flex:none}
+.box .pklist label.lock{opacity:.6;cursor:default}
 .pklist .pkd{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}.pklist .pkd.on{background:var(--green)}
-.pklist .pki{margin-left:auto;font-weight:400;color:var(--muted);font-size:12.5px;text-align:right}.pklist .none{color:var(--muted);padding:8px}
+.box .pklist label>span:not(.pki){white-space:nowrap}.pklist .pki{margin-left:auto;font-weight:400;color:var(--muted);font-size:12.5px;text-align:right}.pklist .none{color:var(--muted);padding:8px}
 .box.axbox{width:min(980px,100%);max-height:calc(100vh - 32px)}
 .box .axdir{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;text-align:left}.axdir input{flex:1;min-width:200px}.axpre{color:var(--muted);font:13px ui-monospace,Consolas,monospace}
 .axbody{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;min-height:0;height:min(56vh,520px)}
@@ -420,12 +424,12 @@ html{-webkit-text-size-adjust:100%}
               <span class="note">The tag of the release in your GitHub repo that holds this profile's clone APKs.</span></label>
             <label class="wide">Autoexec folder <span class="prdir"><span class="axpre">/sdcard/</span><input id="prDir" spellcheck="false" placeholder="Arceus X/Autoexec"></span>
               <span class="note">The executor's auto-run folder on the phone. This profile's scripts are put there.</span></label>
-            <label class="prtick"><span class="tickrow"><input type="checkbox" id="prPriv"> Use private server</span>
+            <label class="prtick"><span class="tickrow"><input type="checkbox" class="chk" id="prPriv"> Use private server</span>
               <span class="note">On: every account joins its own free private server. Off: accounts join the game publicly, the same as pressing Play. A change is used the next time a tab joins (Restart Tabs makes every tab join again).</span></label>
           </div>
           <div class="prrow"><div><b>Tabs</b><span class="note" id="prTabN"></span></div><div class="tabsw" id="prTabs"></div></div>
           <div class="prrow"><div><b>Scripts</b><span class="note" id="prScN"></span></div><button type="button" class="btn" id="prScripts">Edit scripts</button></div>
-          <div class="prrow"><div><b>Phones</b><span class="note" id="prPhN"></span></div><button type="button" class="btn" id="prAssign">Put ticked phones here</button><button type="button" class="btn cy" id="prPick">Choose phones</button></div>
+          <div class="prrow"><div><b>Phones</b><span class="note" id="prPhN"></span></div><button type="button" class="btn" id="prAssign">Put ticked phones here</button><button type="button" class="btn cy" id="prPick">CHOOSE PHONES</button></div>
           <div class="prphones" id="prPhones"></div>
           <div class="foot"><span id="prMsg" class="axmsg"></span><button type="button" class="btn ghost" id="prDel">Delete</button><button type="button" class="btn ghost" id="prMkDef" title="Run this profile on every phone - new phones start on it too">Change profile</button><button type="button" class="btn" id="prCopy">Copy</button><button class="btn cy" type="submit">Save</button></div>
         </form>
@@ -908,7 +912,7 @@ function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor
 function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id===prCur),n=prTicked().length;
   $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.is_default);
   $("prScN").textContent=p?`${plural(p.scripts,"file")} - the phones get them in /sdcard/${p.autoexec_dir}`:"Save the profile first, then add its scripts";
-  $("prPhN").textContent=p?`${plural(p.phones,"phone")} on this profile`+(n?` - ${n} ticked on the dashboard`:" - press Choose phones to pick which phones run it"):"Save the profile first";
+  $("prPhN").textContent=p?`${plural(p.phones,"phone")} on this profile`+(n?` - ${n} ticked on the dashboard`:" - press CHOOSE PHONES to pick which phones run it"):"Save the profile first";
   $("prScripts").disabled=!p;$("prPick").disabled=!p;$("prAssign").hidden=!n;$("prAssign").disabled=!p||!n;$("prAssign").textContent=n?`Put the ${plural(n,"ticked phone")} here`:"Put ticked phones here";
   $("prDel").disabled=!p||p.is_default;$("prDel").title=p&&p.is_default?"The running profile can't be deleted - press Change profile on another profile first":"";
   $("prMkDef").disabled=!p||p.is_default;$("prCopy").disabled=!p;prSum()}
@@ -1142,7 +1146,7 @@ $("prPick").onclick=()=>{const p=profiles.find(x=>x.id===prCur),d=defProf();if(!
   $("pkNote").textContent=p.is_default?`Tick the phones that run "${p.name}". This is the running profile: a phone on it leaves by being put on another profile.`
     :`Tick the phones that run "${p.name}". A phone you untick goes back to the running profile "${d?d.name:"-"}".`;
   $("pkList").innerHTML=all.length?all.map(x=>{const pr=profOf(x),here=(pr||{}).id===p.id,lock=here&&p.is_default,o=isOn(x.id),cs=(x.info||{}).clone_set;
-    return `<label class="${lock?"lock":""}"><input type="checkbox" data-pk="${esc(x.id)}" ${here?"checked":""} ${lock?"disabled":""}><i class="pkd ${o?"on":""}"></i><span>${esc(x.name||x.id)}</span>
+    return `<label class="${lock?"lock":""}"><input type="checkbox" class="chk" data-pk="${esc(x.id)}" ${here?"checked":""} ${lock?"disabled":""}><i class="pkd ${o?"on":""}"></i><span>${esc(x.name||x.id)}</span>
       <span class="pki">${o?"online":"offline"} · ${here?"on this profile":"on "+esc(pr?pr.name:"-")}${cs?" · "+esc(setName(cs).replace(/"/g,""))+" clones":""}</span></label>`}).join("")
     :'<div class="none">No phones set up yet</div>';
   $("pkAll").hidden=!all.length;$("pkYes").disabled=!all.length;$("phpick").classList.add("show")};
