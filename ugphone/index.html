@@ -263,6 +263,18 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 /* modals */
 .modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:10}
 .modal.show{display:grid}
+.prjoin{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.prjoin .btn{min-height:44px;padding:0 22px;letter-spacing:.3px}
+.box.jgbox{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.jgopts{display:grid;gap:8px}.jgopts.two{grid-template-columns:1fr 1fr}
+.jgo{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:14px;border-radius:14px;background:var(--row);border:1.5px solid var(--line);color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.jgo:hover{border-color:#4a4a4a}.jgo.on{border-color:var(--cy);background:#ffa94d14}
+.jgo i{width:20px;height:20px;border-radius:50%;border:2px solid #4a4a4a;flex:none;margin-top:1px;display:grid;place-items:center}
+.jgo.on i{border-color:var(--cy)}.jgo.on i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cy)}
+.jgo b{display:block;font-size:14px;margin-bottom:3px}.jgo span{font-size:12.5px;color:var(--muted);line-height:1.45}
+.jgsl{font:700 11px Poppins,sans-serif;letter-spacing:.8px;color:var(--muted);margin-top:4px}
+.box .jglinks textarea{min-height:150px;resize:vertical;background:var(--row);border:1px solid var(--line);border-radius:12px;color:inherit;padding:10px 12px;font:12.5px/1.6 ui-monospace,Consolas,monospace;outline:none;white-space:pre;overflow-x:auto}
+.box .jglinks textarea:focus{border-color:var(--cy)}.jgerr{color:var(--red);font-size:12.5px;font-weight:600}
+@media(max-width:560px){.jgopts.two{grid-template-columns:1fr}}
 .box .pklist{display:flex;flex-direction:column;gap:6px;max-height:min(55vh,460px);overflow:auto;background:var(--row);border-radius:12px;padding:8px}
 .box .pklist label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--row2);cursor:pointer;font-weight:600;font-size:14px}
 .box .pklist label.lock{opacity:.6;cursor:default}
@@ -409,23 +421,23 @@ html{-webkit-text-size-adjust:100%}
           <div class="ch"><h2 class="ppbig" id="prTitle">PROFILE</h2><span class="badge" id="prDef" hidden>RUNNING</span></div>
           <div class="prsum" id="prSum" hidden></div>
           <div class="prgrid">
-            <label class="wide">Name <input id="prName" maxlength="60" placeholder="e.g. Adopt Me"></label>
-            <label class="wide">Game link <input id="prGame" placeholder="https://www.roblox.com/games/1234567/Game-Name">
+            <label class="wide">Profile Name <input id="prName" maxlength="60" placeholder="e.g. Adopt Me"></label>
+            <label class="wide">Game Link <input id="prGame" placeholder="https://www.roblox.com/games/1234567/Game-Name">
               <span class="note">Start puts every account of the phones on this profile in this game. With Start on, a new link moves the tabs to the new game.</span></label>
             <label>CPU per tab (% of one core) <input id="prCpu" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="50">
               <span class="note">0 to 100, 0 = no limit. A change applies in about 15 s, no restart. A tab that is not in the game is never limited; a tab in the game is limited 15 s after its script's signal (2 minutes after joining at the latest) and then always, also during Stop.</span></label>
             <label>RAM per tab (GB) <input id="prRam" type="number" min="0" max="64" step="0.1" inputmode="decimal" placeholder="0">
               <span class="note">0 = no limit. A tab that uses more RAM than this for 3 minutes is closed, opened again and put back in the game (with Start on; one tab at a time). Each tab's RAM shows on its phone page.</span></label>
-            <label class="wide">Clone set <select id="prSet"><option value="arceus">Arceus X</option><option value="delta">Delta</option><option value="custom">Custom (type it)</option></select>
+            <label class="wide">Clone Set <select id="prSet"><option value="arceus">Arceus X</option><option value="delta">Delta</option><option value="custom">Custom (type it)</option></select>
               <span class="note" id="prSetN"></span></label>
             <label id="prExecL">Executor <input id="prExec" maxlength="40" placeholder="Arceus X">
               <span class="note">The name of the executor the clones are made from (a label for you).</span></label>
             <label id="prRelL">Clone set (GitHub release) <input id="prRel" maxlength="60" spellcheck="false" placeholder="clones">
               <span class="note">The tag of the release in your GitHub repo that holds this profile's clone APKs.</span></label>
-            <label class="wide">Autoexec folder <span class="prdir"><span class="axpre">/sdcard/</span><input id="prDir" spellcheck="false" placeholder="Arceus X/Autoexec"></span>
+            <label class="wide">Auto Exec Folder <span class="prdir"><span class="axpre">/sdcard/</span><input id="prDir" spellcheck="false" placeholder="Arceus X/Autoexec"></span>
               <span class="note">The executor's auto-run folder on the phone. This profile's scripts are put there.</span></label>
-            <label class="prtick"><span class="tickrow"><input type="checkbox" class="chk" id="prPriv"> Use private server</span>
-              <span class="note">On: every account joins its own free private server. Off: accounts join the game publicly, the same as pressing Play. A change is used the next time a tab joins (Restart Tabs makes every tab join again).</span></label>
+            <div class="wide prjoin"><button type="button" class="btn cy" id="prJoin">JOIN GAME SETTINGS</button>
+              <span class="note" id="prJoinN"></span></div>
           </div>
           <div class="prrow"><div><b>Tabs</b><span class="note" id="prTabN"></span></div><div class="tabsw" id="prTabs"></div></div>
           <div class="prrow"><div><b>Scripts</b><span class="note" id="prScN"></span></div><button type="button" class="btn" id="prScripts">Edit scripts</button></div>
@@ -497,6 +509,24 @@ html{-webkit-text-size-adjust:100%}
   <div class="box"><h3 id="pkTitle">Phones</h3><p class="note" id="pkNote" style="margin:0"></p>
     <div class="pklist" id="pkList"></div>
     <div class="foot"><button class="btn ghost" id="pkAll" style="margin-right:auto">Tick all</button><button class="btn ghost" id="pkNo">Cancel</button><button class="btn cy" id="pkYes">Save phones</button></div></div>
+</div>
+<div class="modal" id="jgs" role="dialog" aria-modal="true" aria-labelledby="jgTitle">
+  <div class="box jgbox"><h3 id="jgTitle">Join Game Settings</h3><p class="note" id="jgFor" style="margin:0"></p>
+    <div class="jgopts two">
+      <button type="button" class="jgo" data-jg="public"><i></i><div><b>Public server</b><span>Every account joins the game publicly - the same as pressing Play.</span></div></button>
+      <button type="button" class="jgo" data-jg="private"><i></i><div><b>Private server</b><span>Every account joins a private server - choose which kind below.</span></div></button>
+    </div>
+    <div id="jgPriv" hidden style="display:flex;flex-direction:column;gap:8px">
+      <span class="jgsl">PRIVATE SERVER</span>
+      <div class="jgopts">
+        <button type="button" class="jgo" data-jp="own"><i></i><div><b>Own private server</b><span>Every account makes its own free private server and joins it.</span></div></button>
+        <button type="button" class="jgo" data-jp="list"><i></i><div><b>Private server links</b><span>One link per line. Every tab joins line 1 - when that server is full, the next tab tries line 2, and so on.</span></div></button>
+        <button type="button" class="jgo" data-jp="user"><i></i><div><b>Account &rarr; link</b><span>One <code>username:link</code> per line - that account always joins that link. Accounts not in the list use their own private server.</span></div></button>
+      </div>
+      <label class="jglinks" id="jgLinksL" hidden><span id="jgLinksT">Links</span><textarea id="jgLinks" rows="7" spellcheck="false" autocomplete="off" wrap="off"></textarea>
+        <span class="note" id="jgLinksN"></span><span class="jgerr" id="jgErr"></span></label>
+    </div>
+    <div class="foot"><button class="btn ghost" id="jgNo">Cancel</button><button class="btn cy" id="jgYes">Save</button></div></div>
 </div>
 <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
   <div class="box"><h3 id="cfTitle">Are you sure?</h3><p id="cfTxt" style="margin:0;white-space:pre-wrap"></p>
@@ -906,8 +936,53 @@ function prSetShow(){const s=SETS[$("prSet").value];$("prExecL").hidden=$("prRel
   if(s){$("prRel").value=s.rel;$("prExec").value=s.exec;$("prDir").value=s.dir}
   $("prSetN").textContent=s?`${s.name} clones (GitHub release "${s.rel}") - scripts go to /sdcard/${s.dir}. Pick another set and Save: it asks, then the online phones install the new clones, log the accounts in, remove the old set and put the scripts in the new folder by themselves.`
     :"Type the release's tag, the executor's name and its Autoexec folder below. Save: it asks, then the online phones change to it by themselves."}
-function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor:"Arceus X",autoexec_dir:"Arceus X/Autoexec",tabs_off:[],private_server:true,clone_release:"clones",ram_mb:0}:profiles.find(x=>x.id===prCur);if(!p)return;
-  $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prSet").value=setOf(p.clone_release||"clones");prSetShow();$("prPriv").checked=p.private_server!==false;prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
+// ---------- Join Game Settings: public / own private server / private server links / account -> link ----------
+let prPs={mode:"own",links:""},jg={mode:"own",links:""};
+const PS_NAME={public:"Public server",own:"Private server - own private server for every account",list:"Private server - private server links",user:"Private server - account \u2192 link"};
+const psNorm=t=>String(t||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join("\n");
+const psShort=p=>{const m=p.ps_mode||(p.private_server===false?"public":"own"),n=psNorm(p.ps_links).split("\n").filter(Boolean).length;
+  return m==="public"?"public join":m==="own"?"own private servers":m==="list"?plural(n,"private server link"):plural(n,"account link")};
+function psLinkOk(l){return /privateServerLinkCode=[0-9A-Za-z_-]+/.test(l)||/roblox\.com\/share\?[^ ]*code=[0-9A-Za-z_-]+/i.test(l)&&/type=Server/i.test(l)}
+function psCheck(mode,text,place){if(mode!=="list"&&mode!=="user")return "";
+  const ls=String(text||"").split(/\r?\n/).map(x=>x.trim()),seen=new Set();let n=0;
+  for(let i=0;i<ls.length;i++){const l=ls[i];if(!l)continue;n++;const L=`line ${i+1}: `;
+    if(/[\s"\\]/.test(l))return L+"one link per line, no spaces";
+    let link=l;
+    if(mode==="user"){const c=l.indexOf(":");const u=c>0?l.slice(0,c):"";link=c>0?l.slice(c+1):"";
+      if(!/^[A-Za-z0-9_]{3,20}$/.test(u)||/^https?$/i.test(u))return L+"put the Roblox username first, then : and the link (e.g. name123:https://www.roblox.com/share?code=...&type=Server)";
+      if(seen.has(u.toLowerCase()))return L+`the username "${u}" is in the list twice`;seen.add(u.toLowerCase());
+      if(!link)return L+"no link after the :";}
+    if(!psLinkOk(link))return L+"that isn't a private server link (it needs share?code=...&type=Server or privateServerLinkCode=...)";
+    const m=/games\/(\d{3,})/i.exec(link);if(m&&place&&m[1]!==place)return L+`this link is for another game (${m[1]}) - not this profile's game link (${place})`}
+  if(!n)return mode==="list"?"add at least one private server link":"add at least one username:link line";
+  if(n>200)return "200 lines at most";return ""}
+function prJoinShow(){const n=psNorm(prPs.links).split("\n").filter(Boolean).length;
+  $("prJoinN").textContent=PS_NAME[prPs.mode]+(prPs.mode==="list"?` (${plural(n,"link")} - a tab moves to the next line when one is full)`:prPs.mode==="user"?` (${plural(n,"account")}; accounts not listed use their own private server)`:prPs.mode==="own"?"":" - the same as pressing Play")+". A change is used the next time a tab joins (Restart Tabs makes every tab join again)."}
+function jgDraw(){const priv=jg.mode!=="public";
+  for(const b of document.querySelectorAll("#jgs [data-jg]"))b.classList.toggle("on",(b.dataset.jg==="private")===priv);
+  for(const b of document.querySelectorAll("#jgs [data-jp]"))b.classList.toggle("on",b.dataset.jp===jg.mode);
+  $("jgPriv").hidden=!priv;$("jgPriv").style.display=priv?"flex":"none";
+  const ln=jg.mode==="list"||jg.mode==="user";$("jgLinksL").hidden=!ln;
+  if(ln){$("jgLinksT").textContent=jg.mode==="list"?"Private server links - one per line, tried from the top":"username:link - one per line";
+    $("jgLinks").placeholder=jg.mode==="list"?"https://www.roblox.com/share?code=AAAA&type=Server\nhttps://www.roblox.com/share?code=BBBB&type=Server\nhttps://www.roblox.com/share?code=CCCC&type=Server"
+      :"username1:https://www.roblox.com/share?code=AAAA&type=Server\nusername2:https://www.roblox.com/share?code=AAAA&type=Server\nusername3:https://www.roblox.com/share?code=BBBB&type=Server";
+    const n=jg.links.split(/\r?\n/).filter(x=>x.trim()).length;
+    $("jgLinksN").textContent=`${plural(n,"line")}. Links for another game than the profile's game link are refused.`}
+  $("jgErr").textContent=""}
+function jgOpen(){jg={mode:prPs.mode,links:prPs.links};$("jgLinks").value=jg.links;
+  $("jgFor").textContent=`For the profile "${$("prName").value.trim()||"new profile"}".`;jgDraw();$("jgs").classList.add("show")}
+$("prJoin").onclick=jgOpen;
+$("jgs").addEventListener("click",e=>{const a=e.target.closest("[data-jg]"),b=e.target.closest("[data-jp]");
+  if(a){jg.mode=a.dataset.jg==="public"?"public":(jg.mode==="public"?(prPs.mode!=="public"?prPs.mode:"own"):jg.mode);jgDraw()}
+  if(b){jg.mode=b.dataset.jp;jgDraw();if(jg.mode!=="own")$("jgLinks").focus()}});
+$("jgLinks").addEventListener("input",()=>{jg.links=$("jgLinks").value;const n=jg.links.split(/\r?\n/).filter(x=>x.trim()).length;
+  $("jgLinksN").textContent=`${plural(n,"line")}. Links for another game than the profile's game link are refused.`;$("jgErr").textContent=""});
+$("jgNo").onclick=()=>$("jgs").classList.remove("show");
+$("jgYes").onclick=()=>{jg.links=$("jgLinks").value;const e=psCheck(jg.mode,jg.links,placeOf($("prGame").value));if(e){$("jgErr").textContent=e;return}
+  prPs={mode:jg.mode,links:jg.mode==="list"||jg.mode==="user"?psNorm(jg.links):prPs.links};prDirty=true;prJoinShow();$("jgs").classList.remove("show");
+  $("prForm").requestSubmit()};
+function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor:"Arceus X",autoexec_dir:"Arceus X/Autoexec",tabs_off:[],private_server:true,ps_mode:"own",ps_links:"",clone_release:"clones",ram_mb:0}:profiles.find(x=>x.id===prCur);if(!p)return;
+  $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prSet").value=setOf(p.clone_release||"clones");prSetShow();prPs={mode:p.ps_mode||(p.private_server===false?"public":"own"),links:p.ps_links||""};prJoinShow();prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
   $("prMsg").textContent=prCur==="new"?"New profile - fill it in and press Save":""}
 function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id===prCur),n=prTicked().length;
   $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.is_default);
@@ -939,7 +1014,7 @@ function prSum(){const box=$("prSum"),list=$("prPhones");if(!prOpen)return;const
 function renderProfiles(){if(!prOpen)return;
   if(prCur!=="new"&&!profiles.some(x=>x.id===prCur))prCur=profiles.length?defProf().id:"new";
   $("prList").innerHTML=profiles.map(p=>`<button type="button" data-pr="${p.id}" class="${p.id===prCur?"on":""}"><span class="pn"><span>${esc(p.name)}</span>${p.is_default?'<span class="badge">RUNNING</span>':""}</span>
-    <span class="ps">${esc(gameName(p.game_url)||"no game link yet")}</span><span class="ps">${plural(p.phones,"phone")} · CPU ${p.cpu_pct?p.cpu_pct+"%":"no limit"}${p.ram_mb?" · RAM "+gbs(p.ram_mb):""} · ${plural(p.scripts,"script")} · ${NT-(p.tabs_off||[]).length}/${NT} tabs${p.private_server===false?" · public join":""}</span></button>`).join("")
+    <span class="ps">${esc(gameName(p.game_url)||"no game link yet")}</span><span class="ps">${plural(p.phones,"phone")} · CPU ${p.cpu_pct?p.cpu_pct+"%":"no limit"}${p.ram_mb?" · RAM "+gbs(p.ram_mb):""} · ${plural(p.scripts,"script")} · ${NT-(p.tabs_off||[]).length}/${NT} tabs${" · "+psShort(p)}</span></button>`).join("")
     +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':"");
   if(!prDirty)prFill();prSide()}
 async function prLeaveOk(){return !prDirty||await ask("This profile has changes that are not saved. Leave them?","Leave")}
@@ -1101,14 +1176,16 @@ $("prForm").addEventListener("submit",async e=>{e.preventDefault();
   const rg=$("prRam").value.trim()||"0",ram=Math.round(+rg*1024);
   if(!/^\d+(\.\d+)?$/.test(rg)||+rg>64||(ram>0&&ram<300)){toast("RAM per tab: in GB, e.g. 1.5 - from 0.3 up (0 = no limit)");$("prRam").focus();return}
   if(!/^[A-Za-z0-9 _.\/()+-]+$/.test(dir)||dir.includes("..")){toast("Folder: letters, numbers, spaces and / only");$("prDir").focus();return}
-  const rel=$("prRel").value.trim()||"clones",priv=$("prPriv").checked;
+  const rel=$("prRel").value.trim()||"clones",priv=prPs.mode!=="public";
+  {const e=psCheck(prPs.mode,prPs.links,placeOf(g));if(e){toast("Join Game Settings: "+e);jgOpen();return}}
   if(!/^[A-Za-z0-9._-]{1,60}$/.test(rel)){toast("Clone set: the release's tag from GitHub - letters, numbers, . _ - only (no spaces)");$("prRel").focus();return}
   const old=prCur==="new"?null:profiles.find(x=>x.id===prCur),toff=[...prOff].sort((a,b)=>a-b);
-  try{prCur=await rpc("ugc_dash_profile_save",{p_id:old?old.id:null,p_name:name,p_game:g,p_cpu:+cp,p_executor:ex,p_dir:dir,p_tabs_off:toff,p_private:priv,p_release:rel,p_ram:ram});prDirty=false;await loadProfiles();$("prMsg").textContent="Saved";
+  try{prCur=await rpc("ugc_dash_profile_save",{p_id:old?old.id:null,p_name:name,p_game:g,p_cpu:+cp,p_executor:ex,p_dir:dir,p_tabs_off:toff,p_private:priv,p_release:rel,p_ram:ram,p_ps_mode:prPs.mode,p_ps_links:prPs.mode==="list"||prPs.mode==="user"?prPs.links:""});prDirty=false;await loadProfiles();$("prMsg").textContent="Saved";
     const ch=[];if(old&&old.phones){if(old.game_url!==g)ch.push(g?"phones with Start on move their tabs to the new game":"the game link is removed");
       if(old.cpu_pct!==+cp)ch.push("the new CPU per tab applies in about 15 s");if((old.ram_mb||0)!==ram)ch.push(ram?"tabs over the new RAM limit for 3 minutes are restarted (with Start on)":"no RAM limit now");if(old.autoexec_dir!==dir)ch.push("the scripts move to the new folder in 5 - 30 s");
       if((old.tabs_off||[]).join()!==toff.join())ch.push("tabs switched off are closed, tabs switched on are opened by Start (a phone's own switches stay)");
-      if((old.private_server!==false)!==priv)ch.push(priv?"tabs join their own private server from their next join":"tabs join the game publicly from their next join");
+      if((old.ps_mode||(old.private_server===false?"public":"own"))!==prPs.mode||((old.ps_links||"")!==(prPs.mode==="list"||prPs.mode==="user"?psNorm(prPs.links):"")&&prPs.mode!=="own"&&prPs.mode!=="public"))
+        ch.push("tabs use the new Join Game Settings from their next join (Restart Tabs makes every tab join again)");
       }
     toast(old?"Profile saved"+(ch.length?" - "+ch.join("; "):""):`Profile "${name}" made - add its scripts, then put phones on it`);
     // a new clone set: the phones of this profile that don't have it yet change to it (after asking)
