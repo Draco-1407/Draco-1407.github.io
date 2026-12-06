@@ -176,7 +176,7 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .tgl .sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#8a8a8a;transition:transform .18s,background .18s}
 .tgl input:checked+.sw{background:var(--cy);border-color:var(--cy)}.tgl input:checked+.sw::after{transform:translateX(15px);background:#1a1a1a}
 .tgl input:checked~*{color:var(--ink)}.tgl:has(input:checked){color:var(--ink)}.tgl input:focus-visible+.sw{outline:2px solid var(--cy);outline-offset:2px}
-.pplist{display:flex;flex-direction:column;gap:7px;flex:none}   /* all 10 clones always shown, never scrolls */
+.pplist{display:flex;flex-direction:column;gap:7px;flex:none}   /* all 15 clones always shown, never scrolls */
 .prow{flex:none}
 .prow{display:grid;grid-template-columns:76px minmax(0,.85fr) minmax(236px,1.15fr) 42px;gap:8px;align-items:center;background:var(--row);border-radius:12px;padding:7px 8px 7px 12px}
 .prow b{font-size:12.5px}
@@ -487,7 +487,7 @@ html{-webkit-text-size-adjust:100%}
           <div id="ppList" class="pplist"></div>
           <label class="pplab" for="ppPaste">PASTE ACCOUNTS HERE</label>
           <textarea class="pppaste" id="ppPaste" spellcheck="false" aria-label="Accounts, one per line" placeholder="One account per line:  username:password   or   username:password:cookie  - then press Confirm"></textarea>
-          <div class="ppfoot"><span id="ppMsg"></span><button class="btn" id="ppClear">Clear</button><button class="btn" id="ppConfirm" title="Put the pasted accounts into clones 1-10 (line 1 = clone 1 ...). Only the username and the password are taken - a cookie after them is left out">Confirm</button><button class="btn cy" id="ppSave">Save</button></div>
+          <div class="ppfoot"><span id="ppMsg"></span><button class="btn" id="ppClear">Clear</button><button class="btn" id="ppConfirm" title="Put the pasted accounts into clones 1-15 (line 1 = clone 1 ...). Only the username and the password are taken - a cookie after them is left out">Confirm</button><button class="btn cy" id="ppSave">Save</button></div>
         </div>
       </div>
     </section>
@@ -775,7 +775,7 @@ function ask(text,yes="Yes"){return new Promise(res=>{$("cfTxt").textContent=tex
   $("cfYes").onclick=()=>done(true);$("cfNo").onclick=()=>done(false);$("cfYes").focus()})}
 // profiles: the game link, CPU per tab, executor folder and scripts live in a profile; every phone is on one
 let profiles=[];
-const NT=10;   // tabs (clones) per phone
+const NT=15;   // tabs (clones) per phone
 const defProf=()=>profiles.find(x=>x.is_default)||profiles[0]||null;
 // tabs on / off: the profile says which tabs are off; a phone's own switch (tabs_over) wins over it
 const tabOwn=(p,k)=>!!(p&&p.tabs_over&&Object.prototype.hasOwnProperty.call(p.tabs_over,k));
@@ -890,7 +890,7 @@ async function cloneSwitch(ids,rel,pre=""){
   catch(e){toast("Couldn't start - "+e.message)}}
 $("clonesBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
-  const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Install Axiom (from your GitHub releases)\n2. Log in to your Axiom account - the one-time code comes from the Discord bot (keep discord.com open in Opera with the "UgPhone Axiom codes" script); one code is shared by all phones for 20 minutes\n3. Go to the home screen\n4. Download + install the clone APKs of the phone's profile's clone set (ones already installed from the same file are skipped; each download is deleted after)\n5. Open the clones\n6. Arrange them (5 top, 5 bottom)\n7. Clones installed now: their accounts are logged in\n8. Another set was on the phone: its apps are removed once the new clones work\n9. Set up again: permissions, Termux:Boot, the orientation controller, the Autoexec scripts`;
+  const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Install Axiom (from your GitHub releases)\n2. Log in to your Axiom account - the one-time code comes from the Discord bot (keep discord.com open in Opera with the "UgPhone Axiom codes" script); one code is shared by all phones for 20 minutes\n3. Go to the home screen\n4. Download + install the clone APKs of the phone's profile's clone set (ones already installed from the same file are skipped; each download is deleted after)\n5. Open the clones\n6. Arrange them (5 per row: 15 clones = 3 rows)\n7. Clones installed now: their accounts are logged in\n8. Another set was on the phone: its apps are removed once the new clones work\n9. Set up again: permissions, Termux:Boot, the orientation controller, the Autoexec scripts`;
   if(!await ask(msg,"Yes, start"))return;
   try{const n=await rpc("ugc_axiom_request",{p_ids:ids});if(n)addJob("Set Up Clones","ax",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");axLoad().then(renderPhones)}catch(e){toast("Couldn't start - "+e.message)}
   sel.clear();save();renderPhones()};
@@ -1304,7 +1304,7 @@ function getL(k){const a=accEl(k);if(!a)return"";const u=a.querySelector(".u").v
 function cutCookie(p){const w=String(p).search(/:?_\|WARNING/i);return w<0?String(p):String(p).slice(0,w)}
 function splitAcc(v){v=String(v||"").trim();const c=v.indexOf(":");return c<0?[v,""]:[v.slice(0,c).trim(),cutCookie(v.slice(c+1))]}
 function setL(k,v){const a=accEl(k);if(!a)return;const [u,p]=splitAcc(v);a.querySelector(".u").value=u;a.querySelector(".p").value=p}
-function ppHTML(){let h="";for(let k=1;k<=10;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p" type="password" autocomplete="new-password" spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
+function ppHTML(){let h="";for(let k=1;k<=NT;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p" type="password" autocomplete="new-password" spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
 function openPhone(id){if(prOpen)closeProfiles();if(stOpen)closeStats();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";   // a page of its own: only the side bar, the title and Connected stay
@@ -1375,7 +1375,7 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
     s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
   else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=on?"Loading screen...":"Offline"}}
-async function ppSave(){if(!ppId)return;const list=[];for(let k=1;k<=10;k++)list.push({clone:k,login:getL(k)});
+async function ppSave(){if(!ppId)return;const list=[];for(let k=1;k<=NT;k++)list.push({clone:k,login:getL(k)});
   // the same account twice on this page: only the first one is saved
   for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
   const seenU={},here=[];for(const x of list){const u=x.login.split(":")[0].trim().toLowerCase();if(!u)continue;
@@ -1416,16 +1416,16 @@ $("ppBackProf").onclick=async()=>{const p=phones.get(ppId);if(!p)return;const ks
   try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});p.tabs_over={};ppStatuses();renderPhones();toast("This phone follows its profile's tabs again")}catch(err){toast("Couldn't do that - "+err.message)}};
 $("ppBack").onclick=closePhone;$("ppProf").onclick=()=>{const id=+$("ppProf").dataset.pr;if(id)openProfiles(id)};$("ppSave").onclick=ppSave;$("ppScreen").onclick=()=>ppId&&openLive(ppId);
 $("ppShow").onchange=()=>{for(const i of $("ppList").querySelectorAll(".acc .p"))i.type=$("ppShow").checked?"text":"password"};
-// Paste accounts in the box (one per line: username:password or username:password:cookie), then Confirm: clones 1-10 are
+// Paste accounts in the box (one per line: username:password or username:password:cookie), then Confirm: clones 1-15 are
 // filled in order (line 1 -> clone 1 ...) with the username and the password only. The box is emptied, so no cookie stays
 // on the page. Nothing is stored until Save
 $("ppConfirm").onclick=()=>{const all=$("ppPaste").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(!all.length){$("ppMsg").textContent="Paste the accounts in the box first - one per line";$("ppPaste").focus();return}
   const good=[];let bad=0,ck=0;for(const l of all){const [u,p]=splitAcc(l);if(u&&p){good.push(u+":"+p);if(/_\|WARNING/i.test(l))ck++}else bad++}
   if(!good.length){$("ppMsg").textContent="No account found - each line has to be username:password (a cookie after it is fine)";return}
-  const use=good.slice(0,10);use.forEach((l,i)=>{setL(i+1,l);accEl(i+1).classList.remove("err","warn")});
+  const use=good.slice(0,NT);use.forEach((l,i)=>{setL(i+1,l);accEl(i+1).classList.remove("err","warn")});
   ppDirty=true;$("ppPaste").value="";
-  $("ppMsg").textContent=`Filled clone${use.length===1?" 1":"s 1-"+use.length} - press Save`+(ck?" (cookies left out)":"")+(good.length>10?` - only the first 10 of ${good.length} were used`:"")+(bad?` - ${bad} line${bad===1?"":"s"} skipped (no password)`:"")};
+  $("ppMsg").textContent=`Filled clone${use.length===1?" 1":"s 1-"+use.length} - press Save`+(ck?" (cookies left out)":"")+(good.length>NT?` - only the first ${NT} of ${good.length} were used`:"")+(bad?` - ${bad} line${bad===1?"":"s"} skipped (no password)`:"")};
 $("ppClear").onclick=()=>{$("ppPaste").value="";$("ppMsg").textContent="";$("ppPaste").focus()};
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&ppId&&!document.querySelector(".modal.show"))closePhone()});
 {const m=/#phone=([^&]+)/.exec(location.hash);if(m)setTimeout(()=>openPhone(decodeURIComponent(m[1])),600)}
