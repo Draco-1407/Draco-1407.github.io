@@ -114,9 +114,9 @@ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" 
 .prlist .ps{color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prright{gap:14px}.prgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}.prgrid .wide{grid-column:1/-1}
 .prgrid label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px}
-.prgrid input,.box select{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--row);padding:8px 12px;font-size:14px;color:inherit;width:100%;outline:none}
-.prgrid input:focus,.box select:focus{border-color:var(--cy)}.prgrid .note{font-weight:400}
-.prdir{display:flex;align-items:center;gap:8px}.prdir input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.prgrid input,.prgrid select,.box select{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--row);padding:8px 12px;font-size:14px;color:inherit;width:100%;outline:none}
+.prgrid input:focus,.prgrid select:focus,.box select:focus{border-color:var(--cy)}.prgrid .note{font-weight:400}
+.prgrid input[readonly]{opacity:.7;cursor:default}.prdir{display:flex;align-items:center;gap:8px}.prdir input{font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .prrow{display:flex;align-items:center;gap:12px;background:var(--row);border-radius:14px;padding:10px 14px}.prrow>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .prright .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
 .prgrid .prtick input{width:18px;height:18px;min-height:0;padding:0;flex:none;accent-color:var(--cy)}
@@ -407,10 +407,12 @@ html{-webkit-text-size-adjust:100%}
               <span class="note">0 to 100, 0 = no limit. A change applies in about 15 s, no restart. A tab that is not in the game is never limited; a tab in the game is limited 15 s after its script's signal (2 minutes after joining at the latest) and then always, also during Stop.</span></label>
             <label>RAM per tab (GB) <input id="prRam" type="number" min="0" max="64" step="0.1" inputmode="decimal" placeholder="0">
               <span class="note">0 = no limit. A tab that uses more RAM than this for 3 minutes is closed, opened again and put back in the game (with Start on; one tab at a time). Each tab's RAM shows on its phone page.</span></label>
-            <label>Executor <input id="prExec" maxlength="40" placeholder="Arceus X">
+            <label class="wide">Clone set <select id="prSet"><option value="arceus">Arceus X</option><option value="delta">Delta</option><option value="custom">Custom (type it)</option></select>
+              <span class="note" id="prSetN"></span></label>
+            <label id="prExecL">Executor <input id="prExec" maxlength="40" placeholder="Arceus X">
               <span class="note">The name of the executor the clones are made from (a label for you).</span></label>
-            <label>Clone set (GitHub release) <input id="prRel" maxlength="60" spellcheck="false" placeholder="clones">
-              <span class="note">The tag of the release in your GitHub repo that holds this profile's clone APKs. Change it and Save: it asks, then the online phones install the new set, log the accounts in, remove the old set and set everything up again by themselves.</span></label>
+            <label id="prRelL">Clone set (GitHub release) <input id="prRel" maxlength="60" spellcheck="false" placeholder="clones">
+              <span class="note">The tag of the release in your GitHub repo that holds this profile's clone APKs.</span></label>
             <label class="wide">Autoexec folder <span class="prdir"><span class="axpre">/sdcard/</span><input id="prDir" spellcheck="false" placeholder="Arceus X/Autoexec"></span>
               <span class="note">The executor's auto-run folder on the phone. This profile's scripts are put there.</span></label>
             <label class="prtick"><span class="tickrow"><input type="checkbox" id="prPriv"> Use private server</span>
@@ -519,6 +521,10 @@ html{-webkit-text-size-adjust:100%}
 <script>
 {
 const $=id=>document.getElementById(id);
+// the clone sets (GitHub releases): picking one fills in its executor and Autoexec folder
+const SETS={arceus:{name:"Arceus X",rel:"clones",exec:"Arceus X",dir:"Arceus X/Autoexec"},delta:{name:"Delta",rel:"delta",exec:"Delta",dir:"Delta/Autoexecute"}};
+const setOf=rel=>Object.keys(SETS).find(k=>SETS[k].rel===rel)||"custom";
+const setName=rel=>{const k=setOf(rel);return k==="custom"?`"${rel}"`:SETS[k].name};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem("ugc_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
              set(k,v){try{localStorage.setItem("ugc_"+k,JSON.stringify(v))}catch(e){}}};
@@ -637,7 +643,7 @@ function renderPhones(){
     c.querySelector(".nm").title=`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`;
     {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
      {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:inf.model||"Phone";cm.title=(pr?"Profile: "+pr.name+"\n":"")+(inf.model||"")}
-     cs.querySelector("span").textContent=isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} Roblox`:!tabsOnN(p)?"All tabs off":"No clones";
+     cs.querySelector("span").textContent=isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones";
      cs.querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad"
      const sy=c.querySelector(".csys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
      sy.querySelector(".cpu").innerHTML=`<em>CPU:</em>${has&&inf.cpu!=null?inf.cpu+"%":"-"}`;
@@ -825,17 +831,17 @@ $("stopBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
 // online ones - it installs the new set, logs the accounts in, removes the old set once the new one works, sets up again
 async function cloneSwitch(ids,rel,pre=""){
   const on=ids.filter(id=>!isUg(id)&&isOn(id)),off=ids.length-on.length;
-  if(!on.length){toast(`${pre}the phones that need the clone set "${rel}" are offline - press Set Up Clones on them when they are back`.replace(/^t/,pre?"t":"T"));return}
-  const msg=`Change to the clone set "${rel}" now on ${plural(on.length,"online phone")}?\n\n`+
+  if(!on.length){toast(`${pre}the phones that need the ${setName(rel)} clones are offline - press Set Up Clones on them when they are back`.replace(/^t/,pre?"t":"T"));return}
+  const msg=`Change to the ${setName(rel)} clones now on ${plural(on.length,"online phone")}?\n\n`+
     `1. Axiom: updated if a newer one is on GitHub (signed differently: removed, installed again and logged in again)\n`+
-    `2. The clones of "${rel}" are downloaded and installed - each download is deleted right after\n`+
+    `2. The ${setName(rel)} clones are downloaded and installed - each download is deleted right after\n`+
     `3. The tabs open and go to their places\n4. The accounts are logged in on the new clones\n`+
     `5. The old set's apps are removed - only once the new clones work (no room for both: the old set goes first)\n`+
     `6. Set up again: permissions, Termux:Boot, the orientation controller, MT Manager's background rule, the Autoexec scripts, the light settings\n`+
     `7. With Start on, the tabs join the game again\n\nTermux, Termux:Boot and Axiom are never removed. Hands off on those phones' tabs while it runs - every step shows on the phone's card.`+
     (off?`\n\n${plural(off,"phone")} that need${off===1?"s":""} it ${off===1?"is":"are"} offline: press Set Up Clones on ${off===1?"it":"them"} later.`:"");
-  if(!await ask(msg,"Yes, change now")){toast(`Not changed - press Set Up Clones on those phones when you want the clone set "${rel}"`);return}
-  try{const n=await rpc("ugc_axiom_request",{p_ids:on});if(n)addJob(`Clone set "${rel}"`,"ax",Object.fromEntries(on.map(id=>[id,pname(id)])));
+  if(!await ask(msg,"Yes, change now")){toast(`Not changed - press Set Up Clones on those phones when you want the ${setName(rel)} clones`);return}
+  try{const n=await rpc("ugc_axiom_request",{p_ids:on});if(n)addJob(`Clone set ${setName(rel)}`,"ax",Object.fromEntries(on.map(id=>[id,pname(id)])));
     toast(n?`Changing the clone set on ${plural(n,"phone")} - the steps show on each card`:"Set Up Clones is already running on those phones - press it again when it is done");axLoad().then(renderPhones)}
   catch(e){toast("Couldn't start - "+e.message)}}
 $("clonesBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
@@ -882,8 +888,12 @@ function prTabsDraw(){$("prTabs").innerHTML=Array.from({length:NT},(_,i)=>i+1).m
 const prTicked=()=>[...sel].filter(id=>!isUg(id));
 const gameName=u=>{const m=/\/games\/\d+\/([^/?#]+)/i.exec(u||"");let n="";if(m)try{n=decodeURIComponent(m[1]).replace(/-/g," ")}catch(e){n=m[1]}return n||(placeOf(u)?"game "+placeOf(u):"")};
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+function prSetShow(){const s=SETS[$("prSet").value];$("prExecL").hidden=$("prRelL").hidden=!!s;$("prDir").readOnly=!!s;
+  if(s){$("prRel").value=s.rel;$("prExec").value=s.exec;$("prDir").value=s.dir}
+  $("prSetN").textContent=s?`${s.name} clones (GitHub release "${s.rel}") - scripts go to /sdcard/${s.dir}. Pick another set and Save: it asks, then the online phones install the new clones, log the accounts in, remove the old set and put the scripts in the new folder by themselves.`
+    :"Type the release's tag, the executor's name and its Autoexec folder below. Save: it asks, then the online phones change to it by themselves."}
 function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor:"Arceus X",autoexec_dir:"Arceus X/Autoexec",tabs_off:[],private_server:true,clone_release:"clones",ram_mb:0}:profiles.find(x=>x.id===prCur);if(!p)return;
-  $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prPriv").checked=p.private_server!==false;prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
+  $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prSet").value=setOf(p.clone_release||"clones");prSetShow();$("prPriv").checked=p.private_server!==false;prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
   $("prMsg").textContent=prCur==="new"?"New profile - fill it in and press Save":""}
 function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id===prCur),n=prTicked().length;
   $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.is_default);
@@ -909,7 +919,7 @@ function prSum(){const box=$("prSum"),list=$("prPhones");if(!prOpen)return;const
     <span class="r" title="Log in failed, a pop-up, an account locked or banned by Roblox, or the script did not run after 3 rejoins"><b>${t[3]}</b>need you</span></div>
     <span class="sn">Accounts on tabs that are on. A phone that is offline counts as not in the game.</span>`;
   list.innerHTML=ps.map(p=>{const o=isOn(p.id),c=phSum(p),cs=(p.info||{}).clone_set;
-    const warn=cs===undefined?"":!cs?"no clones yet - run Set Up Clones":cs!==pr.clone_release?`has the clone set "${cs}" - run Set Up Clones for "${pr.clone_release}"`:"";
+    const warn=cs===undefined?"":!cs?"no clones yet - run Set Up Clones":cs!==pr.clone_release?`has the ${setName(cs)} clones - run Set Up Clones for ${setName(pr.clone_release)}`:"";
     const info=(o?(c[0]?`${c[1]} / ${c[0]} farming`+(c[2]?` · ${c[2]} not confirmed`:"")+(c[3]?` · ${c[3]} need you`:""):"no accounts saved"):"offline"+(c[0]?` · ${plural(c[0],"account")}`+(c[3]?` · ${c[3]} need you`:""):""))+(warn?` · <span class="w">${esc(warn)}</span>`:"");
     return `<button type="button" data-ph="${esc(p.id)}" title="Open ${esc(p.name)}"><i class="d ${o?"on":""}"></i><span class="pn2">${esc(p.name)}</span><span class="pi">${info}</span><span class="badge ${p.farm?"":"off"}">${p.farm?"START":"STOP"}</span></button>`}).join("")}
 function renderProfiles(){if(!prOpen)return;
@@ -1066,6 +1076,7 @@ if(location.hash==="#stats")setTimeout(()=>openStats(),700);
 
 $("prNew").onclick=async()=>{if(!await prLeaveOk())return;prCur="new";prDirty=false;renderProfiles();$("prName").focus()};
 $("prList").addEventListener("click",async e=>{const b=e.target.closest("[data-pr]");if(!b||+b.dataset.pr===prCur)return;if(!await prLeaveOk())return;prCur=+b.dataset.pr;prDirty=false;renderProfiles()});
+$("prSet").addEventListener("change",prSetShow);
 $("prForm").addEventListener("input",()=>{prDirty=true;$("prMsg").textContent="Not saved yet"});
 $("prTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pt]");if(!b)return;const k=+b.dataset.pt;if(prOff.has(k))prOff.delete(k);else prOff.add(k);prTabsDraw();prDirty=true;$("prMsg").textContent="Not saved yet"});
 $("prForm").addEventListener("submit",async e=>{e.preventDefault();
