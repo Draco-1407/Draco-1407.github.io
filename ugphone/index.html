@@ -990,7 +990,7 @@ function prSetShow(){const s=SETS[$("prSet").value];$("prExecL").hidden=$("prRel
   $("prSetN").textContent=s?`${s.name} clones (GitHub release "${s.rel}") - scripts go to /sdcard/${s.dir}. Pick another set and Save: it asks, then the online phones install the new clones, log the accounts in, remove the old set and put the scripts in the new folder by themselves.`
     :"Type the release's tag, the executor's name and its Autoexec folder below. Save: it asks, then the online phones change to it by themselves."}
 // ---------- Join Game Settings: public / own private server / private server links / account -> link ----------
-let prPs={mode:"own",links:""},jg={mode:"own",links:""};
+let prPs={mode:"own",links:"",list:"",user:""},jg={mode:"own",links:"",list:"",user:""};   // list / user = the kept text of each link choice
 const PS_NAME={public:"Public server",own:"Private server - own private server for every account",list:"Private server - private server links",user:"Private server - account \u2192 link"};
 const psNorm=t=>String(t||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join("\n");
 const psShort=p=>{const m=p.ps_mode||(p.private_server===false?"public":"own"),n=psNorm(p.ps_links).split("\n").filter(Boolean).length;
@@ -1022,20 +1022,26 @@ function jgDraw(){const priv=jg.mode!=="public";
     const n=jg.links.split(/\r?\n/).filter(x=>x.trim()).length;
     $("jgLinksN").textContent=`${plural(n,"line")}. Links for another game than the profile's game link are refused.`}
   $("jgErr").textContent=""}
-function jgOpen(){jg={mode:prPs.mode,links:prPs.links};$("jgLinks").value=jg.links;
+function jgOpen(){jg={mode:prPs.mode,links:prPs.links,list:prPs.list,user:prPs.user};$("jgLinks").value=jg.mode==="list"||jg.mode==="user"?jg[jg.mode]:"";
   $("jgFor").textContent=`For the profile "${$("prName").value.trim()||"new profile"}".`;jgDraw();$("jgs").classList.add("show")}
 $("prJoin").onclick=jgOpen;
+const jgSwitch=m=>{if(jg.mode==="list"||jg.mode==="user")jg[jg.mode]=$("jgLinks").value;jg.mode=m;
+  if(m==="list"||m==="user"){$("jgLinks").value=jg[m];jg.links=jg[m]}jgDraw()};
 $("jgs").addEventListener("click",e=>{const a=e.target.closest("[data-jg]"),b=e.target.closest("[data-jp]");
-  if(a){jg.mode=a.dataset.jg==="public"?"public":(jg.mode==="public"?(prPs.mode!=="public"?prPs.mode:"own"):jg.mode);jgDraw()}
-  if(b){jg.mode=b.dataset.jp;jgDraw();if(jg.mode!=="own")$("jgLinks").focus()}});
-$("jgLinks").addEventListener("input",()=>{jg.links=$("jgLinks").value;const n=jg.links.split(/\r?\n/).filter(x=>x.trim()).length;
+  if(a)jgSwitch(a.dataset.jg==="public"?"public":(jg.mode==="public"?(prPs.mode!=="public"?prPs.mode:"own"):jg.mode));
+  if(b){jgSwitch(b.dataset.jp);if(jg.mode!=="own")$("jgLinks").focus()}});
+$("jgLinks").addEventListener("input",()=>{jg.links=$("jgLinks").value;if(jg.mode==="list"||jg.mode==="user")jg[jg.mode]=jg.links;const n=jg.links.split(/\r?\n/).filter(x=>x.trim()).length;
   $("jgLinksN").textContent=`${plural(n,"line")}. Links for another game than the profile's game link are refused.`;$("jgErr").textContent=""});
 $("jgNo").onclick=()=>$("jgs").classList.remove("show");
-$("jgYes").onclick=()=>{jg.links=$("jgLinks").value;const e=psCheck(jg.mode,jg.links,placeOf($("prGame").value));if(e){$("jgErr").textContent=e;return}
-  prPs={mode:jg.mode,links:jg.mode==="list"||jg.mode==="user"?psNorm(jg.links):prPs.links};prDirty=true;prJoinShow();$("jgs").classList.remove("show");
+$("jgYes").onclick=()=>{if(jg.mode==="list"||jg.mode==="user"){jg.links=$("jgLinks").value;jg[jg.mode]=jg.links}
+  const e=psCheck(jg.mode,jg.links,placeOf($("prGame").value));if(e){$("jgErr").textContent=e;return}
+  // the other choice's kept text is checked too (a link for another game is refused there as well)
+  for(const m of ["list","user"])if(m!==jg.mode&&jg[m].trim()){const e2=psCheck(m,jg[m],placeOf($("prGame").value));if(e2){$("jgErr").textContent=(m==="list"?"Private server links: ":"Account -> link: ")+e2;return}}
+  prPs={mode:jg.mode,links:jg.mode==="list"||jg.mode==="user"?psNorm(jg.links):prPs.links,list:psNorm(jg.list),user:psNorm(jg.user)};prDirty=true;prJoinShow();$("jgs").classList.remove("show");
   $("prForm").requestSubmit()};
 function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor:"Arceus X",autoexec_dir:"Arceus X/Autoexec",tabs_off:[],private_server:true,ps_mode:"own",ps_links:"",clone_release:"clones",ram_mb:0}:profiles.find(x=>x.id===prCur);if(!p)return;
-  $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prSet").value=setOf(p.clone_release||"clones");prSetShow();prPs={mode:p.ps_mode||(p.private_server===false?"public":"own"),links:p.ps_links||""};prJoinShow();prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
+  $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prSet").value=setOf(p.clone_release||"clones");prSetShow();prPs={mode:p.ps_mode||(p.private_server===false?"public":"own"),links:p.ps_links||"",
+    list:p.ps_list??(p.ps_mode==="list"?p.ps_links||"":""),user:p.ps_user??(p.ps_mode==="user"?p.ps_links||"":"")};prJoinShow();prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
   $("prMsg").textContent=prCur==="new"?"New profile - fill it in and press Save":""}
 function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id===prCur),n=prTicked().length;
   $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.is_default);
@@ -1233,7 +1239,7 @@ $("prForm").addEventListener("submit",async e=>{e.preventDefault();
   {const e=psCheck(prPs.mode,prPs.links,placeOf(g));if(e){toast("Join Game Settings: "+e);jgOpen();return}}
   if(!/^[A-Za-z0-9._-]{1,60}$/.test(rel)){toast("Clone set: the release's tag from GitHub - letters, numbers, . _ - only (no spaces)");$("prRel").focus();return}
   const old=prCur==="new"?null:profiles.find(x=>x.id===prCur),toff=[...prOff].sort((a,b)=>a-b);
-  try{prCur=await rpc("ugc_dash_profile_save",{p_id:old?old.id:null,p_name:name,p_game:g,p_cpu:+cp,p_executor:ex,p_dir:dir,p_tabs_off:toff,p_private:priv,p_release:rel,p_ram:ram,p_ps_mode:prPs.mode,p_ps_links:prPs.mode==="list"||prPs.mode==="user"?prPs.links:""});prDirty=false;await loadProfiles();$("prMsg").textContent="Saved";
+  try{prCur=await rpc("ugc_dash_profile_save",{p_id:old?old.id:null,p_name:name,p_game:g,p_cpu:+cp,p_executor:ex,p_dir:dir,p_tabs_off:toff,p_private:priv,p_release:rel,p_ram:ram,p_ps_mode:prPs.mode,p_ps_links:prPs.mode==="list"||prPs.mode==="user"?prPs.links:"",p_ps_list:prPs.list,p_ps_user:prPs.user});prDirty=false;await loadProfiles();$("prMsg").textContent="Saved";
     const ch=[];if(old&&old.phones){if(old.game_url!==g)ch.push(g?"phones with Start on move their tabs to the new game":"the game link is removed");
       if(old.cpu_pct!==+cp)ch.push("the new CPU per tab applies in about 15 s");if((old.ram_mb||0)!==ram)ch.push(ram?"tabs over the new RAM limit for 3 minutes are restarted (with Start on)":"no RAM limit now");if(old.autoexec_dir!==dir)ch.push("the scripts move to the new folder in 5 - 30 s");
       if((old.tabs_off||[]).join()!==toff.join())ch.push("tabs switched off are closed, tabs switched on are opened by Start (a phone's own switches stay)");
