@@ -111,6 +111,22 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .main.phone-open .bento{display:none!important}.phone-open .top .search{visibility:hidden}
 [hidden]{display:none!important}
 .ppage[hidden]{display:none!important}
+.box.bkbox{width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto}
+.bkgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+@media(max-width:760px){.bkgrid{grid-template-columns:1fr}}
+.bkph{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow:auto;padding:2px}
+.box .bkph label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--row);cursor:pointer;font-weight:600}
+.box .bkph input.chk{min-height:0;padding:0;flex:none}
+.box .bkph label span.n{margin-left:auto;font-size:12px;color:var(--muted)}
+.box .bkph label.dis{opacity:.5;cursor:default}
+.bkprev{display:flex;flex-direction:column;gap:10px}
+.bkp{background:var(--row);border-radius:12px;padding:10px 12px}
+.bkp h4{margin:0 0 6px;font-size:13.5px;display:flex;gap:8px;align-items:baseline}.bkp h4 small{font-weight:500;color:var(--muted);font-size:12px}
+.bkt{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:3px 14px;font:12px/1.55 ui-monospace,Consolas,monospace}
+.bkt div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bkt i{font-style:normal;color:var(--muted)}
+.bkt .bad{color:#f87171}.bkt .ok{color:#4ade80}.bkt .same{color:var(--muted)}
+#bkResList .bkt{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.bksum{font-size:13px;line-height:1.5}.bksum .bad{color:#f87171}
 .tlwrap{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
 @media(max-width:1100px){.tlwrap{grid-template-columns:1fr}}
 .tlwrap>.card{display:flex;flex-direction:column;gap:12px}
@@ -409,7 +425,7 @@ html{-webkit-text-size-adjust:100%}
         <div class="ch"><h2>Commands</h2><button class="btn sm" id="selAll" title="Select every phone that matches the search and filter">Select all</button><button class="btn sm" id="selOn">Online</button><button class="btn sm ghost" id="selNone">None</button></div>
         <div class="grp"><span class="gl">Set up</span><div class="acts main"><button class="act" id="autoBtn" title="Set a new phone up from zero. Nothing ticked: choose UGPhone or Redfinger (Redfinger: steps + Copy Set Up Command)"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span>Auto Set Up</button><button class="act" id="clonesBtn" title="Install Axiom and the clone apps on the ticked phones"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 20h18z"/><path d="M8.5 14h7"/></svg></span>Set Up Clones</button><button class="act" id="updBtn" title="Install the APKs on your GitHub that are newer than the ones on the ticked phones (floating apps, Axiom, the profile's clone set) - it shows what is newer first"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></span>Update Apps</button><button class="act" id="signBtn" title="Log every clone in with the account saved for it on its phone page. Clones already logged in with that account are skipped"><span class="ai" style="color:#22c55e" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span>Log In Accounts</button></div></div>
         <div class="grp"><span class="gl">Run</span><div class="acts main"><button class="act go" id="startBtn" title="Flip the ticked phones to Start: every logged-in clone joins the game and is kept in it"><span class="ai" style="color:#22c55e" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>Start</button><button class="act halt" id="stopBtn" title="Flip the ticked phones to Stop = hands off. It asks first: stay in the game or leave it"><span class="ai" style="color:var(--red)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></svg></span>Stop</button></div></div>
-        <div class="acts minor"><button class="act" id="tabsBtn" title="Close every tab (frees their RAM), wait 3 minutes, open them again in their places - with Start on they rejoin the game"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span>Restart Tabs</button><button class="act" id="reboot"><span class="ai" style="color:var(--red)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg></span>Restart phone</button><button class="act" id="profBtn" title="Profiles: the game link, CPU per tab, executor folder and scripts. Each phone is on one profile"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Profiles</button><button class="act" id="cancelBtn" title="Cancel an Auto Set Up or Set Up Clones that is running, and commands still waiting"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Cancel</button></div>
+        <div class="acts minor"><button class="act" id="tabsBtn" title="Close every tab (frees their RAM), wait 3 minutes, open them again in their places - with Start on they rejoin the game"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span>Restart Tabs</button><button class="act" id="reboot"><span class="ai" style="color:var(--red)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg></span>Restart phone</button><button class="act" id="profBtn" title="Profiles: the game link, CPU per tab, executor folder and scripts. Each phone is on one profile"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Profiles</button><button class="act" id="cancelBtn" title="Cancel an Auto Set Up or Set Up Clones that is running, and commands still waiting"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Cancel</button><button class="act" id="bulkBtn" title="Bulk Accounts: paste many user:pass(:cookie) lines and spread them over the tabs that are on, phone by phone"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M17 8v6M14 11h6"/></svg></span>Bulk Accounts</button></div>
         <details class="adv"><summary>Advanced</summary>
         <form class="custom" id="customForm">
           <div class="ch"><h2>Custom command</h2><div class="seg" id="mode"><button type="button" data-m="sh" class="on">Root shell</button><button type="button" data-m="fw">floatwin</button></div></div>
@@ -607,6 +623,27 @@ html{-webkit-text-size-adjust:100%}
       <span class="note" id="asuMsg"></span>
     </div>
     <div class="foot"><button class="btn ghost" id="asuClose">Close</button></div></div>
+</div>
+<div class="modal" id="bulk" role="dialog" aria-modal="true" aria-labelledby="bkTitle">
+  <div class="box bkbox"><h3 id="bkTitle">Bulk Accounts</h3>
+    <div id="bkStep1" style="display:flex;flex-direction:column;gap:12px">
+      <p class="note" style="margin:0">Line 1 goes to the first phone's first tab that is on, line 2 to its next tab that is on, and so on - when a phone's tabs that are on are full, the next phone. Only the username and password are saved (a cookie is cut off here). Nothing is saved until you press Confirm.</p>
+      <div class="bkgrid">
+        <label class="tllab" style="display:flex;flex-direction:column;gap:6px">Accounts - one per line (user:pass:cookie or user:pass) <span class="note" id="bkInN" style="text-transform:none;letter-spacing:0">0 lines</span>
+          <textarea class="tlta" id="bkIn" spellcheck="false" autocomplete="off" autocapitalize="off" style="min-height:230px" placeholder="username:password:_|WARNING:-DO-NOT-SHARE-THIS...|_cookie"></textarea></label>
+        <div style="display:flex;flex-direction:column;gap:6px"><div class="tlrow"><span class="tllab">Phones - in this order</span><span><button type="button" class="btn sm" id="bkAll">Tick all</button> <button type="button" class="btn sm ghost" id="bkNone">None</button></span></div>
+          <div class="bkph" id="bkPh"></div></div>
+      </div>
+      <div class="tlrow"><span class="tllab">Preview</span><span class="note" id="bkSum"></span></div>
+      <div class="bkprev" id="bkPrev"></div>
+      <div class="foot"><button class="btn ghost" id="bkNo">Cancel</button><button class="btn cy" id="bkYes" disabled>Confirm</button></div>
+    </div>
+    <div id="bkStep2" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div class="bksum" id="bkRes"></div>
+      <div class="bkprev" id="bkResList"></div>
+      <div class="foot"><button class="btn cy" id="bkDone">Close</button></div>
+    </div>
+  </div>
 </div>
 <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
   <div class="box"><h3 id="cfTitle">Are you sure?</h3><p id="cfTxt" style="margin:0;white-space:pre-wrap"></p>
@@ -1192,6 +1229,99 @@ $("tfClear").onclick=()=>{for(const id of ["tfIn","tfOut"])$(id).value="";tfRun(
 $("tmClear").onclick=()=>{for(const id of ["tmLinks","tmAcc","tmOut"])$(id).value="";$("tmPer").value="";tmRun()};
 tlClear();window.addEventListener("pagehide",tlClear);   // (never kept by the browser: emptied on leave / refresh)
 if(location.hash==="#tools")setTimeout(()=>openTools(),700);
+// ---------- Bulk Accounts: many user:pass(:cookie) lines spread over the ticked phones' tabs that are on, in order (phone 1's
+// tabs that are on, then phone 2's ...). Only username:password is saved (the cookie is cut off here); passwords are never
+// shown, and everything is dropped when the window closes. Saving: per phone, then once more for accounts that were moving
+// from a tab this same Bulk Accounts overwrote (the database refuses an account that is still on another tab) ----------
+let bk={logins:{},loaded:false,order:[],chosen:new Set(),plan:null,busy:false};
+function bulkOpen(){if(!connected){toast("Not connected - open Settings first");return}
+  bk={logins:{},loaded:false,order:prAllPhones().map(p=>p.id),chosen:new Set([...sel].filter(id=>!isUg(id)&&phones.has(id))),plan:null,busy:false};
+  $("bkIn").value="";$("bkStep1").hidden=false;$("bkStep2").hidden=true;$("bkStep1").style.display="flex";$("bkStep2").style.display="none";
+  bkPhones();bkRun();$("bulk").classList.add("show");setTimeout(()=>$("bkIn").focus(),60);
+  Promise.all(bk.order.map(id=>rpc("ugc_dash_logins",{p_phone:id}).then(r=>[id,(r||[]).map(x=>({k:+x.clone,u:String(x.username||"")}))]).catch(()=>[id,null])))
+    .then(rs=>{for(const [id,l] of rs)bk.logins[id]=l;bk.loaded=true;bkRun()})}
+function bulkClose(){bk={logins:{},loaded:false,order:[],chosen:new Set(),plan:null,busy:false};$("bkIn").value="";$("bkPrev").innerHTML="";$("bkResList").innerHTML="";$("bulk").classList.remove("show")}
+const bkTabs=p=>{const t=[];for(let k=1;k<=NT;k++)if(tabOn(p,k))t.push(k);return t};
+function bkPhones(){$("bkPh").innerHTML=bk.order.length?bk.order.map(id=>{const p=phones.get(id),t=bkTabs(p),o=isOn(id);
+    return `<label class="${t.length?"":"dis"}"><input type="checkbox" class="chk" data-bk="${esc(id)}" ${bk.chosen.has(id)&&t.length?"checked":""} ${t.length?"":"disabled"}>
+      <span>${esc(p.name||id)}</span><span class="n">${t.length} tab${t.length===1?"":"s"} on${o?"":" · offline"}</span></label>`}).join(""):'<div class="none">No phones set up yet</div>'}
+function bkRun(){const raw=$("bkIn").value.split(/\r?\n/),acc=[],bad=[],dup=[],seen=new Set();
+  raw.forEach((l,i)=>{if(!l.trim())return;const a=accParse(l);
+    if(!a||!a.u||!a.p||/\s/.test(a.u)){bad.push(i+1);return}
+    const key=a.u.toLowerCase();if(seen.has(key)){dup.push(a.u);return}seen.add(key);acc.push({u:a.u,p:a.p,line:i+1})});
+  $("bkInN").textContent=`${plural(raw.filter(x=>x.trim()).length,"line")} - ${plural(acc.length,"account")}`;
+  const targets=[];for(const id of bk.order)if(bk.chosen.has(id)){const p=phones.get(id);if(p)for(const k of bkTabs(p))targets.push({id,k})}
+  // where every username is now (all phones), and what each target tab has now
+  const where={},has={};for(const id of bk.order)for(const x of bk.logins[id]||[]){const key=x.u.toLowerCase();(where[key]=where[key]||[]).push({id,k:x.k});has[id+"#"+x.k]=x.u}
+  // An account that stays on a tab this Bulk Accounts doesn't overwrite can't be saved twice (the database refuses it):
+  // it is left out and its tab goes to the next account. Which tabs get overwritten depends on who is left out, so
+  // this is worked out again until nothing changes
+  let use=acc.slice(),skipped=[],asg=[];
+  for(let round=0;round<=acc.length;round++){
+    asg=use.slice(0,targets.length).map((a,i)=>({...a,...targets[i]}));
+    const newAt={};for(const a of asg)newAt[a.id+"#"+a.k]=a.u.toLowerCase();
+    const bad1=new Set();
+    for(const a of asg){const stay=(where[a.u.toLowerCase()]||[]).filter(w=>!(w.id===a.id&&w.k===a.k)&&newAt[w.id+"#"+w.k]===undefined);
+      if(stay.length){bad1.add(a);a.conflict=stay.map(w=>`${pname(w.id)} tab ${w.k}`).join(", ")}}
+    if(!bad1.size)break;
+    for(const a of bad1)skipped.push({u:a.u,where:a.conflict});
+    use=use.filter(a=>![...bad1].some(b=>b.u===a.u))}
+  const left=use.slice(targets.length);
+  for(const a of asg){const old=has[a.id+"#"+a.k]||"";a.old=old;a.same=old.toLowerCase()===a.u.toLowerCase();a.conflict=""}
+  bk.plan={asg,left,bad,dup,targets,skipped};
+  const byPh=new Map();for(const a of asg){if(!byPh.has(a.id))byPh.set(a.id,[]);byPh.get(a.id).push(a)}
+  const chosen=bk.order.filter(id=>bk.chosen.has(id));
+  $("bkPrev").innerHTML=!chosen.length?'<div class="note">Tick the phones that get the accounts.</div>':!acc.length?'<div class="note">Paste the accounts on the left.</div>':
+    chosen.map(id=>{const l=byPh.get(id)||[],t=bkTabs(phones.get(id));
+      return `<div class="bkp"><h4>${esc(pname(id))}<small>${l.length}/${t.length} tab${t.length===1?"":"s"} on get an account${l.length&&l.length<t.length?` - tab ${t.slice(l.length).join(", ")} keep${t.length-l.length===1?"s":""} what ${t.length-l.length===1?"it has":"they have"}`:""}</small></h4>`+
+        (l.length?`<div class="bkt">${l.map(a=>`<div class="${a.conflict?"bad":a.same?"same":""}" title="${a.conflict?"Already on "+esc(a.conflict)+" - not saved here":a.old&&!a.same?"Replaces "+esc(a.old):""}">Tab ${a.k}: ${esc(a.u)}${a.conflict?" <i>(already on "+esc(a.conflict)+")</i>":a.same?" <i>(already there)</i>":a.old?" <i>(was "+esc(a.old)+")</i>":""}</div>`).join("")}</div>`:'<div class="note">No account left for this phone.</div>')+`</div>`}).join("");
+  const cf=asg.filter(a=>a.conflict).length,cap=targets.length;
+  $("bkSum").innerHTML=acc.length&&chosen.length?`${plural(asg.length,"account")} on ${plural(byPh.size,"phone")} (${cap} tab${cap===1?"":"s"} on)`+
+    (left.length?` · <span class="bad">${plural(left.length,"account")} left over (not enough tabs on)</span>`:"")+(bk.plan.skipped.length?` · <span class="bad" title="${esc(bk.plan.skipped.map(x=>x.u+" - on "+x.where).join("\n"))}">${plural(bk.plan.skipped.length,"account")} already on another phone's tab - skipped: ${bk.plan.skipped.map(x=>esc(x.u)+" ("+esc(x.where)+")").join(", ")}</span>`:"")+
+    (dup.length?` · ${plural(dup.length,"repeated line")} dropped`:"")+(bad.length?` · <span class="bad">line ${bad.slice(0,8).join(", ")}${bad.length>8?"...":""}: not username:password</span>`:""):"";
+  $("bkYes").disabled=bk.busy||!bk.loaded||!asg.some(a=>!a.conflict);$("bkYes").textContent=bk.loaded?"Confirm":"Loading the phones' accounts..."}
+$("bulkBtn").onclick=bulkOpen;$("bkNo").onclick=bulkClose;$("bkDone").onclick=bulkClose;
+$("bkIn").addEventListener("input",bkRun);
+$("bkPh").addEventListener("change",e=>{const c=e.target.closest("[data-bk]");if(!c)return;c.checked?bk.chosen.add(c.dataset.bk):bk.chosen.delete(c.dataset.bk);bkRun()});
+$("bkAll").onclick=()=>{for(const id of bk.order)if(bkTabs(phones.get(id)).length)bk.chosen.add(id);bkPhones();bkRun()};
+$("bkNone").onclick=()=>{bk.chosen.clear();bkPhones();bkRun()};
+$("bkYes").onclick=async()=>{const pl=bk.plan;if(!pl||bk.busy)return;const todo=pl.asg.filter(a=>!a.conflict);if(!todo.length)return;
+  bk.busy=true;$("bkYes").disabled=true;$("bkYes").textContent="Saving...";
+  const res={},changed={},errs=[];   // res["id#k"] = {ok, why}
+  const saveSome=async(list)=>{const by=new Map();for(const a of list){if(!by.has(a.id))by.set(a.id,[]);by.get(a.id).push(a)}
+    const again=[];
+    for(const [id,l] of by){let r;try{r=await rpc("ugc_dash_logins_save",{p_phone:id,p_list:l.map(a=>({clone:a.k,login:a.u+":"+a.p}))})}
+      catch(e){for(const a of l)res[id+"#"+a.k]={ok:false,why:"couldn't save: "+e.message};errs.push(pname(id)+": "+e.message);continue}
+      const w={},er={};for(const x of r.warnings||[])w[x.clone]=x.where;for(const x of r.errors||[])er[x.clone]=x.error;
+      for(const a of l){const key=id+"#"+a.k;if(er[a.k])res[key]={ok:false,why:er[a.k]};else if(w[a.k]){res[key]={ok:false,why:"already on "+w[a.k]};again.push(a)}else res[key]={ok:true}}
+      (changed[id]=changed[id]||new Set());for(const k of r.changed||[])if(k>=1&&k<=NT)changed[id].add(+k)}
+    return again};
+  // 1) the tabs that get a DIFFERENT account are emptied first: accounts moving between the tabs of this same Bulk
+  //    Accounts can wait on each other in a circle (A's tab wants B's account and B's tab wants A's), which no saving
+  //    order can untangle. Tabs that keep the same account are not touched (they don't log in again for nothing)
+  {const clr=new Map();for(const a of todo)if(!a.same&&a.old){if(!clr.has(a.id))clr.set(a.id,[]);clr.get(a.id).push({clone:a.k,login:""})}
+   for(const [id,l] of clr)try{await rpc("ugc_dash_logins_save",{p_phone:id,p_list:l})}catch(e){errs.push(pname(id)+": "+e.message)}}
+  // 2) everything saved; a chain that still waits is saved again until nothing more goes in - what is refused after
+  //    that is really on another tab
+  let pending=todo;for(let pass=0;pass<NT*4&&pending.length;pass++){const again=await saveSome(pending);if(again.length>=pending.length)break;pending=again}
+  // the tabs with a new or different account are logged in right away (like Save on a phone page)
+  for(const id of Object.keys(changed)){const ks=[...changed[id]].sort((a,b)=>a-b);if(ks.length)await send("clones-signin "+ks.join(" "),[id],"Log In Accounts",true)}
+  // results (no passwords)
+  const ok=todo.filter(a=>res[a.id+"#"+a.k]?.ok),no=pl.asg.filter(a=>a.conflict||!res[a.id+"#"+a.k]?.ok);
+  const byPh=new Map();for(const a of pl.asg){if(!byPh.has(a.id))byPh.set(a.id,[]);byPh.get(a.id).push(a)}
+  $("bkRes").innerHTML=`<b>Saved ${plural(ok.length,"account")} on ${plural(new Set(ok.map(a=>a.id)).size,"phone")}.</b> `+
+    `${Object.values(changed).reduce((n,s)=>n+s.size,0)} new or changed - those tabs are logging in now (an offline phone does it when it is back).`+
+    (no.length?`<br><span class="bad">${plural(no.length,"account")} not saved - see below.</span>`:"")+
+    (pl.left.length?`<br><span class="bad">${plural(pl.left.length,"account")} left over (not enough tabs on): ${pl.left.map(a=>esc(a.u)).join(", ")}</span>`:"")+
+    (pl.skipped.length?`<br><span class="bad">${plural(pl.skipped.length,"account")} skipped - already on another tab (remove it there first): ${pl.skipped.map(x=>esc(x.u)+" ("+esc(x.where)+")").join(", ")}</span>`:"")+
+    (pl.dup.length?`<br>${plural(pl.dup.length,"repeated line")} dropped: ${pl.dup.map(esc).join(", ")}`:"")+
+    (pl.bad.length?`<br><span class="bad">Line ${pl.bad.join(", ")}: not username:password - skipped</span>`:"");
+  $("bkResList").innerHTML=[...byPh].map(([id,l])=>`<div class="bkp"><h4>${esc(pname(id))}<small>${l.filter(a=>res[a.id+"#"+a.k]?.ok).length}/${l.length} saved</small></h4><div class="bkt">`+
+    l.map(a=>{const r=res[a.id+"#"+a.k];const okk=r&&r.ok,ch=changed[id]&&changed[id].has(a.k);
+      return `<div class="${okk?(ch?"ok":"same"):"bad"}" title="${okk?"":esc(a.conflict?"already on "+a.conflict:(r?r.why:"not saved"))}">Tab ${a.k}: ${esc(a.u)} <i>${okk?(ch?"saved - logging in":"already there"):"not saved: "+esc(a.conflict?"already on "+a.conflict:(r?r.why:"-"))}</i></div>`}).join("")+`</div></div>`).join("");
+  addJob("Bulk Accounts","note",Object.fromEntries([...byPh.keys()].map(id=>[id,pname(id)])),`${ok.length} saved`+(no.length?`, ${no.length} not saved`:""));
+  $("bkIn").value="";bk.plan=null;bk.busy=false;   // (the pasted passwords are dropped now)
+  $("bkStep1").hidden=true;$("bkStep1").style.display="none";$("bkStep2").hidden=false;$("bkStep2").style.display="flex"};
 // ---------- Stats page ----------
 // Phone lines use the categorical slots in a fixed order (dark-surface steps of the validated default palette); the total is
 // the text ink, thicker. Colour follows the phone (sorted by name), so a range change never repaints a phone
