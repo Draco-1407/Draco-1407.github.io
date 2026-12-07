@@ -111,6 +111,20 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .main.phone-open .bento{display:none!important}.phone-open .top .search{visibility:hidden}
 [hidden]{display:none!important}
 .ppage[hidden]{display:none!important}
+.tlwrap{display:grid;gap:16px;grid-template-columns:1fr 1fr;align-items:start}
+@media(max-width:1100px){.tlwrap{grid-template-columns:1fr}}
+.tlwrap>.card{display:flex;flex-direction:column;gap:12px}
+.tlta{width:100%;min-height:140px;font:12px/1.5 ui-monospace,Consolas,monospace;background:var(--row);border:1px solid var(--line);border-radius:12px;color:inherit;padding:10px;resize:vertical;white-space:pre;overflow:auto}
+.tlta[readonly]{min-height:120px}
+.tlopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){.tlopts{grid-template-columns:1fr 1fr}}
+.tlopt{padding:10px 8px;border-radius:12px;background:var(--row);border:1.5px solid var(--line);text-align:center;cursor:pointer;color:inherit}
+.tlopt b{display:block;font-size:13px;margin-bottom:2px}.tlopt span{font-size:11px;color:var(--muted)}
+.tlopt:hover{border-color:#4a4a4a}.tlopt.on{border-color:var(--cy);background:#ffa94d14}.tlopt.on b{color:var(--cy)}
+.tlrow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tlrow .note{margin:0}
+.tllab{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
+.tlnum{width:90px}
 .ppage{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
 .pphint,.ppright>.ch,.pphead{flex:none}
 .pphead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -366,7 +380,8 @@ html{-webkit-text-size-adjust:100%}
   <nav class="rail" aria-label="App">
     <div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z"/><path d="M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4"/><circle cx="9.9" cy="14.1" r="1"/><circle cx="14.1" cy="14.1" r="1"/><path d="M10.9 14.1h2.2"/><circle cx="16.6" cy="9.7" r=".45" fill="currentColor"/><circle cx="18.2" cy="11.2" r=".45" fill="currentColor"/><circle cx="16.6" cy="12.7" r=".45" fill="currentColor"/><circle cx="15" cy="11.2" r=".45" fill="currentColor"/></svg></div>
     <button class="ico" id="openProfiles" title="Profiles: game link, CPU per tab, executor folder and scripts - each phone is on one" aria-label="Profiles" style="margin-top:14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
-    <button class="ico" id="openStats" title="Stats: accounts farming now, and per hour over 3 days to 3 months" aria-label="Stats" style="margin:6px 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg></button>
+    <button class="ico" id="openStats" title="Stats: accounts farming now, and per hour over 3 days to 3 months" aria-label="Stats" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg></button>
+    <button class="ico" id="openTools" title="Tools: format accounts (user:pass:cookie) and match private servers to accounts - nothing is saved" aria-label="Tools" style="margin:6px 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
     <button class="ico" id="openSettings" title="Settings" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.4 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
 
@@ -455,6 +470,44 @@ html{-webkit-text-size-adjust:100%}
       </div>
     </section>
 
+    <section class="ppage" id="tlpage" hidden aria-label="Tools">
+      <div class="pphead">
+        <button class="btn" id="tlBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
+        <h2>Tools</h2><span class="ppacts"><span class="note">Nothing here is saved or sent anywhere - it is cleared when you leave this page or refresh.</span></span>
+      </div>
+      <div class="tlwrap">
+        <div class="card">
+          <div class="ch"><h2>Account formatter</h2><button type="button" class="btn sm ghost" id="tfClear">Clear All</button></div>
+          <div class="tlrow"><span class="tllab">Input - one account per line (user:pass:cookie)</span><span class="note" id="tfInN">0 lines</span></div>
+          <textarea class="tlta" id="tfIn" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="username:password:_|WARNING:-DO-NOT-SHARE-THIS...|_cookie"></textarea>
+          <span class="tllab">Format</span>
+          <div class="tlopts" id="tfOpts">
+            <button type="button" class="tlopt" data-f="u"><b>Username only</b><span>just the username</span></button>
+            <button type="button" class="tlopt" data-f="p"><b>Password only</b><span>just the password</span></button>
+            <button type="button" class="tlopt" data-f="c"><b>Cookie only</b><span>just the cookie</span></button>
+            <button type="button" class="tlopt on" data-f="up"><b>User:Pass</b><span>username and password</span></button>
+            <button type="button" class="tlopt" data-f="upc"><b>User:Pass:Cookie</b><span>all three</span></button>
+            <button type="button" class="tlopt" data-f="uc"><b>User:Cookie</b><span>username and cookie</span></button>
+          </div>
+          <label class="tlrow" style="justify-content:flex-start;cursor:pointer"><input type="checkbox" class="chk" id="tfDup" checked><span>Remove duplicates</span></label>
+          <div class="tlrow"><span class="tllab">Output</span><span class="note" id="tfOutN"></span></div>
+          <textarea class="tlta" id="tfOut" readonly spellcheck="false" autocomplete="off"></textarea>
+          <div class="tlrow"><span class="note">Lines that don't have the part you picked (e.g. no cookie) are left out.</span><button type="button" class="btn cy" id="tfCopy">Copy</button></div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2>Private servers &rarr; Account &rarr; link</h2><button type="button" class="btn sm ghost" id="tmClear">Clear All</button></div>
+          <p class="note" style="margin:0">Makes the <code>username:link</code> lines for Profiles &rarr; JOIN GAME SETTINGS &rarr; <b>Account &rarr; link</b>: the first accounts go to server 1, the next ones to server 2, and so on.</p>
+          <div class="tlrow"><span class="tllab">Private server links - one per line</span><span class="note" id="tmLN">0 links</span></div>
+          <textarea class="tlta" id="tmLinks" spellcheck="false" autocomplete="off" placeholder="https://www.roblox.com/share?code=AAAA&amp;type=Server"></textarea>
+          <div class="tlrow"><span class="tllab">Accounts - one per line (user:pass:cookie, user:pass or user)</span><span class="note" id="tmAN">0 accounts</span></div>
+          <textarea class="tlta" id="tmAcc" spellcheck="false" autocomplete="off"></textarea>
+          <label class="tlrow" style="justify-content:flex-start">Accounts per server <input type="number" class="tlnum" id="tmPer" min="1" max="100" step="1" placeholder="auto"><span class="note">empty = spread evenly over the links</span></label>
+          <div class="tlrow"><span class="tllab">Output - username:link</span><span class="note" id="tmOutN"></span></div>
+          <textarea class="tlta" id="tmOut" readonly spellcheck="false" autocomplete="off"></textarea>
+          <div class="tlrow"><span class="note" id="tmWarn"></span><button type="button" class="btn cy" id="tmCopy">Copy</button></div>
+        </div>
+      </div>
+    </section>
     <section class="ppage" id="stpage" hidden aria-label="Stats">
       <div class="pphead">
         <button class="btn" id="stBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
@@ -1077,7 +1130,7 @@ function renderProfiles(){if(!prOpen)return;
     +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':"");
   if(!prDirty)prFill();prSide()}
 async function prLeaveOk(){return !prDirty||await ask("This profile has changes that are not saved. Leave them?","Leave")}
-function openProfiles(id){if(ppId)closePhone();if(stOpen)closeStats();prOpen=true;if(id!=null)prCur=id;prDirty=false;
+function openProfiles(id){if(ppId)closePhone();if(stOpen)closeStats();if(tlOpen)closeTools();prOpen=true;if(id!=null)prCur=id;prDirty=false;
   history.replaceState(null,"","#profiles");document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("prpage").hidden=false;$("prpage").style.display="";window.scrollTo(0,0);renderProfiles();loadProfiles();loadSummary()}
@@ -1089,12 +1142,62 @@ $("profBtn").onclick=$("openProfiles").onclick=()=>{if(!prOpen)openProfiles()};
 setInterval(()=>{if(prOpen&&!document.hidden&&connected)loadSummary()},10000);setInterval(()=>{if(prOpen)prSum()},5000);
 $("prPhones").addEventListener("click",async e=>{const b=e.target.closest("[data-ph]");if(!b||!await prLeaveOk())return;openPhone(b.dataset.ph)});
 $("prBack").onclick=async()=>{if(await prLeaveOk())closeProfiles()};
+// ---------- Tools page: account formatter + private servers -> username:link. Everything stays in this page only
+// (no saving, no sending): the boxes are emptied when the page is left, and the browser is told not to keep them ----------
+let tlOpen=false,tfFmt="up";
+// one account line -> {u,p,c}: the cookie starts at "_|WARNING" (which has a ":" in it); otherwise user:pass[:cookie]
+function accParse(line){const t=line.trim();if(!t)return null;
+  let head=t,c="";const w=t.search(/:?_\|WARNING/i);
+  if(w>=0){head=t.slice(0,w);c=t.slice(w).replace(/^:/,"")}
+  const i=head.indexOf(":");let u=i<0?head:head.slice(0,i),p=i<0?"":head.slice(i+1);
+  if(!c&&p.includes(":")){const j=p.indexOf(":");c=p.slice(j+1);p=p.slice(0,j)}
+  u=u.trim();return u?{u,p:p.trim(),c:c.trim()}:null}
+const tlLines=t=>t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+function tfRun(){const ls=tlLines($("tfIn").value),out=[];let miss=0;
+  $("tfInN").textContent=plural(ls.length,"line");
+  for(const l of ls){const a=accParse(l);if(!a){miss++;continue}
+    const need={u:[a.u],p:[a.p],c:[a.c],up:[a.u,a.p],upc:[a.u,a.p,a.c],uc:[a.u,a.c]}[tfFmt];
+    if(need.some(x=>!x)){miss++;continue}out.push(need.join(":"))}
+  const res=$("tfDup").checked?[...new Set(out)]:out;
+  $("tfOut").value=res.join("\n");
+  $("tfOutN").textContent=ls.length?`${plural(res.length,"line")}`+(miss?` - ${miss} left out`:"")+(out.length!==res.length?` - ${out.length-res.length} duplicate${out.length-res.length===1?"":"s"} removed`:""):""}
+function tmRun(){const links=tlLines($("tmLinks").value),acc=tlLines($("tmAcc").value).map(accParse).filter(Boolean);
+  $("tmLN").textContent=plural(links.length,"link");$("tmAN").textContent=plural(acc.length,"account");
+  const seen=new Set(),us=acc.map(a=>a.u).filter(u=>!seen.has(u.toLowerCase())&&seen.add(u.toLowerCase()));
+  const per=Math.max(1,parseInt($("tmPer").value,10)||(links.length?Math.ceil(us.length/links.length):1)),out=[];
+  for(let i=0;i<us.length;i++){const k=Math.floor(i/per);if(k>=links.length)break;out.push(us[i]+":"+links[k])}
+  $("tmOut").value=out.join("\n");
+  $("tmOutN").textContent=out.length?`${plural(out.length,"line")} - ${Math.min(links.length,Math.ceil(us.length/per))} server${Math.min(links.length,Math.ceil(us.length/per))===1?"":"s"} used, ${per} per server`:"";
+  const left=us.length-out.length,bad=links.filter(l=>!/roblox\.com/i.test(l)).length;
+  $("tmWarn").textContent=!links.length&&us.length?"Paste the private server links first":left>0?`${plural(left,"account")} left without a server - add more links or raise Accounts per server`:bad?`${plural(bad,"line")} in the links box ${bad===1?"doesn't":"don't"} look like a Roblox link`:""}
+function tlClear(){for(const id of ["tfIn","tfOut","tmLinks","tmAcc","tmOut"])$(id).value="";$("tmPer").value="";tfRun();tmRun()}
+async function tlCopy(id){const v=$(id).value;if(!v){toast("Nothing to copy yet");return}
+  let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){}
+  if(!ok)try{$(id).select();ok=document.execCommand("copy");window.getSelection().removeAllRanges()}catch(e){}
+  toast(ok?"Copied":"Couldn't copy - select the text and press Ctrl+C")}
+function openTools(){if(ppId)closePhone();if(prOpen)closeProfiles();if(stOpen)closeStats();tlOpen=true;history.replaceState(null,"","#tools");
+  document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
+  $("tlpage").hidden=false;$("tlpage").style.display="";window.scrollTo(0,0);tfRun();tmRun()}
+function closeTools(){tlOpen=false;tlClear();history.replaceState(null,"",location.pathname+location.search);
+  document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
+  $("tlpage").hidden=true;$("tlpage").style.display="none";renderAll()}
+$("openTools").onclick=()=>{if(!tlOpen)openTools()};$("tlBack").onclick=closeTools;
+$("tfIn").addEventListener("input",tfRun);$("tfDup").onchange=tfRun;
+$("tfOpts").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;tfFmt=b.dataset.f;for(const x of $("tfOpts").children)x.classList.toggle("on",x===b);tfRun()});
+for(const id of ["tmLinks","tmAcc","tmPer"])$(id).addEventListener("input",tmRun);
+$("tfCopy").onclick=()=>tlCopy("tfOut");$("tmCopy").onclick=()=>tlCopy("tmOut");
+$("tfClear").onclick=()=>{for(const id of ["tfIn","tfOut"])$(id).value="";tfRun()};
+$("tmClear").onclick=()=>{for(const id of ["tmLinks","tmAcc","tmOut"])$(id).value="";$("tmPer").value="";tmRun()};
+tlClear();window.addEventListener("pagehide",tlClear);   // (never kept by the browser: emptied on leave / refresh)
+if(location.hash==="#tools")setTimeout(()=>openTools(),700);
 // ---------- Stats page ----------
 // Phone lines use the categorical slots in a fixed order (dark-surface steps of the validated default palette); the total is
 // the text ink, thicker. Colour follows the phone (sorted by name), so a range change never repaints a phone
 const ST_COL=["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
 let stOpen=false,stDays=7,stData=null,stTimer=null,stHover=null;
-function openStats(){if(ppId)closePhone();if(prOpen)closeProfiles();stOpen=true;history.replaceState(null,"","#stats");
+function openStats(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();stOpen=true;history.replaceState(null,"","#stats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stLoad();clearInterval(stTimer);stTimer=setInterval(()=>{if(stOpen&&!document.hidden&&connected)stLoad()},30000)}
@@ -1364,7 +1467,7 @@ function cutCookie(p){const w=String(p).search(/:?_\|WARNING/i);return w<0?Strin
 function splitAcc(v){v=String(v||"").trim();const c=v.indexOf(":");return c<0?[v,""]:[v.slice(0,c).trim(),cutCookie(v.slice(c+1))]}
 function setL(k,v){const a=accEl(k);if(!a)return;const [u,p]=splitAcc(v);a.querySelector(".u").value=u;a.querySelector(".p").value=p}
 function ppHTML(){let h="";for(let k=1;k<=NT;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p masked" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
-function openPhone(id){if(prOpen)closeProfiles();if(stOpen)closeStats();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
+function openPhone(id){if(prOpen)closeProfiles();if(stOpen)closeStats();if(tlOpen)closeTools();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";   // a page of its own: only the side bar, the title and Connected stay
   document.querySelector(".top .search").style.visibility="hidden";
