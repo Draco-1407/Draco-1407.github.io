@@ -103,7 +103,7 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 #provSeg{justify-self:end}
 .asteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5}
 .asteps b{color:var(--cy)}.asteps a{color:var(--cy)}
-.atok{display:flex;gap:8px}.atok input{flex:1;min-width:0}
+.atok{display:flex;gap:8px}.masked{-webkit-text-security:disc}.atok input{flex:1;min-width:0}
 .screen .axcap{display:block!important}
 .screen .exp{position:absolute;inset:0;display:grid;place-items:center;background:#000c;color:var(--red);font-weight:800;font-size:clamp(26px,3.2vw,44px);letter-spacing:.14em;z-index:3;pointer-events:none}
 .screen .ns.cap{position:absolute;left:0;right:0;bottom:0;top:auto;height:auto;padding:6px 8px;background:#000c;font-size:11px;z-index:1}
@@ -373,7 +373,7 @@ html{-webkit-text-size-adjust:100%}
   <div class="main">
     <header class="top">
       <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search phones..." aria-label="Search phones"></label>
+        <input id="q" type="search" name="phone-search" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Search phones..." aria-label="Search phones"></label>
       <h1>UgPhone Control</h1>
       <div class="tr"><span class="pill"><span class="dot" id="connDot"></span><span id="connTxt">Not connected</span></span></div>
     </header>
@@ -504,7 +504,7 @@ html{-webkit-text-size-adjust:100%}
 <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <form class="box" id="setForm">
     <h3 id="setTitle">Settings</h3>
-    <label>Dashboard password <input id="setPass" type="password" autocomplete="off" placeholder="from your UgPhone Control password file"></label>
+    <label>Dashboard password <input id="setPass" type="text" name="dash-key" class="masked" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="from your UgPhone Control password file"></label>
     <label>Supabase project URL <input id="setUrl" autocomplete="off"></label>
     <label>Publishable key <input id="setKey" autocomplete="off" placeholder="sb_publishable_..."></label>
     <p class="note">These stay in this browser only.</p>
@@ -550,7 +550,7 @@ html{-webkit-text-size-adjust:100%}
         <li>The phone shows up here within a minute with <b>No profile</b>: put it on a profile (Profiles &rarr; CHOOSE PHONES), then press Set Up Clones.</li>
       </ol>
       <label class="note" for="asuTok" style="margin:0">GitHub token (the one in your Set Up Command - saved in this browser only)</label>
-      <div class="atok"><input id="asuTok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."><button type="button" class="btn cy" id="asuCopy">Copy Set Up Command</button></div>
+      <div class="atok"><input id="asuTok" type="text" name="setup-token" class="masked" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="github_pat_..."><button type="button" class="btn cy" id="asuCopy">Copy Set Up Command</button></div>
       <span class="note" id="asuMsg"></span>
     </div>
     <div class="foot"><button class="btn ghost" id="asuClose">Close</button></div></div>
@@ -1357,13 +1357,13 @@ function getL(k){const a=accEl(k);if(!a)return"";const u=a.querySelector(".u").v
 function cutCookie(p){const w=String(p).search(/:?_\|WARNING/i);return w<0?String(p):String(p).slice(0,w)}
 function splitAcc(v){v=String(v||"").trim();const c=v.indexOf(":");return c<0?[v,""]:[v.slice(0,c).trim(),cutCookie(v.slice(c+1))]}
 function setL(k,v){const a=accEl(k);if(!a)return;const [u,p]=splitAcc(v);a.querySelector(".u").value=u;a.querySelector(".p").value=p}
-function ppHTML(){let h="";for(let k=1;k<=NT;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p" type="password" autocomplete="new-password" spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
+function ppHTML(){let h="";for(let k=1;k<=NT;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p masked" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
 function openPhone(id){if(prOpen)closeProfiles();if(stOpen)closeStats();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";   // a page of its own: only the side bar, the title and Connected stay
   document.querySelector(".top .search").style.visibility="hidden";
   $("ppage").hidden=false;$("ppage").style.display="";window.scrollTo(0,0);$("ppList").innerHTML=ppHTML();
-  for(const a of $("ppList").querySelectorAll(".acc")){const u=a.querySelector(".u"),pw=a.querySelector(".p");pw.type=$("ppShow").checked?"text":"password";
+  for(const a of $("ppList").querySelectorAll(".acc")){const u=a.querySelector(".u"),pw=a.querySelector(".p");pw.classList.toggle("masked",!$("ppShow").checked);
     a.oninput=()=>{ppDirty=true;a.classList.remove("err","warn");$("ppMsg").textContent="Not saved yet";
       if(u.value.includes(":")){const [nu,np]=splitAcc(u.value);u.value=nu;if(np)pw.value=np;pw.focus()}   // typed ":" in the name box -> on to the password; pasted "user:pass" there -> split (its password replaces the old one)
       if(/_\|WARNING/i.test(pw.value))pw.value=cutCookie(pw.value)}}   // (a cookie pasted along with it is left out)
@@ -1468,7 +1468,7 @@ $("ppBackProf").onclick=async()=>{const p=phones.get(ppId);if(!p)return;const ks
   if(!await ask(`Back to the profile "${pr.name}" on ${p.name}?\nThis phone's own switches (tab ${ks.join(", ")}) are cleared, so every tab follows the profile again.`+(chg.length?`\n\nThat changes tab ${chg.join(", ")}: `+chg.map(k=>`${k} goes ${(pr.tabs_off||[]).includes(k)?"off":"on"}`).join(", ")+".":"\n\nNo tab changes - they already are as the profile says."),"Back to profile"))return;
   try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});p.tabs_over={};ppStatuses();renderPhones();toast("This phone follows its profile's tabs again")}catch(err){toast("Couldn't do that - "+err.message)}};
 $("ppBack").onclick=closePhone;$("ppProf").onclick=()=>{const id=+$("ppProf").dataset.pr;if(id)openProfiles(id)};$("ppSave").onclick=ppSave;$("ppScreen").onclick=()=>ppId&&openLive(ppId);
-$("ppShow").onchange=()=>{for(const i of $("ppList").querySelectorAll(".acc .p"))i.type=$("ppShow").checked?"text":"password"};
+$("ppShow").onchange=()=>{for(const i of $("ppList").querySelectorAll(".acc .p"))i.classList.toggle("masked",!$("ppShow").checked)};
 // Paste accounts in the box (one per line: username:password or username:password:cookie), then Confirm: clones 1-15 are
 // filled in order (line 1 -> clone 1 ...) with the username and the password only. The box is emptied, so no cookie stays
 // on the page. Nothing is stored until Save
@@ -1517,7 +1517,9 @@ $("prev").onclick=()=>{page--;renderPhones();$("plist").scrollTop=0};$("next").o
 $("provSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-pv]");if(!b)return;provF=b.dataset.pv;page=0;store.set("provF",provF);for(const x of $("provSeg").children)x.classList.toggle("on",x===b);renderPhones()});
 {const v=store.get("provF","all");if(["all","ugphone","redfinger"].includes(v)){provF=v;for(const x of $("provSeg").children)x.classList.toggle("on",x.dataset.pv===v)}}
 $("filter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;page=0;for(const x of $("filter").children)x.classList.toggle("on",x===b);renderPhones()});
-$("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();page=0;renderPhones()});
+let qTyped=false;$("q").addEventListener("keydown",()=>{qTyped=true});$("q").addEventListener("paste",()=>{qTyped=true});
+for(const ms of [800,2500,6000])setTimeout(()=>{if(!qTyped&&$("q").value){$("q").value="";query="";page=0;renderPhones()}},ms);
+$("q").addEventListener("input",e=>{if(!qTyped&&e.isTrusted===false)return;query=e.target.value.trim().toLowerCase();page=0;renderPhones()});
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
   for(const x of $("mode").children)x.classList.toggle("on",x===b)});
 $("customForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("customIn").value.trim();if(!v)return;
