@@ -443,7 +443,7 @@ html{-webkit-text-size-adjust:100%}
           <div class="prrow"><div><b>Scripts</b><span class="note" id="prScN"></span></div><button type="button" class="btn" id="prScripts">Edit scripts</button></div>
           <div class="prrow"><div><b>Phones</b><span class="note" id="prPhN"></span></div><button type="button" class="btn" id="prAssign">Put ticked phones here</button><button type="button" class="btn cy" id="prPick">CHOOSE PHONES</button></div>
           <div class="prphones" id="prPhones"></div>
-          <div class="foot"><span id="prMsg" class="axmsg"></span><button type="button" class="btn ghost" id="prDel">Delete</button><button type="button" class="btn ghost" id="prMkDef" title="Run this profile on every phone - new phones start on it too">Change profile</button><button type="button" class="btn" id="prCopy">Copy</button><button class="btn cy" type="submit">Save</button></div>
+          <div class="foot"><span id="prMsg" class="axmsg"></span><button type="button" class="btn ghost" id="prDel">Delete</button><button type="button" class="btn ghost" id="prMkDef" title="Run this profile on every phone that is on a profile (new phones start with no profile)">Change profile</button><button type="button" class="btn" id="prCopy">Copy</button><button class="btn cy" type="submit">Save</button></div>
         </form>
       </div>
     </section>
@@ -686,7 +686,7 @@ function renderPhones(){
     b.textContent=ugBusy(p)?"SETTING UP":axOn?"SETTING UP CLONES":busy?"PROCESSING":ax&&ax.status==="fail"&&ax.at>axState.now-600?"CLONES FAILED":on?"ONLINE":"OFFLINE";
     c.querySelector(".nm").title=`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`;
     {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
-     {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:inf.model||"Phone";cm.title=(pr?"Profile: "+pr.name+"\n":"")+(inf.model||"")}
+     {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:"No profile";cm.title=(pr?"Profile: "+pr.name:"No profile yet - put it on one in Profiles -> CHOOSE PHONES")+"\n"+(inf.model||"")}
      cs.querySelector("span").textContent=isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones";
      cs.querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad"
      const sy=c.querySelector(".csys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
@@ -781,10 +781,15 @@ const defProf=()=>profiles.find(x=>x.is_default)||profiles[0]||null;
 const tabOwn=(p,k)=>!!(p&&p.tabs_over&&Object.prototype.hasOwnProperty.call(p.tabs_over,k));
 const tabOn=(p,k)=>{if(tabOwn(p,k))return !!p.tabs_over[k];const pr=profOf(p);return !(pr&&(pr.tabs_off||[]).includes(k))};
 const tabsOnN=p=>{let n=0;for(let k=1;k<=NT;k++)if(tabOn(p,k))n++;return n};
-const profOf=p=>(p&&profiles.find(x=>x.id===p.profile))||defProf();
+const profOf=p=>(p&&p.profile!=null&&profiles.find(x=>x.id===p.profile))||null;   // null = no profile yet (new phones start without one)
+const noProf=ids=>ids.filter(id=>phones.has(id)&&!profOf(phones.get(id)));
 async function loadProfiles(){try{profiles=await rpc("ugc_dash_profiles",{})||[];renderProfiles();renderPhones();renderPP()}catch(e){}}
+// a phone with no profile yet can't Start or Set Up Clones: it is pointed to Profiles -> CHOOSE PHONES (false = stop)
+function profReady(ids){const np=noProf(ids);if(!np.length)return true;
+  toast(`${np.length===1?pname(np[0])+" has":plural(np.length,"phone")+" have"} no profile yet - put ${np.length===1?"it":"them"} on a profile first (Profiles -> CHOOSE PHONES)`);return false}
 // Start needs a game link in the phone's profile: the first profile without one is opened (false = don't start)
 async function gameReady(ids){try{await loadProfiles()}catch(e){}   // (fresh: the link may have been changed on another computer)
+  if(!profReady(ids))return false;
   const bad=ids.map(id=>profOf(phones.get(id))).find(pr=>pr&&!pr.game_url);if(!bad)return true;
   await loadProfiles();const b2=profiles.find(x=>x.id===bad.id);if(b2&&b2.game_url)return true;
   toast(`Profile "${bad.name}" has no game link yet - paste it there first`);openProfiles(bad.id);setTimeout(()=>$("prGame").focus(),80);return false}
@@ -890,6 +895,7 @@ async function cloneSwitch(ids,rel,pre=""){
   catch(e){toast("Couldn't start - "+e.message)}}
 $("clonesBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
+  if(!profReady(ids))return;
   const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Install Axiom (from your GitHub releases)\n2. Log in to your Axiom account - the one-time code comes from the Discord bot (keep discord.com open in Opera with the "UgPhone Axiom codes" script); one code is shared by all phones for 20 minutes\n3. Go to the home screen\n4. Download + install the clone APKs of the phone's profile's clone set (ones already installed from the same file are skipped; each download is deleted after)\n5. Open the clones\n6. Arrange them (5 per row: 15 clones = 3 rows)\n7. Clones installed now: their accounts are logged in\n8. Another set was on the phone: its apps are removed once the new clones work\n9. Set up again: permissions, Termux:Boot, the orientation controller, the Autoexec scripts`;
   if(!await ask(msg,"Yes, start"))return;
   try{const n=await rpc("ugc_axiom_request",{p_ids:ids});if(n)addJob("Set Up Clones","ax",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");axLoad().then(renderPhones)}catch(e){toast("Couldn't start - "+e.message)}
@@ -1195,20 +1201,21 @@ $("prCopy").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||!awa
   let n=(p.name+" copy").slice(0,60),i=2;while(profiles.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=(p.name.slice(0,50)+" copy "+i++);
   try{prCur=await rpc("ugc_dash_profile_copy",{p_id:p.id,p_name:n});prDirty=false;await loadProfiles();toast(`Copied to "${n}" with its scripts - rename it and change what is different`);$("prName").focus();$("prName").select()}catch(err){toast("Couldn't copy - "+err.message)}};
 $("prDel").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),d=defProf();if(!p||p.is_default)return;
-  if(!await ask(`Delete the profile "${p.name}" and its ${plural(p.scripts,"script")}?`+(p.phones?`\nIts ${plural(p.phones,"phone")} ${p.phones===1?"goes":"go"} to the running profile "${d.name}" and ${p.phones===1?"follows":"follow"} that one.`:""),"Delete"))return;
-  try{await rpc("ugc_dash_profile_delete",{p_id:p.id});prCur=d.id;prDirty=false;for(const ph of phones.values())if(ph.profile===p.id)ph.profile=d.id;await loadProfiles();toast(`Deleted "${p.name}"`)}catch(err){toast("Couldn't delete - "+err.message)}};
+  if(!await ask(`Delete the profile "${p.name}" and its ${plural(p.scripts,"script")}?`+(p.phones?`\nIts ${plural(p.phones,"phone")} ${p.phones===1?"has":"have"} no profile after this and ${p.phones===1?"stops":"stop"} until put on one.`:""),"Delete"))return;
+  try{await rpc("ugc_dash_profile_delete",{p_id:p.id});prCur=d.id;prDirty=false;for(const ph of phones.values())if(ph.profile===p.id)ph.profile=null;await loadProfiles();renderPhones();toast(`Deleted "${p.name}"`)}catch(err){toast("Couldn't delete - "+err.message)}};
 // phones -> a profile (returns the ones whose clone set is not the profile's: they are asked to change next)
 async function prMove(p,ids){if(!ids.length)return [];
-  await rpc("ugc_dash_profile_assign",{p_ids:ids,p_profile:p.id});for(const id of ids){const ph=phones.get(id);if(ph)ph.profile=p.id}
+  await rpc("ugc_dash_profile_assign",{p_ids:ids,p_profile:p?p.id:null});for(const id of ids){const ph=phones.get(id);if(ph)ph.profile=p?p.id:null}
+  if(!p)return [];
   return ids.filter(id=>{const cs=((phones.get(id)||{}).info||{}).clone_set;return cs!==undefined&&cs!==(p.clone_release||"clones")})}
 const prAllPhones=()=>[...phones.values()].filter(x=>!isUg(x.id)).sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
-// Change profile: this profile runs on every phone, and new phones start on it
+// Change profile: this profile runs on every phone that is on a profile (phones with no profile yet stay without one)
 $("prMkDef").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||p.is_default)return;
   if(prDirty){toast("Save the profile first");return}
-  const all=prAllPhones(),mv=all.filter(x=>(profOf(x)||{}).id!==p.id).map(x=>x.id),st=mv.filter(id=>(phones.get(id)||{}).farm).length;
+  const all=prAllPhones().filter(x=>profOf(x)),np=prAllPhones().length-all.length,mv=all.filter(x=>(profOf(x)||{}).id!==p.id).map(x=>x.id),st=mv.filter(id=>(phones.get(id)||{}).farm).length;
   const oc=mv.filter(id=>{const cs=((phones.get(id)||{}).info||{}).clone_set;return cs!==undefined&&cs!==(p.clone_release||"clones")}).length;
-  if(!await ask(`Run "${p.name}" on ${all.length?"all "+plural(all.length,"phone"):"your phones"}?\n\n- `+(mv.length?`${plural(mv.length,"phone")} ${mv.length===1?"moves":"move"} to this profile and ${mv.length===1?"follows":"follow"} its game link, CPU and RAM per tab, tabs and scripts by ${mv.length===1?"itself":"themselves"}`:"Every phone is on it already")+
-    `\n- New phones start on it too\n- It shows as RUNNING`+(st?`\n\n${st} of them ${st===1?"has":"have"} Start on: ${st===1?"its":"their"} tabs move to this profile's game.`:"")+
+  if(!await ask(`Run "${p.name}" on ${all.length>1?"all "+plural(all.length,"phone"):all.length?"your phone":"your phones"}?\n\n- `+(mv.length?`${plural(mv.length,"phone")} ${mv.length===1?"moves":"move"} to this profile and ${mv.length===1?"follows":"follow"} its game link, CPU and RAM per tab, tabs and scripts by ${mv.length===1?"itself":"themselves"}`:"Every phone is on it already")+
+    `\n- It shows as RUNNING`+(np?`\n- ${plural(np,"phone")} with no profile ${np===1?"stays":"stay"} without one (CHOOSE PHONES puts ${np===1?"it":"them"} on a profile)`:"")+`\n- New phones start with no profile`+(st?`\n\n${st} of them ${st===1?"has":"have"} Start on: ${st===1?"its":"their"} tabs move to this profile's game.`:"")+
     (oc?`\n\n${plural(oc,"phone")} ${oc===1?"has":"have"} other clones: next it asks to change ${oc===1?"it":"them"} to the ${setName(p.clone_release||"clones")} clones.`:""),"Yes, change profile"))return;
   try{await rpc("ugc_dash_profile_default",{p_id:p.id});const oth=await prMove(p,mv);sel.clear();save();await loadProfiles();loadSummary();
     toast(`"${p.name}" is running now`+(mv.length?` - ${plural(mv.length,"phone")} moved to it`:""));
@@ -1220,30 +1227,29 @@ $("prPick").onclick=()=>{const p=profiles.find(x=>x.id===prCur),d=defProf();if(!
   if(prDirty){toast("Save the profile first");return}
   const all=prAllPhones();pkProf=p.id;
   $("pkTitle").textContent=`Phones on "${p.name}"`;
-  $("pkNote").textContent=p.is_default?`Tick the phones that run "${p.name}". This is the running profile: a phone on it leaves by being put on another profile.`
-    :`Tick the phones that run "${p.name}". A phone you untick goes back to the running profile "${d?d.name:"-"}".`;
-  $("pkList").innerHTML=all.length?all.map(x=>{const pr=profOf(x),here=(pr||{}).id===p.id,lock=here&&p.is_default,o=isOn(x.id),cs=(x.info||{}).clone_set;
+  $("pkNote").textContent=`Tick the phones that run "${p.name}". A phone you untick has no profile after it (it stops until you put it on one).`;
+  $("pkList").innerHTML=all.length?all.map(x=>{const pr=profOf(x),here=(pr||{}).id===p.id,lock=false,o=isOn(x.id),cs=(x.info||{}).clone_set;
     return `<label class="${lock?"lock":""}"><input type="checkbox" class="chk" data-pk="${esc(x.id)}" ${here?"checked":""} ${lock?"disabled":""}><i class="pkd ${o?"on":""}"></i><span>${esc(x.name||x.id)}</span>
-      <span class="pki">${o?"online":"offline"} · ${here?"on this profile":"on "+esc(pr?pr.name:"-")}${cs?" · "+esc(setName(cs).replace(/"/g,""))+" clones":""}</span></label>`}).join("")
+      <span class="pki">${o?"online":"offline"} · ${here?"on this profile":(pr?"on "+esc(pr.name):"no profile")}${cs?" · "+esc(setName(cs).replace(/"/g,""))+" clones":""}</span></label>`}).join("")
     :'<div class="none">No phones set up yet</div>';
   $("pkAll").hidden=!all.length;$("pkYes").disabled=!all.length;$("phpick").classList.add("show")};
 $("pkAll").onclick=()=>{for(const c of $("pkList").querySelectorAll("input:not(:disabled)"))c.checked=true};
 $("pkNo").onclick=()=>$("phpick").classList.remove("show");
 $("pkYes").onclick=async()=>{const p=profiles.find(x=>x.id===pkProf),d=defProf();if(!p)return;
   const add=[],rem=[];for(const c of $("pkList").querySelectorAll("input[data-pk]")){const id=c.dataset.pk,here=(profOf(phones.get(id))||{}).id===p.id;
-    if(c.checked&&!here)add.push(id);else if(!c.checked&&here&&!p.is_default)rem.push(id)}
+    if(c.checked&&!here)add.push(id);else if(!c.checked&&here)rem.push(id)}
   $("phpick").classList.remove("show");
   if(!add.length&&!rem.length){toast("Nothing changed");return}
   const st=add.filter(id=>(phones.get(id)||{}).farm).length;
   const oc=add.filter(id=>{const cs=((phones.get(id)||{}).info||{}).clone_set;return cs!==undefined&&cs!==(p.clone_release||"clones")}).length;
   if(!await ask((add.length?`Put ${plural(add.length,"phone")} on "${p.name}"? They follow its game link, CPU and RAM per tab, tabs and scripts by themselves.`:"")+
-    (rem.length?`${add.length?"\n\n":""}${plural(rem.length,"phone")} ${rem.length===1?"goes":"go"} back to the running profile "${d.name}".`:"")+
+    (rem.length?`${add.length?"\n\n":""}${plural(rem.length,"phone")} ${rem.length===1?"has":"have"} no profile after this and ${rem.length===1?"stops":"stop"} until put on one.`:"")+
     (st?`\n\n${st} of them ${st===1?"has":"have"} Start on: ${st===1?"its":"their"} tabs move to this profile's game.`:"")+
     (oc?`\n\n${plural(oc,"phone")} ${oc===1?"has":"have"} other clones: next it asks to change ${oc===1?"it":"them"} to the ${setName(p.clone_release||"clones")} clones.`:""),"Yes, save phones"))return;
-  try{const o1=await prMove(p,add),o2=await prMove(d,rem);sel.clear();save();await loadProfiles();loadSummary();
-    toast([add.length?`${plural(add.length,"phone")} on "${p.name}"`:"",rem.length?`${plural(rem.length,"phone")} back on "${d.name}"`:""].filter(Boolean).join(" - "));
+  try{const o1=await prMove(p,add),o2=await prMove(null,rem);sel.clear();save();await loadProfiles();loadSummary();
+    toast([add.length?`${plural(add.length,"phone")} on "${p.name}"`:"",rem.length?`${plural(rem.length,"phone")} with no profile now`:""].filter(Boolean).join(" - "));
     if(o1.length)await cloneSwitch(o1,p.clone_release||"clones","Phones saved - ");
-    if(o2.length)await cloneSwitch(o2,d.clone_release||"clones","Phones saved - ")}
+}
   catch(err){toast("Couldn't move the phones - "+err.message)}};
 $("prAssign").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),ids=prTicked();if(!p||!ids.length)return;
   if(prDirty){toast("Save the profile first");return}
@@ -1363,7 +1369,7 @@ function renderFarm(p){const b=$("ppFarm"),on=!!(p&&p.farm);if(b.dataset.busy)re
 function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p){$("ppName").textContent=ppId;return}
   const on=isOn(ppId),inf=p.info||{};$("ppName").textContent=p.name||ppId;
   const b=$("ppBadge");b.className="badge"+(on?"":" off");b.textContent=on?"ONLINE":"OFFLINE";
-  $("ppModel").textContent=inf.model||"Phone";{const pr=profOf(p);$("ppProf").textContent=pr?"Profile: "+pr.name:"";$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
+  $("ppModel").textContent=inf.model||"Phone";{const pr=profOf(p);$("ppProf").textContent=pr?"Profile: "+pr.name:"No profile";$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
   $("ppStat").querySelector("span").textContent=!on?"Offline":tot?`${act} / ${tot} Roblox`:!tabsOnN(p)?"All tabs off":"No clones";ppStatuses();
   $("ppStat").querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad";
   const sy=$("ppSys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
@@ -1411,7 +1417,7 @@ $("ppList").addEventListener("click",async e=>{const b=e.target.closest("[data-t
     toast(on?`Tab ${k} is on for this phone - `+(p.farm?"Start opens it and puts it in the game":"it opens when Start is on"):`Tab ${k} is off for this phone - it is closed and stays closed`)}
   catch(err){toast("Couldn't switch the tab - "+err.message)}b.disabled=false});
 $("ppBackProf").onclick=async()=>{const p=phones.get(ppId);if(!p)return;const ks=Object.keys(p.tabs_over||{}).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
-  const pr=profOf(p),chg=ks.filter(k=>!!p.tabs_over[k]===(pr.tabs_off||[]).includes(k));
+  const pr=profOf(p);if(!pr){toast("This phone has no profile yet");return}const chg=ks.filter(k=>!!p.tabs_over[k]===(pr.tabs_off||[]).includes(k));
   if(!await ask(`Back to the profile "${pr.name}" on ${p.name}?\nThis phone's own switches (tab ${ks.join(", ")}) are cleared, so every tab follows the profile again.`+(chg.length?`\n\nThat changes tab ${chg.join(", ")}: `+chg.map(k=>`${k} goes ${(pr.tabs_off||[]).includes(k)?"off":"on"}`).join(", ")+".":"\n\nNo tab changes - they already are as the profile says."),"Back to profile"))return;
   try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});p.tabs_over={};ppStatuses();renderPhones();toast("This phone follows its profile's tabs again")}catch(err){toast("Couldn't do that - "+err.message)}};
 $("ppBack").onclick=closePhone;$("ppProf").onclick=()=>{const id=+$("ppProf").dataset.pr;if(id)openProfiles(id)};$("ppSave").onclick=ppSave;$("ppScreen").onclick=()=>ppId&&openLive(ppId);
@@ -1443,11 +1449,12 @@ $("plist").addEventListener("click",e=>{
   const l=e.target.closest("[data-live]");if(l&&!isUg(l.dataset.live)){openPhone(l.dataset.live);return}
   const cd=e.target.closest(".ph");if(cd&&!e.target.closest("[data-edit],[data-sel],button,input")&&!isUg(cd.dataset.n)){openPhone(cd.dataset.n);return}
   const r=e.target.closest("[data-edit]");if(r){const id=r.dataset.edit,u=isUg(id);$("rnIn").value=u?(ugExtra().find(p=>p.id===id)||{}).name||"UgPhone":pname(id);$("rename").dataset.n=id;$("rnProfL").style.display=u?"none":"";
-    $("rnProf").innerHTML=profiles.map(o=>`<option value="${o.id}">${esc(o.name)}${o.is_default?" (running)":""}</option>`).join("");$("rnProf").value=String((profOf(phones.get(id))||{}).id??"");$("rnTitle").textContent=u?"UgPhone (not set up yet)":id;
+    $("rnProf").innerHTML='<option value="">No profile</option>'+profiles.map(o=>`<option value="${o.id}">${esc(o.name)}${o.is_default?" (running)":""}</option>`).join("");$("rnProf").value=String((profOf(phones.get(id))||{}).id??"");$("rnTitle").textContent=u?"UgPhone (not set up yet)":id;
     $("rnIn").disabled=u;$("rnNote").hidden=!(u||phones.get(id)?.info?.ug_id);$("rename").classList.add("show");(u?$("rnNo"):$("rnIn")).focus()}});
 $("rnForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("rnIn").value.trim(),id=$("rename").dataset.n;$("rename").classList.remove("show");
   const ph=phones.get(id),pv=+$("rnProf").value,pr=profiles.find(o=>o.id===pv);if(isUg(id)||!ph)return;
   if(v&&v!==ph.name)try{await rpc("ugc_dash_rename",{p_id:id,p_name:v});ph.name=v;renderAll();toast("Renamed")}catch(e){}
+  if(!pr&&profOf(ph)&&$("rnProf").value==="")try{await prMove(null,[id]);renderAll();loadProfiles();toast(`${ph.name} has no profile now - it stops until put on one`)}catch(e){toast("Couldn't change the profile - "+e.message)}
   if(pr&&pr.id!==(profOf(ph)||{}).id)try{await rpc("ugc_dash_profile_assign",{p_ids:[id],p_profile:pr.id});ph.profile=pr.id;renderAll();loadProfiles();
     toast(`${ph.name} is on the profile "${pr.name}" now - it follows its game link, CPU per tab and scripts by itself`)}catch(e){toast("Couldn't change the profile - "+e.message)}});
 $("rnForget").onclick=async()=>{const id=$("rename").dataset.n,u=isUg(id),nm=u?$("rnIn").value:pname(id);$("rename").classList.remove("show");
