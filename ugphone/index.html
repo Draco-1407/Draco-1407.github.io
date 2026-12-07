@@ -98,6 +98,12 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .ns{color:var(--muted);font-size:12px;text-align:center;padding:10px;display:flex;flex-direction:column;align-items:center;gap:8px}
 .screen .age{position:absolute;right:8px;bottom:8px;display:none;background:#000b;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;color:#ddd}
 .screen.has .age{display:block}.screen.has .ns{display:none}
+.screen .prov{position:absolute;left:8px;top:8px;background:#000b;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:700;letter-spacing:.3px;color:#ddd;z-index:1;pointer-events:none}
+.screen .prov.rf{color:#ff8a8a}
+#provSeg{justify-self:end}
+.asteps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5}
+.asteps b{color:var(--cy)}.asteps a{color:var(--cy)}
+.atok{display:flex;gap:8px}.atok input{flex:1;min-width:0}
 .screen .axcap{display:block!important}
 .screen .exp{position:absolute;inset:0;display:grid;place-items:center;background:#000c;color:var(--red);font-weight:800;font-size:clamp(26px,3.2vw,44px);letter-spacing:.14em;z-index:3;pointer-events:none}
 .screen .ns.cap{position:absolute;left:0;right:0;bottom:0;top:auto;height:auto;padding:6px 8px;background:#000c;font-size:11px;z-index:1}
@@ -386,7 +392,7 @@ html{-webkit-text-size-adjust:100%}
 
       <section class="card cmds" aria-label="Commands">
         <div class="ch"><h2>Commands</h2><button class="btn sm" id="selAll" title="Select every phone that matches the search and filter">Select all</button><button class="btn sm" id="selOn">Online</button><button class="btn sm ghost" id="selNone">None</button></div>
-        <div class="grp"><span class="gl">Set up</span><div class="acts main"><button class="act" id="autoBtn" title="Set a new UgPhone up from zero (root, Termux, the One-Line Set Up Command)"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span>Auto Set Up</button><button class="act" id="clonesBtn" title="Install Axiom and the clone apps on the ticked phones"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 20h18z"/><path d="M8.5 14h7"/></svg></span>Set Up Clones</button><button class="act" id="updBtn" title="Install the APKs on your GitHub that are newer than the ones on the ticked phones (floating apps, Axiom, the profile's clone set) - it shows what is newer first"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></span>Update Apps</button><button class="act" id="signBtn" title="Log every clone in with the account saved for it on its phone page. Clones already logged in with that account are skipped"><span class="ai" style="color:#22c55e" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span>Log In Accounts</button></div></div>
+        <div class="grp"><span class="gl">Set up</span><div class="acts main"><button class="act" id="autoBtn" title="Set a new phone up from zero. Nothing ticked: choose UGPhone or Redfinger (Redfinger: steps + Copy Set Up Command)"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg></span>Auto Set Up</button><button class="act" id="clonesBtn" title="Install Axiom and the clone apps on the ticked phones"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L3 20h18z"/><path d="M8.5 14h7"/></svg></span>Set Up Clones</button><button class="act" id="updBtn" title="Install the APKs on your GitHub that are newer than the ones on the ticked phones (floating apps, Axiom, the profile's clone set) - it shows what is newer first"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg></span>Update Apps</button><button class="act" id="signBtn" title="Log every clone in with the account saved for it on its phone page. Clones already logged in with that account are skipped"><span class="ai" style="color:#22c55e" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span>Log In Accounts</button></div></div>
         <div class="grp"><span class="gl">Run</span><div class="acts main"><button class="act go" id="startBtn" title="Flip the ticked phones to Start: every logged-in clone joins the game and is kept in it"><span class="ai" style="color:#22c55e" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg></span>Start</button><button class="act halt" id="stopBtn" title="Flip the ticked phones to Stop = hands off. It asks first: stay in the game or leave it"><span class="ai" style="color:var(--red)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5"/></svg></span>Stop</button></div></div>
         <div class="acts minor"><button class="act" id="tabsBtn" title="Close every tab (frees their RAM), wait 3 minutes, open them again in their places - with Start on they rejoin the game"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></span>Restart Tabs</button><button class="act" id="reboot"><span class="ai" style="color:var(--red)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg></span>Restart phone</button><button class="act" id="profBtn" title="Profiles: the game link, CPU per tab, executor folder and scripts. Each phone is on one profile"><span class="ai" style="color:var(--cy)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>Profiles</button><button class="act" id="cancelBtn" title="Cancel an Auto Set Up or Set Up Clones that is running, and commands still waiting"><span class="ai" style="color:var(--amber)" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>Cancel</button></div>
         <details class="adv"><summary>Advanced</summary>
@@ -404,7 +410,8 @@ html{-webkit-text-size-adjust:100%}
       <section class="card phonesC" aria-label="Phones">
         <div class="phead"><h2>Phones</h2>
           <span class="pager"><span id="shownTxt"></span>
-          <button class="btn sm" id="prev" aria-label="Previous page">‹</button><span id="pageTxt">1 / 1</span><button class="btn sm" id="next" aria-label="Next page">›</button></span></div>
+          <button class="btn sm" id="prev" aria-label="Previous page">‹</button><span id="pageTxt">1 / 1</span><button class="btn sm" id="next" aria-label="Next page">›</button></span>
+          <div class="seg small" id="provSeg" aria-label="Show phones of"><button type="button" class="on" data-pv="all">All</button><button type="button" data-pv="ugphone">UGPhone</button><button type="button" data-pv="redfinger">Redfinger</button></div></div>
         <div class="plist" id="plist"></div>
       </section>
     </div>
@@ -528,6 +535,26 @@ html{-webkit-text-size-adjust:100%}
     </div>
     <div class="foot"><button class="btn ghost" id="jgNo">Cancel</button><button class="btn cy" id="jgYes">Save</button></div></div>
 </div>
+<div class="modal" id="asu" role="dialog" aria-modal="true" aria-labelledby="asuTitle">
+  <div class="box jgbox"><h3 id="asuTitle">Auto Set Up</h3><p class="note" style="margin:0">Which kind of new phone are you setting up?</p>
+    <div class="jgopts two">
+      <button type="button" class="jgo" data-as="ugphone"><i></i><div><b>UGPhone</b><span>The UgPhone helper in your browser does everything: root, Termux and the Set Up Command.</span></div></button>
+      <button type="button" class="jgo" data-as="redfinger"><i></i><div><b>Redfinger</b><span>3 short steps on the phone, then paste the Set Up Command once.</span></div></button>
+    </div>
+    <div id="asuUg" hidden class="note" style="font-size:13.5px;line-height:1.5">Tick the new UgPhone cards (they say <b>NEW</b>) and press <b>Auto Set Up</b> again. Keep ugphone.com open in Opera GX so the helper can work.</div>
+    <div id="asuRf" hidden style="display:flex;flex-direction:column;gap:10px">
+      <ol class="asteps">
+        <li>In Redfinger open <b>Tools &rarr; Install</b> and install Termux from this link (the GitHub build): <a id="asuTermux" target="_blank" rel="noopener">termux-app v0.118.3 arm64</a></li>
+        <li>On the phone's home screen open the blue <b>Tools (ROOT)</b> app &rarr; <b>Root permission</b> on &rarr; turn it on for <b>Termux</b>. If a popup shows, press <b>Stop</b>.</li>
+        <li>Open <b>Termux</b>, paste the Set Up Command (Redfinger side bar &rarr; <b>CLIPBOARD</b> &rarr; paste, then long-press in Termux &rarr; Paste) and press Enter. Wait for <b>All done</b>.</li>
+        <li>The phone shows up here within a minute with <b>No profile</b>: put it on a profile (Profiles &rarr; CHOOSE PHONES), then press Set Up Clones.</li>
+      </ol>
+      <label class="note" for="asuTok" style="margin:0">GitHub token (the one in your Set Up Command - saved in this browser only)</label>
+      <div class="atok"><input id="asuTok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..."><button type="button" class="btn cy" id="asuCopy">Copy Set Up Command</button></div>
+      <span class="note" id="asuMsg"></span>
+    </div>
+    <div class="foot"><button class="btn ghost" id="asuClose">Close</button></div></div>
+</div>
 <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
   <div class="box"><h3 id="cfTitle">Are you sure?</h3><p id="cfTxt" style="margin:0;white-space:pre-wrap"></p>
     <div class="foot"><button class="btn ghost" id="cfNo">Cancel</button><button class="btn cy" id="cfYes">Yes</button></div></div>
@@ -579,7 +606,7 @@ let cfg={url:store.get("sb_url",DEF_URL),key:store.get("sb_key",DEF_KEY),pass:st
 const phones=new Map(), frames=new Map();
 let seen={}, open={}, total=0, now=0, since=null, afterCmd=store.get("after_cmd",9e15);
 let sel=new Set(store.get("sel2",[])), batches=store.get("batches",[]);
-let mode="sh", filter="all", query="", page=0, liveId=null, connected=false;
+let mode="sh", filter="all", provF="all", query="", page=0, liveId=null, connected=false;
 const vis=new Set();
 
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -635,7 +662,10 @@ const isUg=id=>id.startsWith("ug:");
 function ugExtra(){return ug.devices.filter(d=>!d.phone).map(d=>({id:"ug:"+d.id,name:d.name||"UgPhone",ug:d,info:{}}))}
 const jobOn=j=>!!(j&&(j.status==="running"||j.status==="pending"));
 const isProc=p=>!!(open[p.id]||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||AX_ACTIVE.includes((axJob(p.id)||{}).status))));
-function list(){return [...phones.values(),...ugExtra()].filter(p=>(filter==="all"||(filter==="proc"?isProc(p):(filter==="on")===isOn(p.id)))&&
+// UGPhone / Redfinger: what the phone says (floatwin 25.2+); a UgPhone card or a phone linked to one is UGPhone
+const provOf=p=>isUg(p.id)?"ugphone":((p.info||{}).provider==="redfinger"?"redfinger":"ugphone");
+const REPO="Draco-1407/UgPhone-Roblox", TERMUX_URL="https://github.com/termux/termux-app/releases/download/v0.118.3/termux-app_v0.118.3%2Bgithub-debug_arm64-v8a.apk";
+function list(){return [...phones.values(),...ugExtra()].filter(p=>(provF==="all"||provOf(p)===provF)&&(filter==="all"||(filter==="proc"?isProc(p):(filter==="on")===isOn(p.id)))&&
   (!query||String(p.name).toLowerCase().includes(query)||p.id.toLowerCase().includes(query)||String(p.info?.model||"").toLowerCase().includes(query)||(!isUg(p.id)&&String((profOf(p)||{}).name||"").toLowerCase().includes(query))))
   .sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}))}
 
@@ -668,6 +698,8 @@ function renderPhones(){
     if(el.children[i]!==c)el.insertBefore(c,el.children[i]||null);
     c.classList.toggle("sel",sel.has(p.id));c.querySelector(".chk").checked=sel.has(p.id);
     expTag(c,isExp(p.id));
+    {const sc=c.querySelector(".screen");let t=sc.querySelector(".prov");if(!t){t=document.createElement("span");t.className="prov";sc.appendChild(t)}
+     const pv=provOf(p);t.textContent=pv==="redfinger"?"Redfinger":"UGPhone";t.classList.toggle("rf",pv==="redfinger")}
     if(isUg(p.id)&&p.ug.expired){c.querySelector(".pt .dot").className="dot";c.querySelector(".nm").textContent=p.name;
       const b=c.querySelector(".pt .badge");b.className="badge off";b.textContent="OFFLINE";
       c.querySelector(".ns").textContent="";c.querySelector(".ns").classList.remove("cap");c.querySelector(".screen img").hidden=true;
@@ -841,16 +873,17 @@ async function ugLoad(){if(!cfg.pass)return;await axLoad();try{ug=await rpc("ugc
     ugKnown[j.id]=j.status}
   for(const id of [...sel]) if(isUg(id)&&!ugExtra().some(p=>p.id===id)) sel.delete(id);
   store.set("ug_known",ugKnown);renderPhones();renderSummary();renderLog()}
-$("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone first");return}
+$("autoBtn").onclick=async()=>{if(!sel.size){asuOpen();return}
   const ids=[...sel],full=[],rerun=[],skip=[];
   const expd=ids.filter(isExp);
   for(const id of ids){if(isExp(id))continue;if(isUg(id)){full.push(id.slice(3));continue}
     const p=phones.get(id);if(!p)continue;if(isOn(id))rerun.push(id);else if(p.info&&p.info.ug_id)full.push(p.info.ug_id);else skip.push(id)}
-  if(!full.length&&!rerun.length){toast(expd.length?"Those phones are expired on UgPhone - renew them first":"Those phones are offline and not linked to a UgPhone");return}
+  if(!full.length&&!rerun.length){if(!expd.length&&skip.some(id=>provOf(phones.get(id)||{id})==="redfinger")){asuOpen("redfinger");return}
+    toast(expd.length?"Those phones are expired on UgPhone - renew them first":"Those phones are offline and not linked to a UgPhone");return}
   let msg=`Auto Set Up ${full.length+rerun.length} phone(s)?`;
   if(full.length)msg+=`\n- ${full.length} through the UgPhone website (root, Termux, One-Line Set Up Command)`;
   if(rerun.length)msg+=`\n- ${rerun.length} already set up: rerun the One-Line Set Up Command in Termux`;
-  if(skip.length)msg+=`\n(${skip.length} offline phone(s) skipped)`;
+  if(skip.length)msg+=`\n(${skip.length} offline phone(s) skipped${skip.some(id=>provOf(phones.get(id)||{id})==="redfinger")?" - a Redfinger phone is set up by pasting the Set Up Command in its Termux: press Auto Set Up with nothing ticked -> Redfinger":""})`;
   if(expd.length)msg+=`\n(${expd.length} expired phone(s) skipped)`;
   if(full.length&&!helperOn())msg+=`\n\nThe UgPhone helper isn't running right now - open ugphone.com in Opera GX so it can start.`;
   try{if("Notification" in window&&Notification.permission==="default"&&!store.get("notif_asked",false)){store.set("notif_asked",true);Notification.requestPermission()}}catch(e){}
@@ -859,6 +892,19 @@ $("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone firs
   if(full.length)try{const n=await rpc("ugc_ug_request",{p_ids:full});
     if(n)addJob("Auto Set Up","ug",Object.fromEntries(full.map(u=>[u,(ug.devices.find(d=>d.id===u)||{}).name||"UgPhone"])));toast(n?`${n} phone(s) queued for Auto Set Up`:"Those phones are already in line");ugLoad()}catch(e){toast("Couldn't start - "+e.message)}
   sel.clear();save();renderPhones()};
+// Auto Set Up with nothing ticked: UGPhone or Redfinger (Redfinger: the steps + Copy Set Up Command; the token stays in this browser)
+function asuOpen(kind){$("asuTermux").href=TERMUX_URL;$("asuTok").value=store.get("gh_token","");$("asuMsg").textContent="";asuPick(kind||"");$("asu").classList.add("show")}
+function asuPick(k){for(const b of $("asu").querySelectorAll("[data-as]"))b.classList.toggle("on",b.dataset.as===k);$("asuUg").hidden=k!=="ugphone";$("asuRf").hidden=k!=="redfinger"}
+$("asu").addEventListener("click",e=>{const b=e.target.closest("[data-as]");if(b)asuPick(b.dataset.as)});
+$("asuClose").onclick=()=>$("asu").classList.remove("show");
+$("asuTok").onchange=()=>store.set("gh_token",$("asuTok").value.trim());
+$("asuCopy").onclick=async()=>{const t=$("asuTok").value.trim();
+  if(!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)){$("asuMsg").textContent="Paste the GitHub token first (it starts with github_pat_)";$("asuTok").focus();return}
+  store.set("gh_token",t);
+  const cmd=`T=${t}; curl -fsSL -H "Authorization: Bearer $T" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/${REPO}/contents/install.sh | bash -s -- --token $T`;
+  let ok=false;try{await navigator.clipboard.writeText(cmd);ok=true}catch(e){}
+  if(!ok)try{const ta=document.createElement("textarea");ta.value=cmd;ta.style.cssText="position:fixed;left:-9999px";document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove()}catch(e){}
+  $("asuMsg").textContent=ok?"Copied - paste it in Redfinger's CLIPBOARD, then in Termux":"Couldn't copy (the browser blocked it) - try the button again"};
 const ugIdOf=id=>isUg(id)?id.slice(3):(phones.get(id)?.info?.ug_id||null);
 $("cancelBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone first");return}
   const all=[...sel],ids=all.filter(id=>!isUg(id)),ugIds=[...new Set(all.map(ugIdOf).filter(Boolean))];
@@ -1468,6 +1514,8 @@ $("selAll").onclick=()=>{list().forEach(p=>sel.add(p.id));save();renderPhones();
 $("selOn").onclick=()=>{sel.clear();[...phones.keys()].filter(isOn).forEach(id=>sel.add(id));save();renderPhones();renderTarget()};
 $("selNone").onclick=()=>{sel.clear();save();renderPhones();renderTarget()};
 $("prev").onclick=()=>{page--;renderPhones();$("plist").scrollTop=0};$("next").onclick=()=>{page++;renderPhones();$("plist").scrollTop=0};
+$("provSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-pv]");if(!b)return;provF=b.dataset.pv;page=0;store.set("provF",provF);for(const x of $("provSeg").children)x.classList.toggle("on",x===b);renderPhones()});
+{const v=store.get("provF","all");if(["all","ugphone","redfinger"].includes(v)){provF=v;for(const x of $("provSeg").children)x.classList.toggle("on",x.dataset.pv===v)}}
 $("filter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;page=0;for(const x of $("filter").children)x.classList.toggle("on",x===b);renderPhones()});
 $("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();page=0;renderPhones()});
 $("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
