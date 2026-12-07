@@ -653,7 +653,8 @@ function renderPhones(){
   const el=$("plist"),all=list(),pages=Math.max(1,Math.ceil(all.length/PAGE));
   if(page>=pages)page=pages-1;
   const show=all.slice(page*PAGE,page*PAGE+PAGE);
-  const n=phones.size+ugExtra().length;$("shownTxt").textContent=n?`${all.length} of ${n}`:"";
+  const n=phones.size+ugExtra().length;   // phones shown up to this page, of the ones that match (page 1 of 11: "10 of 11")
+  $("shownTxt").textContent=n?`${page*PAGE+show.length} of ${all.length}`+(all.length!==n?` (${n} in all)`:""):"";
   $("pageTxt").textContent=`${page+1} / ${pages}`;$("prev").disabled=page===0;$("next").disabled=page>=pages-1;
   if(!show.length){for(const c of [...el.querySelectorAll(".ph")]){io.unobserve(c);c.remove()}vis.clear();
     if(!el.querySelector(".empty"))el.insertAdjacentHTML("beforeend",'<div class="empty"></div>');
