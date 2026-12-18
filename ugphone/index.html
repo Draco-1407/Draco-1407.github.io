@@ -99,7 +99,7 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .screen .age{position:absolute;right:8px;bottom:8px;display:none;background:#000b;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600;color:#ddd}
 .screen.has .age{display:block}.screen.has .ns{display:none}
 .masked{-webkit-text-security:disc}
-.screen .axcap{display:block!important}
+.screen .cjcap{display:block!important}
 .screen .exp{position:absolute;inset:0;display:grid;place-items:center;background:#000c;color:var(--red);font-weight:800;font-size:clamp(26px,3.2vw,44px);letter-spacing:.14em;z-index:3;pointer-events:none}
 .screen .ns.cap{position:absolute;left:0;right:0;bottom:0;top:auto;height:auto;padding:6px 8px;background:#000c;font-size:11px;z-index:1}
 .pf{display:flex;align-items:center;gap:10px}
@@ -725,7 +725,7 @@ async function poll(){
 const isUg=id=>id.startsWith("ug:");
 function ugExtra(){return ug.devices.filter(d=>!d.phone).map(d=>({id:"ug:"+d.id,name:d.name||"UgPhone",ug:d,info:{}}))}
 const jobOn=j=>!!(j&&(j.status==="running"||j.status==="pending"));
-const isProc=p=>!!(open[p.id]||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||AX_ACTIVE.includes((axJob(p.id)||{}).status))));
+const isProc=p=>!!(open[p.id]||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||CJ_ACTIVE.includes((cjJob(p.id)||{}).status))));
 function list(){return [...phones.values(),...ugExtra()].filter(p=>(filter==="all"||(filter==="proc"?isProc(p):(filter==="on")===isOn(p.id)))&&
   (!query||String(p.name).toLowerCase().includes(query)||p.id.toLowerCase().includes(query)||String(p.info?.model||"").toLowerCase().includes(query)||(!isUg(p.id)&&String((profOf(p)||{}).name||"").toLowerCase().includes(query))))
   .sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}))}
@@ -771,11 +771,11 @@ function renderPhones(){
       im.title=sh?j.step:"";
       c.querySelector(".meta").textContent="UgPhone · not set up"+(j?" · "+ago(j.at):"");return}
     const on=isOn(p.id),inf=p.info||{},busy=open[p.id]||ugBusy(p);
-    const ax=axJob(p.id),axOn=ax&&AX_ACTIVE.includes(ax.status);
-    c.querySelector(".pt .dot").className="dot"+(busy||axOn?" wait":on?" on":"");
+    const cj=cjJob(p.id),cjOn=cj&&CJ_ACTIVE.includes(cj.status);
+    c.querySelector(".pt .dot").className="dot"+(busy||cjOn?" wait":on?" on":"");
     c.querySelector(".nm").textContent=p.name||p.id;
-    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||axOn?" warn":ax&&ax.status==="fail"&&ax.at>axState.now-600?" bad":on?"":" off");
-    b.textContent=ugBusy(p)?"SETTING UP":axOn?"SETTING UP CLONES":busy?"PROCESSING":ax&&ax.status==="fail"&&ax.at>axState.now-600?"CLONES FAILED":on?"ONLINE":"OFFLINE";
+    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||cjOn?" warn":cj&&cj.status==="fail"&&cj.at>cjState.now-600?" bad":on?"":" off");
+    b.textContent=ugBusy(p)?"SETTING UP":cjOn?"SETTING UP CLONES":busy?"PROCESSING":cj&&cj.status==="fail"&&cj.at>cjState.now-600?"CLONES FAILED":on?"ONLINE":"OFFLINE";
     c.querySelector(".nm").title=`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`;
     {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
      {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:"No profile";cm.title=(pr?"Profile: "+pr.name:"No profile yet - put it on one in Profiles -> CHOOSE PHONES")+"\n"+(inf.model||"")}
@@ -785,9 +785,9 @@ function renderPhones(){
      sy.querySelector(".cpu").innerHTML=`<em>CPU:</em>${has&&inf.cpu!=null?inf.cpu+"%":"-"}`;
      sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+Math.round(inf.ram_total_mb/1024)+"GB":"-"}`;
      sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?inf:null)}
-    {const sc=c.querySelector(".screen");let cap=sc.querySelector(".axcap");const showCap=ax&&(axOn||ax.at>axState.now-600);
-     if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap axcap";sc.appendChild(cap)}
-     if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(ax.status==="done"?"Clones done - ":ax.status==="fail"?"Clones failed - ":"")+ax.note+((ax.status==="waiting_code"||ax.status==="fetching")&&!(axState.discord_seen&&axState.now-axState.discord_seen<90)?" - the Discord helper isn't running: open discord.com in Opera":"")}}
+    {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&(cjOn||cj.at>cjState.now-600);
+     if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap cjcap";sc.appendChild(cap)}
+     if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(cj.status==="done"?"Clones done - ":cj.status==="fail"?"Clones failed - ":"")+cj.note}}
     const s=c.querySelector(".screen"),f=frames.get(p.id),img=s.querySelector("img");
     if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;
       img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
@@ -799,7 +799,7 @@ function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector
 function renderTarget(){}
 function renderSummary(){const on=[...phones.keys()].filter(isOn).length,extra=ugExtra().length,tot=total+extra;
   const proc=new Set([...Object.keys(open),...ug.devices.filter(d=>d.job&&(d.job.status==="running"||d.job.status==="pending")).map(d=>d.id),
-    ...axState.jobs.filter(j=>AX_ACTIVE.includes(j.status)).map(j=>j.phone)]).size;
+    ...cjState.jobs.filter(j=>CJ_ACTIVE.includes(j.status)).map(j=>j.phone)]).size;
   $("nTot").textContent=tot;$("nOn").textContent=on;$("nOff").textContent=tot-on;$("nProc").textContent=proc}
 const CMD_LABEL={"reboot":"Restart phone","setup":"Auto Set Up","clones-signin":"Log In Accounts","clones-restart":"Restart Tabs","clones-leave":"Stop (leave game)","farm-ack on":"Start","farm-ack off":"Stop (stay in game)"};
 const labelOf=b=>b.label||CMD_LABEL[b.cmd]||(/^clones-signin \d+$/.test(b.cmd||"")?"Log In (clone "+b.cmd.split(" ")[1]+")":"Custom command");
@@ -807,7 +807,7 @@ const labelOf=b=>b.label||CMD_LABEL[b.cmd]||(/^clones-signin \d+$/.test(b.cmd||"
 // result is read from the job lists - "wait" until the job that belongs to this press is done or has failed
 function jobRes(b){const out={};for(const k of Object.keys(b.job.items)){let st="wait",note="";
     if(b.job.type==="note")st="ok";
-    else if(b.job.type==="ax"){const j=axJob(k);if(j&&j.at>=b.at-15){note=j.note||"";st=AX_ACTIVE.includes(j.status)?"wait":j.status==="done"?"ok":"bad"}}
+    else if(b.job.type==="cj"||b.job.type==="ax"){const j=cjJob(k);if(j&&j.at>=b.at-15){note=j.note||"";st=CJ_ACTIVE.includes(j.status)?"wait":j.status==="done"?"ok":"bad"}}
     else{const d=ug.devices.find(x=>x.id===k),j=d&&d.job;if(j&&j.at>=b.at-15){note=j.step||"";st=jobOn(j)?"wait":j.status==="done"?"ok":"bad"}}
     out[k]={st,note}}return out}
 function addJob(label,type,items,text){batches.unshift({cmd:"",label,at:Math.floor(now||Date.now()/1000),ids:{},res:{},job:{type,items,text:text||""}});save();renderLog()}
@@ -920,13 +920,13 @@ const ugOf=p=>p.info&&p.info.ug_id?ug.devices.find(d=>d.id===p.info.ug_id):null;
 const ugJob=p=>(ugOf(p)||{}).job;
 const ugBusy=p=>{const j=ugJob(p);return !!(j&&(j.status==="running"||j.status==="pending"))};
 const helperOn=()=>ug.helper_seen&&ug.now-ug.helper_seen<180;
-let axState={jobs:[],now:0},axKnown={};const AX_ACTIVE=["queued","waiting_code","fetching","code","using"];
-const axJob=id=>axState.jobs.find(j=>j.phone===id);
-async function axLoad(){try{axState=await rpc("ugc_axiom_list",{})}catch(e){return}
-  for(const j of axState.jobs){const k=j.phone,prev=axKnown[k];
+let cjState={jobs:[],now:0},cjKnown={};const CJ_ACTIVE=["queued","running"];
+const cjJob=id=>cjState.jobs.find(j=>j.phone===id);
+async function cjLoad(){try{cjState=await rpc("ugc_clones_list",{})}catch(e){return}
+  for(const j of cjState.jobs){const k=j.phone,prev=cjKnown[k];
     if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail")){const p=phones.get(k);notify(j.status==="done"?"Set Up Clones done":"Set Up Clones failed",(p?p.name:k)+": "+j.note)}
-    axKnown[k]=j.status}}
-async function ugLoad(){if(!cfg.pass)return;await axLoad();try{ug=await rpc("ugc_ug_list",{})}catch(e){return}
+    cjKnown[k]=j.status}}
+async function ugLoad(){if(!cfg.pass)return;await cjLoad();try{ug=await rpc("ugc_ug_list",{})}catch(e){return}
   for(const d of ug.devices){const j=d.job;if(!j)continue;const prev=ugKnown[j.id];
     if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail"))notify(j.status==="done"?"Auto Set Up done":"Auto Set Up failed",(d.name||d.id)+": "+(j.step||j.status));
     ugKnown[j.id]=j.status}
@@ -982,15 +982,15 @@ async function cloneSwitch(ids,rel,pre=""){
     `7. With Start on, the tabs join the game again\n\nTermux and Termux:Boot are never removed. Hands off on those phones' tabs while it runs - every step shows on the phone's card.`+
     (off?`\n\n${plural(off,"phone")} that need${off===1?"s":""} it ${off===1?"is":"are"} offline: press Set Up Clones on ${off===1?"it":"them"} later.`:"");
   if(!await ask(msg,"Yes, change now")){toast(`Not changed - press Set Up Clones on those phones when you want the ${setName(rel)} clones`);return}
-  try{const n=await rpc("ugc_axiom_request",{p_ids:on});if(n)addJob(`Clone set ${setName(rel)}`,"ax",Object.fromEntries(on.map(id=>[id,pname(id)])));
-    toast(n?`Changing the clone set on ${plural(n,"phone")} - the steps show on each card`:"Set Up Clones is already running on those phones - press it again when it is done");axLoad().then(renderPhones)}
+  try{const n=await rpc("ugc_clones_request",{p_ids:on});if(n)addJob(`Clone set ${setName(rel)}`,"cj",Object.fromEntries(on.map(id=>[id,pname(id)])));
+    toast(n?`Changing the clone set on ${plural(n,"phone")} - the steps show on each card`:"Set Up Clones is already running on those phones - press it again when it is done");cjLoad().then(renderPhones)}
   catch(e){toast("Couldn't start - "+e.message)}}
 $("clonesBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
   if(!profReady(ids))return;
   const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Check Downloads/Axiom.txt holds "huh" (the clones' runner key) - written if it is missing. No Axiom app is needed\n2. Go to the home screen\n3. Download + install the clone APKs of the phone's profile's clone set (ones already installed from the same file are skipped; each download is deleted after)\n4. Open the clones\n5. Arrange them (5 per row: 15 clones = 3 rows)\n6. Clones installed now: their accounts are logged in\n7. Another set was on the phone: its apps are removed once the new clones work\n8. Set up again: permissions, Termux:Boot, the orientation controller, the Autoexec scripts`;
   if(!await ask(msg,"Yes, start"))return;
-  try{const n=await rpc("ugc_axiom_request",{p_ids:ids});if(n)addJob("Set Up Clones","ax",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");axLoad().then(renderPhones)}catch(e){toast("Couldn't start - "+e.message)}
+  try{const n=await rpc("ugc_clones_request",{p_ids:ids});if(n)addJob("Set Up Clones","cj",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");cjLoad().then(renderPhones)}catch(e){toast("Couldn't start - "+e.message)}
   sel.clear();save();renderPhones()};
 // Update Apps: 1) every ticked phone checks GitHub (apps-check) 2) the list of what is newer is shown 3) Yes -> apps-update
 $("updBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
