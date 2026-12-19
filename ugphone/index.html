@@ -1104,11 +1104,11 @@ function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor
     list:p.ps_list??(p.ps_mode==="list"?p.ps_links||"":""),user:p.ps_user??(p.ps_mode==="user"?p.ps_links||"":"")};prJoinShow();prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
   $("prMsg").textContent=prCur==="new"?"New profile - fill it in and press Save":""}
 function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id===prCur),n=prTicked().length;
-  $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.is_default);
+  $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.phones>0);
   $("prScN").textContent=p?`${plural(p.scripts,"file")} - the phones get them in /sdcard/${p.autoexec_dir}`:"Save the profile first, then add its scripts";
   $("prPhN").textContent=p?`${plural(p.phones,"phone")} on this profile`+(n?` - ${n} ticked on the dashboard`:" - press CHOOSE PHONES to pick which phones run it"):"Save the profile first";
   $("prScripts").disabled=!p;$("prPick").disabled=!p;$("prAssign").hidden=!n;$("prAssign").disabled=!p||!n;$("prAssign").textContent=n?`Put the ${plural(n,"ticked phone")} here`:"Put ticked phones here";
-  $("prDel").disabled=!p||p.is_default;$("prDel").title=p&&p.is_default?"The running profile can't be deleted - press Change profile on another profile first":"";
+  $("prDel").disabled=!p||p.is_default;$("prDel").title=p&&p.is_default?"The main profile can't be deleted - press Change profile on another profile first":"";
   $("prMkDef").disabled=!p||p.is_default;$("prCopy").disabled=!p;prSum()}
 // ---- the profile's summary: its phones and their accounts (counted by the database; only tabs that are on) ----
 let sumData={};   // { phone id: [accounts, farming, in the game - script not confirmed, need you, not in the game] }
@@ -1132,7 +1132,7 @@ function prSum(){const box=$("prSum"),list=$("prPhones");if(!prOpen)return;const
     return `<button type="button" data-ph="${esc(p.id)}" title="Open ${esc(p.name)}"><i class="d ${o?"on":""}"></i><span class="pn2">${esc(p.name)}</span><span class="pi">${info}</span><span class="badge ${p.farm?"":"off"}">${p.farm?"START":"STOP"}</span></button>`}).join("")}
 function renderProfiles(){if(!prOpen)return;
   if(prCur!=="new"&&!profiles.some(x=>x.id===prCur))prCur=profiles.length?defProf().id:"new";
-  $("prList").innerHTML=profiles.map(p=>`<button type="button" data-pr="${p.id}" class="${p.id===prCur?"on":""}"><span class="pn"><span>${esc(p.name)}</span>${p.is_default?'<span class="badge">RUNNING</span>':""}</span>
+  $("prList").innerHTML=profiles.map(p=>`<button type="button" data-pr="${p.id}" class="${p.id===prCur?"on":""}"><span class="pn"><span>${esc(p.name)}</span>${p.phones>0?'<span class="badge" title="'+plural(p.phones,"phone")+' run'+(p.phones===1?"s":"")+' this profile">RUNNING</span>':""}</span>
     <span class="ps">${esc(gameName(p.game_url)||"no game link yet")}</span><span class="ps">${plural(p.phones,"phone")} · CPU ${p.cpu_pct?p.cpu_pct+"%":"no limit"}${p.ram_mb?" · RAM "+gbs(p.ram_mb):""} · ${plural(p.scripts,"script")} · ${NT-(p.tabs_off||[]).length}/${NT} tabs${" · "+psShort(p)}</span></button>`).join("")
     +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':"");
   if(!prDirty)prFill();prSide()}
@@ -1478,7 +1478,7 @@ $("prMkDef").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||p.i
   const all=prAllPhones().filter(x=>profOf(x)),np=prAllPhones().length-all.length,mv=all.filter(x=>(profOf(x)||{}).id!==p.id).map(x=>x.id),st=mv.filter(id=>(phones.get(id)||{}).farm).length;
   const oc=mv.filter(id=>{const cs=((phones.get(id)||{}).info||{}).clone_set;return cs!==undefined&&cs!==(p.clone_release||"clones")}).length;
   if(!await ask(`Run "${p.name}" on ${all.length>1?"all "+plural(all.length,"phone"):all.length?"your phone":"your phones"}?\n\n- `+(mv.length?`${plural(mv.length,"phone")} ${mv.length===1?"moves":"move"} to this profile and ${mv.length===1?"follows":"follow"} its game link, CPU and RAM per tab, tabs and scripts by ${mv.length===1?"itself":"themselves"}`:"Every phone is on it already")+
-    `\n- It shows as RUNNING`+(np?`\n- ${plural(np,"phone")} with no profile ${np===1?"stays":"stay"} without one (CHOOSE PHONES puts ${np===1?"it":"them"} on a profile)`:"")+`\n- New phones start with no profile`+(st?`\n\n${st} of them ${st===1?"has":"have"} Start on: ${st===1?"its":"their"} tabs move to this profile's game.`:"")+
+    `\n- It shows as RUNNING (a profile with no phone on it doesn't)`+(np?`\n- ${plural(np,"phone")} with no profile ${np===1?"stays":"stay"} without one (CHOOSE PHONES puts ${np===1?"it":"them"} on a profile)`:"")+`\n- New phones start with no profile`+(st?`\n\n${st} of them ${st===1?"has":"have"} Start on: ${st===1?"its":"their"} tabs move to this profile's game.`:"")+
     (oc?`\n\n${plural(oc,"phone")} ${oc===1?"has":"have"} other clones: next it asks to change ${oc===1?"it":"them"} to the ${setName(p.clone_release||"clones")} clones.`:""),"Yes, change profile"))return;
   try{await rpc("ugc_dash_profile_default",{p_id:p.id});const oth=await prMove(p,mv);sel.clear();save();await loadProfiles();loadSummary();
     toast(`"${p.name}" is running now`+(mv.length?` - ${plural(mv.length,"phone")} moved to it`:""));
@@ -1712,7 +1712,7 @@ $("plist").addEventListener("click",e=>{
   const l=e.target.closest("[data-live]");if(l&&!isUg(l.dataset.live)){openPhone(l.dataset.live);return}
   const cd=e.target.closest(".ph");if(cd&&!e.target.closest("[data-edit],[data-sel],button,input")&&!isUg(cd.dataset.n)){openPhone(cd.dataset.n);return}
   const r=e.target.closest("[data-edit]");if(r){const id=r.dataset.edit,u=isUg(id);$("rnIn").value=u?(ugExtra().find(p=>p.id===id)||{}).name||"UgPhone":pname(id);$("rename").dataset.n=id;$("rnProfL").style.display=u?"none":"";
-    $("rnProf").innerHTML='<option value="">No profile</option>'+profiles.map(o=>`<option value="${o.id}">${esc(o.name)}${o.is_default?" (running)":""}</option>`).join("");$("rnProf").value=String((profOf(phones.get(id))||{}).id??"");$("rnTitle").textContent=u?"UgPhone (not set up yet)":id;
+    $("rnProf").innerHTML='<option value="">No profile</option>'+profiles.map(o=>`<option value="${o.id}">${esc(o.name)}${o.phones>0?" (running)":""}</option>`).join("");$("rnProf").value=String((profOf(phones.get(id))||{}).id??"");$("rnTitle").textContent=u?"UgPhone (not set up yet)":id;
     $("rnIn").disabled=u;$("rnNote").hidden=!(u||phones.get(id)?.info?.ug_id);$("rename").classList.add("show");(u?$("rnNo"):$("rnIn")).focus()}});
 $("rnForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("rnIn").value.trim(),id=$("rename").dataset.n;$("rename").classList.remove("show");
   const ph=phones.get(id),pv=+$("rnProf").value,pr=profiles.find(o=>o.id===pv);if(isUg(id)||!ph)return;
