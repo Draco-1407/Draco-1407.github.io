@@ -302,6 +302,10 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .jgo i{width:20px;height:20px;border-radius:50%;border:2px solid #4a4a4a;flex:none;margin-top:1px;display:grid;place-items:center}
 .jgo.on i{border-color:var(--cy)}.jgo.on i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cy)}
 .jgo b{display:block;font-size:14px;margin-bottom:3px}.jgo span{font-size:12.5px;color:var(--muted);line-height:1.45}
+.setpick{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:8px 14px;border-radius:12px;background:var(--row);border:1px solid var(--line);color:inherit;cursor:pointer;text-align:left;font:inherit;transition:border-color .15s}
+.setpick:hover,.setpick:focus-visible{border-color:var(--cy);outline:none}.setpick>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.setpick b{font-size:14px}.setpick small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setpick em{font-style:normal;font:700 12px Poppins,sans-serif;color:var(--cy);padding:6px 12px;border-radius:9px;background:#ffa94d14;flex:none}
 .jgsl{font:700 11px Poppins,sans-serif;letter-spacing:.8px;color:var(--muted);margin-top:4px}
 .box .jglinks textarea{min-height:150px;resize:vertical;background:var(--row);border:1px solid var(--line);border-radius:12px;color:inherit;padding:10px 12px;font:12.5px/1.6 ui-monospace,Consolas,monospace;outline:none;white-space:pre;overflow-x:auto}
 .box .jglinks textarea:focus{border-color:var(--cy)}.jgerr{color:var(--red);font-size:12.5px;font-weight:600}
@@ -460,7 +464,8 @@ html{-webkit-text-size-adjust:100%}
               <span class="note">0 to 100, 0 = no limit. A change applies in about 15 s, no restart. A tab that is not in the game is never limited; a tab in the game is limited 15 s after its script's signal (2 minutes after joining at the latest) and then always, also during Stop.</span></label>
             <label>RAM per tab (GB) <input id="prRam" type="number" min="0" max="64" step="0.1" inputmode="decimal" placeholder="0">
               <span class="note">0 = no limit. A tab that uses more RAM than this for 3 minutes is closed, opened again and put back in the game (with Start on; one tab at a time). Each tab's RAM shows on its phone page.</span></label>
-            <label class="wide">Clone Set <select id="prSet"><option value="arceus">Arceus X</option><option value="delta">Delta</option><option value="custom">Custom (type it)</option></select>
+            <label class="wide">Clone Set <select id="prSet" hidden><option value="arceus">Arceus X</option><option value="delta">Delta</option><option value="custom">Custom (type it)</option></select>
+              <button type="button" class="setpick" id="prSetBtn" aria-haspopup="dialog"><span><b id="prSetName">Delta</b><small id="prSetSub"></small></span><em>Change</em></button>
               <span class="note" id="prSetN"></span></label>
             <label id="prExecL">Executor <input id="prExec" maxlength="40" placeholder="Arceus X">
               <span class="note">The name of the executor the clones are made from (a label for you).</span></label>
@@ -622,6 +627,15 @@ html{-webkit-text-size-adjust:100%}
 <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
   <div class="box"><h3 id="cfTitle">Are you sure?</h3><p id="cfTxt" style="margin:0;white-space:pre-wrap"></p>
     <div class="foot"><button class="btn ghost" id="cfNo">Cancel</button><button class="btn cy" id="cfYes">Yes</button></div></div>
+</div>
+<div class="modal" id="setm" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+  <div class="box jgbox"><h3 id="smTitle">Clone Set</h3><p class="note" style="margin:0">Which clones the phones on this profile run.</p>
+    <div class="jgopts" id="smOpts">
+      <button type="button" class="jgo" data-set="arceus"><i></i><div><b>Arceus X</b><span>GitHub release "clones" - scripts go to /sdcard/Arceus X/Autoexec.</span></div></button>
+      <button type="button" class="jgo" data-set="delta"><i></i><div><b>Delta</b><span>GitHub release "delta" - scripts go to /sdcard/Delta/Autoexecute.</span></div></button>
+      <button type="button" class="jgo" data-set="custom"><i></i><div><b>Custom</b><span>Type the release's tag, the executor's name and its Autoexec folder yourself.</span></div></button>
+    </div>
+    <div class="foot"><button class="btn ghost" id="smNo">Cancel</button></div></div>
 </div>
 <div class="modal" id="stopm" role="dialog" aria-modal="true" aria-labelledby="stTitle">
   <div class="box"><h3 id="stTitle">Stop</h3><p id="stTxt" style="margin:0;white-space:pre-wrap"></p>
@@ -1030,7 +1044,8 @@ function prTabsDraw(){$("prTabs").innerHTML=Array.from({length:NT},(_,i)=>i+1).m
 const prTicked=()=>[...sel].filter(id=>!isUg(id));
 const gameName=u=>{const m=/\/games\/\d+\/([^/?#]+)/i.exec(u||"");let n="";if(m)try{n=decodeURIComponent(m[1]).replace(/-/g," ")}catch(e){n=m[1]}return n||(placeOf(u)?"game "+placeOf(u):"")};
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
-function prSetShow(){const s=SETS[$("prSet").value];$("prExecL").hidden=$("prRelL").hidden=!!s;$("prDir").readOnly=!!s;
+function prSetShow(){const s=SETS[$("prSet").value];
+  $("prSetName").textContent=s?s.name:"Custom";$("prSetSub").textContent=s?`GitHub release "${s.rel}" · /sdcard/${s.dir}`:"your own release, executor and folder";$("prExecL").hidden=$("prRelL").hidden=!!s;$("prDir").readOnly=!!s;
   if(s){$("prRel").value=s.rel;$("prExec").value=s.exec;$("prDir").value=s.dir}
   $("prSetN").textContent=s?`${s.name} clones (GitHub release "${s.rel}") - scripts go to /sdcard/${s.dir}. Pick another set and Save: it asks, then the online phones install the new clones, log the accounts in, remove the old set and put the scripts in the new folder by themselves.`
     :"Type the release's tag, the executor's name and its Autoexec folder below. Save: it asks, then the online phones change to it by themselves."}
@@ -1413,6 +1428,13 @@ if(location.hash==="#stats")setTimeout(()=>openStats(),700);
 $("prNew").onclick=async()=>{if(!await prLeaveOk())return;prCur="new";prDirty=false;renderProfiles();$("prName").focus()};
 $("prList").addEventListener("click",async e=>{const b=e.target.closest("[data-pr]");if(!b||+b.dataset.pr===prCur)return;if(!await prLeaveOk())return;prCur=+b.dataset.pr;prDirty=false;renderProfiles()});
 $("prSet").addEventListener("change",prSetShow);
+// Clone Set: a pop-up with the choices (the hidden select keeps the value)
+function setmOpen(){for(const b of $("smOpts").children)b.classList.toggle("on",b.dataset.set===$("prSet").value);$("setm").classList.add("show");
+  const on=$("smOpts").querySelector(".on")||$("smOpts").firstElementChild;on.focus()}
+function setmClose(){$("setm").classList.remove("show");$("prSetBtn").focus()}
+$("prSetBtn").addEventListener("click",setmOpen);$("smNo").addEventListener("click",setmClose);
+$("setm").addEventListener("click",e=>{if(e.target===$("setm")){setmClose();return}const b=e.target.closest("[data-set]");if(!b)return;
+  if($("prSet").value!==b.dataset.set){$("prSet").value=b.dataset.set;$("prSet").dispatchEvent(new Event("change"))}setmClose()});
 $("prForm").addEventListener("input",()=>{prDirty=true;$("prMsg").textContent="Not saved yet"});
 $("prTabs").addEventListener("click",e=>{const b=e.target.closest("[data-pt]");if(!b)return;const k=+b.dataset.pt;if(prOff.has(k))prOff.delete(k);else prOff.add(k);prTabsDraw();prDirty=true;$("prMsg").textContent="Not saved yet"});
 $("prForm").addEventListener("submit",async e=>{e.preventDefault();
