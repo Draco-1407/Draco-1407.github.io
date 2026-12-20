@@ -576,9 +576,9 @@ html{-webkit-text-size-adjust:100%}
       </div>
       <div class="card gscard">
         <div class="ch"><h2>Accounts</h2>
-          <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle pass <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Per hour <span class="ar">&#8597;</span></button></div></div>
+          <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle Pass <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Tokens (Per Hour) <span class="ar">&#8597;</span></button></div></div>
         <div class="gswrap" id="gsList"><div class="stempty">Loading...</div></div>
-        <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 10 s). Level and XP change at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Sorting: highest first.</p>
+        <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 10 s). Level changes at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Sorting: highest first.</p>
       </div>
     </section>
     <section class="ppage" id="ppage" hidden aria-label="Phone page">
@@ -1383,14 +1383,14 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No game stats yet. They show within a minute of a tab joining MM2 (with the phone on version 25.45 or newer).</div>';return}
   const many=new Set(rows.map(x=>x.phone)).size>1,th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
-  $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle pass")}<th>This session</th>${th("hour","Per hour")}<th>Full bags</th><th>Status</th><th></th></tr></thead><tbody>`+
+  $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}<th>Tokens (Round)</th>${th("hour","Tokens (Per Hour)")}<th>Status</th><th></th></tr></thead><tbody>`+
     rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
       return`<tr><td class="nm"><b>Clone ${x.clone}</b><small>${esc(x.user||"no account")}${many?" · "+esc(x.phone):""}</small></td>`+
         `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
         `<td data-l="Snow Tokens">${gsN(x.tok)}</td>`+
-        `<td class="bp" data-l="Battle pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p>=99.95||p===0?p.toFixed(0):p.toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
-        `<td data-l="This session">${gsN(x.sess)} (${x.rounds??0} round${x.rounds===1?"":"s"})</td>`+
-        `<td data-l="Per hour">${gsN(x.hour)}</td><td data-l="Full bags">${x.bags??0}</td>`+
+        `<td class="bp" data-l="Battle Pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p>=99.95||p===0?p.toFixed(0):p.toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
+        `<td data-l="Tokens (Round)">${gsN(x.sess)} (${x.rounds??0} round${x.rounds===1?"":"s"})</td>`+
+        `<td data-l="Tokens (Per Hour)">${gsN(x.hour)}</td>`+
         `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span>${esc(sl)}</span></span></td>`+
         `<td class="up" data-at="${x.at}">updated ${gsAgo(x.at)}</td></tr>`}).join("")+"</tbody></table>";
   for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsTap(h.dataset.s)}
