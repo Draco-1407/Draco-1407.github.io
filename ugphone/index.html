@@ -393,7 +393,7 @@ html{-webkit-text-size-adjust:100%}
 .gst th,.gst td{text-align:center;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .gst th:first-child,.gst td:first-child{text-align:left}.gst th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
 .gst th.srt{cursor:pointer;user-select:none}.gst th.srt:hover,.gst th.on{color:var(--ink)}.ar{opacity:.55;font-weight:700}.on .ar{opacity:1}
-.gst td.nm b{font-weight:700}.gst td.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.gst td.nm b{font-weight:700}.gst td.nm .gsph{font-weight:400;color:var(--muted)}.gst td.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .gst td small.x{display:block;color:var(--muted);font-size:11px}
 .gsbp{display:flex;align-items:center;gap:8px;justify-content:center}.gsbar{width:70px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}
 .gsbar i{display:block;height:100%;background:var(--cy);border-radius:9px}.gsbp.done .gsbar i{background:#22c55e}
@@ -1369,8 +1369,11 @@ const gsNow=()=>gsData?gsData.now+(Date.now()-gsAt)/1000:Date.now()/1000;
 const gsAgo=at=>{const d=Math.max(0,Math.round(gsNow()-at));return d<60?d+" s ago":d<3600?Math.round(d/60)+" min ago":Math.round(d/3600)+" h ago"};
 function gsState(r){   // what the account is doing now (from the phone's tab checker)
   if(!r.online)return["off","Phone offline"];
-  if(r.status==="in_game")return/quiet|frozen/i.test(r.note||"")?["bad","Frozen"]:/^farming/i.test(r.note||"")?["ok","Farming"]:["wait","In the game"];
+  if(r.status==="in_game")return/quiet|frozen/i.test(r.note||"")?["bad","Frozen"]:/^farming/i.test(r.note||"")?["ok","Farming"+gsLen(r.since)]:["wait","In the game"];
   const m=ST[r.status]||["",r.status||"-"];return r.status==="signed_in"?["wait","Joining"]:[m[0],m[1]]}
+// how long this session has run (since the tab joined its game - a rejoin or restart starts again): " (28m)", " (1h 30m)"
+function gsLen(since){if(!since)return"";const m=Math.max(0,Math.floor((gsNow()-since)/60));return` (${m<60?m+"m":Math.floor(m/60)+"h "+(m%60)+"m"})`}
+const gsShort=n=>String(n||"").replace(/^cloud\s+/i,"");   // "Cloud Phone 1" -> "Phone 1"
 const gsBpPct=r=>r.bpt>0&&r.bpc!=null?Math.min(100,100*r.bpc/r.bpt):null;
 function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
@@ -1382,10 +1385,10 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0}[gsSortBy];
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No game stats yet. They show within a minute of a tab joining MM2 (with the phone on version 25.45 or newer).</div>';return}
-  const many=new Set(rows.map(x=>x.phone)).size>1,th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
+  const th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
   $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}<th>Tokens (Round)</th>${th("hour","Tokens (Per Hour)")}<th>Status</th><th></th></tr></thead><tbody>`+
     rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
-      return`<tr><td class="nm"><b>Clone ${x.clone}</b><small>${esc(x.user||"no account")}${many?" · "+esc(x.phone):""}</small></td>`+
+      return`<tr><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
         `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
         `<td data-l="Snow Tokens">${gsN(x.tok)}</td>`+
         `<td class="bp" data-l="Battle Pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p>=99.95||p===0?p.toFixed(0):p.toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
