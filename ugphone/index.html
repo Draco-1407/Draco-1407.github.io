@@ -34,7 +34,8 @@ svg{display:block}
 .app{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding:16px;min-height:100vh}
 /* rail */
 .rail{background:var(--rail);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;position:sticky;top:16px;height:calc(100vh - 32px)}
-.logo{width:44px;height:44px;border-radius:14px;background:#140a05;color:var(--cy);border:1px solid #ffa94d44;display:grid;place-items:center}
+.logo{width:44px;height:44px;border-radius:14px;background:#140a05;color:var(--cy);border:1px solid #ffa94d44;display:grid;place-items:center;cursor:pointer;transition:border-color .15s}
+.logo:hover,.logo:focus-visible{border-color:var(--cy);outline:none}
 .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--muted)}
 .ico:hover{background:var(--row2);color:var(--cy)}
 /* top */
@@ -411,7 +412,7 @@ html{-webkit-text-size-adjust:100%}
 <body>
 <div class="app">
   <nav class="rail" aria-label="App">
-    <div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z"/><path d="M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4"/><circle cx="9.9" cy="14.1" r="1"/><circle cx="14.1" cy="14.1" r="1"/><path d="M10.9 14.1h2.2"/><circle cx="16.6" cy="9.7" r=".45" fill="currentColor"/><circle cx="18.2" cy="11.2" r=".45" fill="currentColor"/><circle cx="16.6" cy="12.7" r=".45" fill="currentColor"/><circle cx="15" cy="11.2" r=".45" fill="currentColor"/></svg></div>
+    <div class="logo" id="goHome" role="button" tabindex="0" title="Dashboard (home)" aria-label="Dashboard home"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z"/><path d="M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4"/><circle cx="9.9" cy="14.1" r="1"/><circle cx="14.1" cy="14.1" r="1"/><path d="M10.9 14.1h2.2"/><circle cx="16.6" cy="9.7" r=".45" fill="currentColor"/><circle cx="18.2" cy="11.2" r=".45" fill="currentColor"/><circle cx="16.6" cy="12.7" r=".45" fill="currentColor"/><circle cx="15" cy="11.2" r=".45" fill="currentColor"/></svg></div>
     <button class="ico" id="openProfiles" title="Profiles: game link, CPU per tab, executor folder and scripts - each phone is on one" aria-label="Profiles" style="margin-top:14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
     <button class="ico" id="openStats" title="Stats: accounts farming now, and per hour over 3 days to 3 months" aria-label="Stats" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg></button>
     <button class="ico" id="openGstats" title="Game Stats (MM2): level, Snow Tokens and battle pass of every account" aria-label="Game Stats" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg></button>
@@ -1342,7 +1343,10 @@ function closeStats(){stOpen=false;clearInterval(stTimer);history.replaceState(n
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("stpage").hidden=true;$("stpage").style.display="none";renderAll()}
-$("openStats").onclick=()=>{if(!stOpen)openStats()};$("stBack").onclick=closeStats;
+$("openStats").onclick=()=>{if(!stOpen)openStats()};
+// the logo: back to the main dashboard page from any page
+function goHome(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();if(gsOpen)closeGstats();window.scrollTo(0,0)}
+$("goHome").onclick=goHome;$("goHome").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}};$("stBack").onclick=closeStats;
 // ---------- Game Stats (MM2): one row per account, refreshed every 10 s ----------
 let gsOpen=false,gsData=null,gsTimer=null,gsSortBy="",gsDir=-1,gsAt=0;
 function openGstats(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();gsOpen=true;history.replaceState(null,"","#gstats");
