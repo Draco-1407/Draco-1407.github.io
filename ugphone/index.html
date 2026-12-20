@@ -392,7 +392,7 @@ html{-webkit-text-size-adjust:100%}
 .gst{width:100%;border-collapse:collapse;font-size:13px}
 .gst th,.gst td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .gst th:first-child,.gst td:first-child{text-align:left}.gst th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
-.gst th.srt{cursor:pointer;user-select:none}.gst th.srt:hover,.gst th.on{color:var(--ink)}.gst th.on::after{content:" \2193"}
+.gst th.srt{cursor:pointer;user-select:none}.gst th.srt:hover,.gst th.on{color:var(--ink)}.ar{opacity:.55;font-weight:700}.on .ar{opacity:1}
 .gst td.nm b{font-weight:700}.gst td.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .gst td small.x{display:block;color:var(--muted);font-size:11px}
 .gsbp{display:flex;align-items:center;gap:8px;justify-content:flex-end}.gsbar{width:70px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}
@@ -576,7 +576,7 @@ html{-webkit-text-size-adjust:100%}
       </div>
       <div class="card gscard">
         <div class="ch"><h2>Accounts</h2>
-          <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level</button><button type="button" data-s="tok">Snow Tokens</button><button type="button" data-s="bp">Battle pass</button><button type="button" data-s="hour">Per hour</button></div></div>
+          <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle pass <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Per hour <span class="ar">&#8597;</span></button></div></div>
         <div class="gswrap" id="gsList"><div class="stempty">Loading...</div></div>
         <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 10 s). Level and XP change at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Sorting: highest first.</p>
       </div>
@@ -1344,7 +1344,7 @@ function closeStats(){stOpen=false;clearInterval(stTimer);history.replaceState(n
   $("stpage").hidden=true;$("stpage").style.display="none";renderAll()}
 $("openStats").onclick=()=>{if(!stOpen)openStats()};$("stBack").onclick=closeStats;
 // ---------- Game Stats (MM2): one row per account, refreshed every 10 s ----------
-let gsOpen=false,gsData=null,gsTimer=null,gsTick=null,gsSortBy="",gsAt=0;
+let gsOpen=false,gsData=null,gsTimer=null,gsTick=null,gsSortBy="",gsDir=-1,gsAt=0;
 function openGstats(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();gsOpen=true;history.replaceState(null,"","#gstats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
@@ -1355,8 +1355,12 @@ function closeGstats(){gsOpen=false;clearInterval(gsTimer);clearInterval(gsTick)
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("gspage").hidden=true;$("gspage").style.display="none";renderAll()}
 $("openGstats").onclick=()=>{if(!gsOpen)openGstats()};$("gsBack").onclick=closeGstats;
-$("gsSort").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)gsSetSort(b.dataset.s)});
-function gsSetSort(k){gsSortBy=k;for(const x of $("gsSort").querySelectorAll("button"))x.classList.toggle("on",x.dataset.s===k);gsDraw()}
+$("gsSort").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)gsTap(b.dataset.s)});
+// a tag: 1st tap = highest first (down arrow), 2nd = lowest first (up arrow), 3rd = back to tab order. "Tab" = tab order
+function gsTap(k){if(!k||k!==gsSortBy){gsSortBy=k;gsDir=-1}else if(gsDir===-1)gsDir=1;else{gsSortBy="";gsDir=-1}gsMarks();gsDraw()}
+function gsMarks(){for(const x of $("gsSort").querySelectorAll("button")){const k=x.dataset.s,on=k===gsSortBy;x.classList.toggle("on",on);
+  if(k)x.querySelector(".ar").textContent=on?(gsDir===-1?"\u2193":"\u2191"):"\u2195";
+  x.title=k?(on?(gsDir===-1?"Highest first - tap for lowest first":"Lowest first - tap for tab order"):"Tap: highest first"):"Tab order"}}
 async function gsLoad(){const d0=new Date();d0.setHours(0,0,0,0);
   try{const r=await rpc("ugc_dash_gstats",{p_today:Math.floor(d0/1000)});if(!gsOpen)return;gsData=r;gsAt=Date.now();gsDraw()}
   catch(e){if(!gsData)$("gsList").innerHTML=`<div class="stempty">Couldn't load the game stats - ${esc(e.message)}</div>`}}
@@ -1376,9 +1380,9 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   $("gsAcc").innerHTML=`${r.online??0}<small>/ ${r.accounts??0}</small>`;
   $("gsAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 10 s";
   const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0}[gsSortBy];
-  if(key)rows.sort((a,b)=>key(b)-key(a)||a.clone-b.clone);
+  if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No game stats yet. They show within a minute of a tab joining MM2 (with the phone on version 25.45 or newer).</div>';return}
-  const many=new Set(rows.map(x=>x.phone)).size>1,th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t}</th>`;
+  const many=new Set(rows.map(x=>x.phone)).size>1,th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
   $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle pass")}<th>This session</th>${th("hour","Per hour")}<th>Full bags</th><th>Status</th><th></th></tr></thead><tbody>`+
     rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
       return`<tr><td class="nm"><b>Clone ${x.clone}</b><small>${esc(x.user||"no account")}${many?" · "+esc(x.phone):""}</small></td>`+
@@ -1389,7 +1393,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
         `<td data-l="Per hour">${gsN(x.hour)}</td><td data-l="Full bags">${x.bags??0}</td>`+
         `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span>${esc(sl)}</span></span></td>`+
         `<td class="up" data-at="${x.at}">updated ${gsAgo(x.at)}</td></tr>`}).join("")+"</tbody></table>";
-  for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsSetSort(gsSortBy===h.dataset.s?"":h.dataset.s)}
+  for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsTap(h.dataset.s)}
 function gsAges(){for(const c of $("gsList").querySelectorAll("td.up[data-at]"))c.textContent="updated "+gsAgo(+c.dataset.at)}
 $("stRange").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;stDays=+b.dataset.d;
   for(const x of $("stRange").querySelectorAll("button"))x.classList.toggle("on",x===b);stLoad()});
