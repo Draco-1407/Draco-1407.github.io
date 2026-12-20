@@ -603,7 +603,7 @@ html{-webkit-text-size-adjust:100%}
           <div id="ppList" class="pplist"></div>
           <label class="pplab" for="ppPaste">PASTE ACCOUNTS HERE</label>
           <textarea class="pppaste" id="ppPaste" spellcheck="false" aria-label="Accounts, one per line" placeholder="One account per line:  username:password   or   username:password:cookie  - then press Confirm"></textarea>
-          <div class="ppfoot"><span id="ppMsg"></span><button class="btn" id="ppClear">Clear</button><button class="btn" id="ppConfirm" title="Put the pasted accounts into clones 1-15 (line 1 = clone 1 ...). Only the username and the password are taken - a cookie after them is left out">Confirm</button><button class="btn cy" id="ppSave">Save</button></div>
+          <div class="ppfoot"><span id="ppMsg"></span><button class="btn" id="ppClear">Clear</button><button class="btn red" id="ppRemove" title="Remove every saved account of this phone (clones 1-15) from the dashboard">Remove</button><button class="btn" id="ppConfirm" title="Put the pasted accounts into clones 1-15 (line 1 = clone 1 ...). Only the username and the password are taken - a cookie after them is left out">Confirm</button><button class="btn cy" id="ppSave">Save</button></div>
         </div>
       </div>
     </section>
@@ -1801,6 +1801,15 @@ $("ppConfirm").onclick=()=>{const all=$("ppPaste").value.split(/\r?\n/).map(x=>x
   const use=good.slice(0,NT);use.forEach((l,i)=>{setL(i+1,l);accEl(i+1).classList.remove("err","warn")});
   ppDirty=true;$("ppPaste").value="";
   $("ppMsg").textContent=`Filled clone${use.length===1?" 1":"s 1-"+use.length} - press Save`+(ck?" (cookies left out)":"")+(good.length>NT?` - only the first ${NT} of ${good.length} were used`:"")+(bad?` - ${bad} line${bad===1?"":"s"} skipped (no password)`:"")};
+// Remove: every saved account of this phone is deleted from the dashboard (asks first). The tabs aren't touched: they
+// stay as they are until new accounts are saved (those are then logged in, the old account logged out first)
+$("ppRemove").onclick=async()=>{if(!ppId)return;const n=(ppRows||[]).length;
+  if(!n){$("ppMsg").textContent="No saved accounts to remove";return}
+  if(!await ask(`Remove all ${n} saved account${n===1?"":"s"} of this phone?\n\nThey are deleted from the dashboard. The tabs stay as they are until you save new accounts.`,"Remove"))return;
+  const list=[];for(let k=1;k<=NT;k++)list.push({clone:k,login:""});
+  try{await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:list})}catch(e){$("ppMsg").textContent="Couldn't remove: "+e.message;return}
+  ppDirty=false;for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
+  $("ppMsg").textContent=`Removed ${n} account${n===1?"":"s"}`;await ppLoad(true)};
 $("ppClear").onclick=()=>{$("ppPaste").value="";$("ppMsg").textContent="";$("ppPaste").focus()};
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&ppId&&!document.querySelector(".modal.show"))closePhone()});
 {const m=/#phone=([^&]+)/.exec(location.hash);if(m)setTimeout(()=>openPhone(decodeURIComponent(m[1])),600)}
