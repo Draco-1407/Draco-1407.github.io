@@ -387,7 +387,7 @@ html{-webkit-text-size-adjust:100%}
 .sttable{max-height:340px;overflow:auto;border-top:1px solid var(--line)}.sttable table{width:100%;border-collapse:collapse;font-size:13px}
 .sttable th,.sttable td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}.sttable th:first-child,.sttable td:first-child{text-align:left}.sttable th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
 .gssub{font-style:normal;font-size:12.5px;color:var(--muted);font-weight:600}
-.gscard{flex:1;min-height:0}.gscard .ch{flex-wrap:wrap;gap:10px}
+.gscard{flex:1;min-height:0}#gsSort{display:none}.gscard .ch{flex-wrap:wrap;gap:10px}
 .gswrap{overflow:auto;border-top:1px solid var(--line)}
 .gst{width:100%;border-collapse:collapse;font-size:13px}
 .gst th,.gst td{text-align:center;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -403,7 +403,7 @@ html{-webkit-text-size-adjust:100%}
  .gst td{border:0;padding:0;text-align:center;white-space:normal}.gst td::before{content:attr(data-l);display:block;color:var(--muted);font-size:11px;font-weight:600}
  .gst th:nth-child(3),.gst td:nth-child(3){padding-left:0} .gst td.nm{grid-column:1/-1}.gst td.nm::before{display:none}
  .gst td.bp{grid-column:1/-1}.gsbp{justify-content:center}.gsbp .gsbar{flex:1;width:auto;max-width:none}.gst td.st .pst{justify-content:center}
- #gsSort{width:100%;flex-wrap:wrap;justify-content:center;border-radius:16px}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
+ #gsSort{display:inline-flex;width:100%;flex-wrap:wrap;justify-content:center;border-radius:16px}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
 @media(max-width:900px){.sttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.stplot{min-height:260px}.stchart .ch h2{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -576,7 +576,7 @@ html{-webkit-text-size-adjust:100%}
       </div>
       <div class="card gscard">
         <div class="ch"><h2>Accounts</h2>
-          <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle Pass <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Tokens (Per Hour) <span class="ar">&#8597;</span></button></div></div>
+          <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle Pass <span class="ar">&#8597;</span></button><button type="button" data-s="sess">Tokens (Round) <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Tokens (Per Hour) <span class="ar">&#8597;</span></button><button type="button" data-s="st">Status <span class="ar">&#8597;</span></button></div></div>
         <div class="gswrap" id="gsList"><div class="stempty">Loading...</div></div>
         <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 10 s). Level changes at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Sorting: highest first.</p>
       </div>
@@ -1381,11 +1381,12 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   $("gsToday").textContent=today.toLocaleString();$("gsBp").innerHTML=bpk?`${bpd}<small>/ ${bpk}</small>`:"-";
   $("gsAcc").innerHTML=`${r.online??0}<small>/ ${r.accounts??0}</small>`;
   $("gsAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 10 s";
-  const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0}[gsSortBy];
+  const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0,sess:x=>x.sess==null?-1:+x.sess,
+    st:x=>gsState(x)[1].startsWith("Farming")&&x.since?gsNow()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No game stats yet. They show within a minute of a tab joining MM2 (with the phone on version 25.45 or newer).</div>';return}
   const th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
-  $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}<th>Tokens (Round)</th>${th("hour","Tokens (Per Hour)")}<th>Status</th></tr></thead><tbody>`+
+  $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Round)")}${th("hour","Tokens (Per Hour)")}${th("st","Status")}</tr></thead><tbody>`+
     rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
       return`<tr><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
         `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
