@@ -1386,7 +1386,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle pass")}<th>This session</th>${th("hour","Per hour")}<th>Full bags</th><th>Status</th><th></th></tr></thead><tbody>`+
     rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
       return`<tr><td class="nm"><b>Clone ${x.clone}</b><small>${esc(x.user||"no account")}${many?" · "+esc(x.phone):""}</small></td>`+
-        `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}${x.xp!=null?`<small class="x">${gsN(x.xp)} XP</small>`:""}</td>`+
+        `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
         `<td data-l="Snow Tokens">${gsN(x.tok)}</td>`+
         `<td class="bp" data-l="Battle pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p>=99.95||p===0?p.toFixed(0):p.toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
         `<td data-l="This session">${gsN(x.sess)} (${x.rounds??0} round${x.rounds===1?"":"s"})</td>`+
