@@ -1402,6 +1402,7 @@ const gsBpPct=r=>r.bpt>0&&r.bpc!=null?Math.min(100,100*r.bpc/r.bpt):null;
 function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
   for(const x of rows){if(x.tok!=null){tok+=+x.tok;anyTok=true}hour+=+x.hour||0;today+=+x.today||0;if(x.bpt>0&&x.bpc!=null){bpk++;if(+x.bpc>=+x.bpt)bpd++}}
+  if(r.tot_hour!=null)hour=+r.tot_hour;if(r.tot_today!=null)today=+r.tot_today;   // (all accounts, also the ones offline now)
   $("gsTok").textContent=anyTok?tok.toLocaleString():"-";$("gsHour").textContent=hour.toLocaleString()+" Tokens Per Hour (All Tabs)";
   $("gsToday").textContent=today.toLocaleString();$("gsBp").innerHTML=bpk?`${bpd}<small>/ ${bpk}</small>`:"-";
   $("gsAcc").innerHTML=`${r.online??0}<small>/ ${r.accounts??0}</small>`;
@@ -1409,7 +1410,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0,sess:x=>x.sess==null?-1:+x.sess,
     st:x=>gsState(x)[1].startsWith("Farming")&&x.since?gsNow()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
-  if(!rows.length){$("gsList").innerHTML='<div class="stempty">No game stats yet. They show within a minute of a tab joining MM2 (with the phone on version 25.45 or newer).</div>';return}
+  if(!rows.length){$("gsList").innerHTML='<div class="stempty">No accounts online in MM2 right now. An account shows here within a minute of joining the game, and leaves the list 5 minutes after it goes offline.</div>';return}
   const th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
   $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Round)")}${th("hour","Tokens (Per Hour)")}${th("st","Status")}<th title="The game server the account is in (first 6 characters). Shared = another of your accounts is in it too: one of them moves to another server by itself at its next break between rounds">Server</th></tr></thead><tbody>`+
     rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
