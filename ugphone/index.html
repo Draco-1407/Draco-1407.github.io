@@ -709,7 +709,9 @@ html{-webkit-text-size-adjust:100%}
 <script>
 {
 const $=id=>document.getElementById(id);
-function fitZoom(){const w=innerWidth,h=innerHeight,z=w<=760?1:Math.round(100*Math.max(.75,Math.min(1,w/1650,h/930)))/100;
+// fit to the screen: computers get everything smaller unless the window is very big (~2300 x 1140 shows at 100 %; a
+// 1840 x 910 window at about 80 %; 70 % at least); phones never
+function fitZoom(){const w=innerWidth,h=innerHeight,z=w<=760?1:Math.round(100*Math.max(.7,Math.min(1,w/2300,h/1140)))/100;
   const d=document.documentElement;d.style.zoom=z===1?"":String(z);d.style.setProperty("--z",String(z))}
 fitZoom();addEventListener("resize",fitZoom);
 // the clone sets (GitHub releases): picking one fills in its executor and Autoexec folder
