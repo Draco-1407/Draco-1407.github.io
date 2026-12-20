@@ -387,7 +387,7 @@ html{-webkit-text-size-adjust:100%}
 .sttable{max-height:340px;overflow:auto;border-top:1px solid var(--line)}.sttable table{width:100%;border-collapse:collapse;font-size:13px}
 .sttable th,.sttable td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}.sttable th:first-child,.sttable td:first-child{text-align:left}.sttable th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
 .gssub{font-style:normal;font-size:12.5px;color:var(--muted);font-weight:600}
-.gscard{flex:1;min-height:0}#gsSort{display:none}.gscard .ch{flex-wrap:wrap;gap:10px}
+.gscard{flex:1;min-height:0}#gsSort,.gsch{display:none}.gscard .ch{flex-wrap:wrap;gap:10px}
 .gswrap{overflow:auto;border-top:1px solid var(--line)}
 .gst{width:100%;border-collapse:collapse;font-size:13px}
 .gst th,.gst td{text-align:center;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -403,7 +403,7 @@ html{-webkit-text-size-adjust:100%}
  .gst td{border:0;padding:0;text-align:center;white-space:normal}.gst td::before{content:attr(data-l);display:block;color:var(--muted);font-size:11px;font-weight:600}
  .gst th:nth-child(3),.gst td:nth-child(3){padding-left:0} .gst td.nm{grid-column:1/-1}.gst td.nm::before{display:none}
  .gst td.bp{grid-column:1/-1}.gsbp{justify-content:center}.gsbp .gsbar{flex:1;width:auto;max-width:none}.gst td.st .pst{justify-content:center}
- #gsSort{display:inline-flex;width:100%;flex-wrap:wrap;justify-content:center;border-radius:16px}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
+ .gsch{display:flex}#gsSort{display:inline-flex;width:100%;flex-wrap:wrap;justify-content:center;border-radius:16px}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
 @media(max-width:900px){.sttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.stplot{min-height:260px}.stchart .ch h2{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -569,13 +569,13 @@ html{-webkit-text-size-adjust:100%}
         <h2>Game Stats</h2><span class="badge">MM2</span><span class="ppacts"><span class="note" id="gsAt"></span></span>
       </div>
       <div class="sttiles">
-        <div class="sttile" title="Snow Tokens of every account on a tab that is on, added up (the farm script's CURRENT CANDIES number). Underneath: Snow Tokens collected in the last hour by all of them"><span>Snow Tokens (all tabs)</span><b id="gsTok">-</b><em class="gssub" id="gsHour"></em></div>
-        <div class="sttile" title="Snow Tokens collected since midnight on this device's clock, all accounts (tokens spent don't count)"><span>Tokens earned today</span><b id="gsToday">-</b></div>
-        <div class="sttile" title="Accounts whose battle pass progress has reached its total - out of the accounts whose battle pass is known"><span>Battle pass finished</span><b id="gsBp">-</b></div>
-        <div class="sttile" title="Accounts in the game right now, on phones that are online - out of all saved accounts on tabs that are on"><span>Accounts online</span><b id="gsAcc">-</b></div>
+        <div class="sttile" title="Snow Tokens of every account on a tab that is on, added up (the farm script's CURRENT CANDIES number). Underneath: Snow Tokens collected in the last hour by all of them"><span>Snow Tokens (All Tabs)</span><b id="gsTok">-</b><em class="gssub" id="gsHour"></em></div>
+        <div class="sttile" title="Snow Tokens collected since midnight on this device's clock, all accounts (tokens spent don't count)"><span>Tokens Today</span><b id="gsToday">-</b></div>
+        <div class="sttile" title="Accounts whose battle pass progress has reached its total - out of the accounts whose battle pass is known"><span>Battle Pass Finished</span><b id="gsBp">-</b></div>
+        <div class="sttile" title="Accounts in the game right now, on phones that are online - out of all saved accounts on tabs that are on"><span>Accounts Online</span><b id="gsAcc">-</b></div>
       </div>
       <div class="card gscard">
-        <div class="ch"><h2>Accounts</h2>
+        <div class="ch gsch">
           <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle Pass <span class="ar">&#8597;</span></button><button type="button" data-s="sess">Tokens (Round) <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Tokens (Per Hour) <span class="ar">&#8597;</span></button><button type="button" data-s="st">Status <span class="ar">&#8597;</span></button></div></div>
         <div class="gswrap" id="gsList"><div class="stempty">Loading...</div></div>
         <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 10 s). Level changes at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Sorting: highest first.</p>
@@ -1377,7 +1377,7 @@ const gsBpPct=r=>r.bpt>0&&r.bpc!=null?Math.min(100,100*r.bpc/r.bpt):null;
 function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
   for(const x of rows){if(x.tok!=null){tok+=+x.tok;anyTok=true}hour+=+x.hour||0;today+=+x.today||0;if(x.bpt>0&&x.bpc!=null){bpk++;if(+x.bpc>=+x.bpt)bpd++}}
-  $("gsTok").textContent=anyTok?tok.toLocaleString():"-";$("gsHour").textContent=hour.toLocaleString()+" tokens per hour (all tabs)";
+  $("gsTok").textContent=anyTok?tok.toLocaleString():"-";$("gsHour").textContent=hour.toLocaleString()+" Tokens Per Hour (All Tabs)";
   $("gsToday").textContent=today.toLocaleString();$("gsBp").innerHTML=bpk?`${bpd}<small>/ ${bpk}</small>`:"-";
   $("gsAcc").innerHTML=`${r.online??0}<small>/ ${r.accounts??0}</small>`;
   $("gsAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 10 s";
