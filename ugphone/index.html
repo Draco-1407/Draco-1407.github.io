@@ -1082,8 +1082,8 @@ $("updBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   finally{delete btn.dataset.busy;btn.disabled=false}};
 // Log In/Out Accounts: one pop-up - log every tab in (the accounts saved on each phone page) or log every tab out
 function askLogin(n,farmOn){return new Promise(res=>{
-  $("lgTxt").textContent=`On ${n} phone${n===1?"":"s"}:\n\nLog In All: every tab logs in with the account saved for it on its phone page. Tabs with no account are skipped, and so are tabs already logged in as their saved account. Phones that are offline do it when they are back.\n\n`+
-    `Log Out All: every tab is closed and logged out on the phone (its saved login is deleted on the phone - nothing is sent to Roblox). The accounts stay saved on the dashboard, so Log In All puts them back.`+
+  $("lgTxt").textContent=`On ${n} phone${n===1?"":"s"}:\n\nLog In All: every tab is opened (if it's closed) and logged in with the account saved for it on its phone page. Tabs with no account are skipped, and so are tabs already logged in as their saved account. Phones that are offline do it when they are back.\n\n`+
+    `Log Out All: every tab is opened and logged out on the phone (its saved login is deleted on the phone - nothing is sent to Roblox), then checked that it shows Roblox's log-in page. Tabs that are switched off are only logged out. The accounts stay saved on the dashboard, so Log In All puts them back.`+
     (farmOn?`\n\nStart is on for ${farmOn===n?(n===1?"this phone":"these phones"):farmOn+" of them"}: Log Out All turns it off first (Start would log the tabs straight back in).`:"");
   $("lgm").classList.add("show");
   const done=v=>{$("lgm").classList.remove("show");$("lgNo").onclick=$("lgIn").onclick=$("lgOut").onclick=null;res(v)};
