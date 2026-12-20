@@ -1412,7 +1412,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No accounts online in MM2 right now. An account shows here within a minute of joining the game, and leaves the list 5 minutes after it goes offline.</div>';return}
   const th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
-  $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Round)")}${th("hour","Tokens (Per Hour)")}${th("st","Status")}<th title="The game server the account is in (first 6 characters). Shared = another of your accounts is in it too: one of them moves to another server by itself right away">Server</th></tr></thead><tbody>`+
+  $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Round)")}${th("hour","Tokens (Per Hour)")}${th("st","Status")}<th title="The game server the account is in (first 6 characters) and how many players are in it. Shared = another of your accounts is in it too: one of them moves to another server by itself right away">Server</th></tr></thead><tbody>`+
     rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
       return`<tr><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
         `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
@@ -1421,7 +1421,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
         `<td data-l="Tokens (Round)">${gsN(x.sess)} (${x.rounds??0} round${x.rounds===1?"":"s"})</td>`+
         `<td data-l="Tokens (Per Hour)">${gsN(x.hour)}</td>`+
         `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span>${esc(sl)}</span></span></td>`+
-        `<td data-l="Server">${x.srv?`<span class="gssv${x.dup?" dup":""}" title="${x.dup?"Another of your accounts is in this server too - one of them moves to another server by itself right away":"Only this account of yours is in this server"}">${esc(x.srv)}</span>`:"-"}</td></tr>`}).join("")+"</tbody></table>";
+        `<td data-l="Server">${x.srv?`<span class="gssv${x.dup?" dup":""}" title="${x.dup?"Another of your accounts is in this server too - one of them moves to another server by itself right away":"Only this account of yours is in this server"}">${esc(x.srv)}</span>${x.players!=null?` <span class="gsph" title="Players in this server">(${+x.players})</span>`:""}`:"-"}</td></tr>`}).join("")+"</tbody></table>";
   for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsTap(h.dataset.s)}
 
 for(const x of $("stRange").querySelectorAll("button"))x.classList.toggle("on",+x.dataset.d===stDays);   // (the range picked last time)
