@@ -386,6 +386,24 @@ html{-webkit-text-size-adjust:100%}
 .stempty[hidden]{display:none}.stempty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
 .sttable{max-height:340px;overflow:auto;border-top:1px solid var(--line)}.sttable table{width:100%;border-collapse:collapse;font-size:13px}
 .sttable th,.sttable td{text-align:right;padding:6px 10px;border-bottom:1px solid var(--line)}.sttable th:first-child,.sttable td:first-child{text-align:left}.sttable th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+.gssub{font-style:normal;font-size:12.5px;color:var(--muted);font-weight:600}
+.gscard{flex:1;min-height:0}.gscard .ch{flex-wrap:wrap;gap:10px}
+.gswrap{overflow:auto;border-top:1px solid var(--line)}
+.gst{width:100%;border-collapse:collapse;font-size:13px}
+.gst th,.gst td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.gst th:first-child,.gst td:first-child{text-align:left}.gst th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
+.gst th.srt{cursor:pointer;user-select:none}.gst th.srt:hover,.gst th.on{color:var(--ink)}.gst th.on::after{content:" \2193"}
+.gst td.nm b{font-weight:700}.gst td.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.gst td small.x{display:block;color:var(--muted);font-size:11px}
+.gsbp{display:flex;align-items:center;gap:8px;justify-content:flex-end}.gsbar{width:70px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}
+.gsbar i{display:block;height:100%;background:var(--cy);border-radius:9px}.gsbp.done .gsbar i{background:#22c55e}
+.gst td.st .pst{justify-content:flex-end}.gst td.up{color:var(--muted);font-size:11px;width:1%}
+@media(max-width:700px){.gst thead{display:none}.gst,.gst tbody,.gst tr,.gst td{display:block;width:auto}
+ .gst tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+ .gst td{border:0;padding:0;text-align:left;white-space:normal}.gst td::before{content:attr(data-l);display:block;color:var(--muted);font-size:11px;font-weight:600}
+ .gst td.nm{grid-column:1/-1}.gst td.nm::before{display:none}.gst td.up{grid-column:1/-1;text-align:right;width:auto}.gst td.up::before{display:none}
+ .gst td.bp{grid-column:1/-1}.gsbp{justify-content:flex-start}.gsbp .gsbar{flex:1;width:auto;max-width:none}.gst td.st .pst{justify-content:flex-start}
+ #gsSort{width:100%;overflow-x:auto;justify-content:space-between}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
 @media(max-width:900px){.sttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.stplot{min-height:260px}.stchart .ch h2{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -396,6 +414,7 @@ html{-webkit-text-size-adjust:100%}
     <div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z"/><path d="M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4"/><circle cx="9.9" cy="14.1" r="1"/><circle cx="14.1" cy="14.1" r="1"/><path d="M10.9 14.1h2.2"/><circle cx="16.6" cy="9.7" r=".45" fill="currentColor"/><circle cx="18.2" cy="11.2" r=".45" fill="currentColor"/><circle cx="16.6" cy="12.7" r=".45" fill="currentColor"/><circle cx="15" cy="11.2" r=".45" fill="currentColor"/></svg></div>
     <button class="ico" id="openProfiles" title="Profiles: game link, CPU per tab, executor folder and scripts - each phone is on one" aria-label="Profiles" style="margin-top:14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
     <button class="ico" id="openStats" title="Stats: accounts farming now, and per hour over 3 days to 3 months" aria-label="Stats" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg></button>
+    <button class="ico" id="openGstats" title="Game Stats (MM2): level, Snow Tokens and battle pass of every account" aria-label="Game Stats" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg></button>
     <button class="ico" id="openTools" title="Tools: format accounts (user:pass:cookie) and match private servers to accounts - nothing is saved" aria-label="Tools" style="margin:6px 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
     <button class="ico" id="openSettings" title="Settings" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.4 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
@@ -542,6 +561,24 @@ html{-webkit-text-size-adjust:100%}
         <div class="stplot" id="stPlot"><div class="stempty" id="stEmpty">Loading...</div></div>
         <div class="sttable" id="stTbl" hidden></div>
         <p class="note" style="margin:0">Each point = the average number of accounts farming during that hour (in the game, script ran). Counted every time a phone reports in (every 5 - 30 s); kept for 100 days.</p>
+      </div>
+    </section>
+    <section class="ppage" id="gspage" hidden aria-label="Game Stats">
+      <div class="pphead">
+        <button class="btn" id="gsBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
+        <h2>Game Stats</h2><span class="badge">MM2</span><span class="ppacts"><span class="note" id="gsAt"></span></span>
+      </div>
+      <div class="sttiles">
+        <div class="sttile" title="Snow Tokens of every account on a tab that is on, added up (the farm script's CURRENT CANDIES number). Underneath: Snow Tokens collected in the last hour by all of them"><span>Snow Tokens (all tabs)</span><b id="gsTok">-</b><em class="gssub" id="gsHour"></em></div>
+        <div class="sttile" title="Snow Tokens collected since midnight on this device's clock, all accounts (tokens spent don't count)"><span>Tokens earned today</span><b id="gsToday">-</b></div>
+        <div class="sttile" title="Accounts whose battle pass progress has reached its total - out of the accounts whose battle pass is known"><span>Battle pass finished</span><b id="gsBp">-</b></div>
+        <div class="sttile" title="Accounts in the game right now, on phones that are online - out of all saved accounts on tabs that are on"><span>Accounts online</span><b id="gsAcc">-</b></div>
+      </div>
+      <div class="card gscard">
+        <div class="ch"><h2>Accounts</h2>
+          <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level</button><button type="button" data-s="tok">Snow Tokens</button><button type="button" data-s="bp">Battle pass</button><button type="button" data-s="hour">Per hour</button></div></div>
+        <div class="gswrap" id="gsList"><div class="stempty">Loading...</div></div>
+        <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 10 s). Level and XP change at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Sorting: highest first.</p>
       </div>
     </section>
     <section class="ppage" id="ppage" hidden aria-label="Phone page">
@@ -1137,7 +1174,7 @@ function renderProfiles(){if(!prOpen)return;
     +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':"");
   if(!prDirty)prFill();prSide()}
 async function prLeaveOk(){return !prDirty||await ask("This profile has changes that are not saved. Leave them?","Leave")}
-function openProfiles(id){if(ppId)closePhone();if(stOpen)closeStats();if(tlOpen)closeTools();prOpen=true;if(id!=null)prCur=id;prDirty=false;
+function openProfiles(id){if(ppId)closePhone();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();prOpen=true;if(id!=null)prCur=id;prDirty=false;
   history.replaceState(null,"","#profiles");document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("prpage").hidden=false;$("prpage").style.display="";window.scrollTo(0,0);renderProfiles();loadProfiles();loadSummary()}
@@ -1182,7 +1219,7 @@ async function tlCopy(id){const v=$(id).value;if(!v){toast("Nothing to copy yet"
   let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){}
   if(!ok)try{$(id).select();ok=document.execCommand("copy");window.getSelection().removeAllRanges()}catch(e){}
   toast(ok?"Copied":"Couldn't copy - select the text and press Ctrl+C")}
-function openTools(){if(ppId)closePhone();if(prOpen)closeProfiles();if(stOpen)closeStats();tlOpen=true;history.replaceState(null,"","#tools");
+function openTools(){if(ppId)closePhone();if(gsOpen)closeGstats();if(prOpen)closeProfiles();if(stOpen)closeStats();tlOpen=true;history.replaceState(null,"","#tools");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("tlpage").hidden=false;$("tlpage").style.display="";window.scrollTo(0,0);tfRun();tmRun()}
@@ -1297,7 +1334,7 @@ $("bkYes").onclick=async()=>{const pl=bk.plan;if(!pl||bk.busy)return;const todo=
 // the text ink, thicker. Colour follows the phone (sorted by name), so a range change never repaints a phone
 const ST_COL=["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
 let stOpen=false,stDays=7,stData=null,stTimer=null,stHover=null;
-function openStats(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();stOpen=true;history.replaceState(null,"","#stats");
+function openStats(){if(ppId)closePhone();if(gsOpen)closeGstats();if(prOpen)closeProfiles();if(tlOpen)closeTools();stOpen=true;history.replaceState(null,"","#stats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stLoad();clearInterval(stTimer);stTimer=setInterval(()=>{if(stOpen&&!document.hidden&&connected)stLoad()},30000)}
@@ -1306,6 +1343,54 @@ function closeStats(){stOpen=false;clearInterval(stTimer);history.replaceState(n
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("stpage").hidden=true;$("stpage").style.display="none";renderAll()}
 $("openStats").onclick=()=>{if(!stOpen)openStats()};$("stBack").onclick=closeStats;
+// ---------- Game Stats (MM2): one row per account, refreshed every 10 s ----------
+let gsOpen=false,gsData=null,gsTimer=null,gsTick=null,gsSortBy="",gsAt=0;
+function openGstats(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();gsOpen=true;history.replaceState(null,"","#gstats");
+  document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
+  $("gspage").hidden=false;$("gspage").style.display="";window.scrollTo(0,0);gsLoad();clearInterval(gsTimer);clearInterval(gsTick);
+  gsTimer=setInterval(()=>{if(gsOpen&&!document.hidden&&connected)gsLoad()},10000);gsTick=setInterval(()=>{if(gsOpen&&!document.hidden)gsAges()},1000)}
+function closeGstats(){gsOpen=false;clearInterval(gsTimer);clearInterval(gsTick);history.replaceState(null,"",location.pathname+location.search);
+  document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
+  $("gspage").hidden=true;$("gspage").style.display="none";renderAll()}
+$("openGstats").onclick=()=>{if(!gsOpen)openGstats()};$("gsBack").onclick=closeGstats;
+$("gsSort").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)gsSetSort(b.dataset.s)});
+function gsSetSort(k){gsSortBy=k;for(const x of $("gsSort").querySelectorAll("button"))x.classList.toggle("on",x.dataset.s===k);gsDraw()}
+async function gsLoad(){const d0=new Date();d0.setHours(0,0,0,0);
+  try{const r=await rpc("ugc_dash_gstats",{p_today:Math.floor(d0/1000)});if(!gsOpen)return;gsData=r;gsAt=Date.now();gsDraw()}
+  catch(e){if(!gsData)$("gsList").innerHTML=`<div class="stempty">Couldn't load the game stats - ${esc(e.message)}</div>`}}
+const gsN=v=>v==null?"-":(+v).toLocaleString();
+const gsNow=()=>gsData?gsData.now+(Date.now()-gsAt)/1000:Date.now()/1000;
+const gsAgo=at=>{const d=Math.max(0,Math.round(gsNow()-at));return d<60?d+" s ago":d<3600?Math.round(d/60)+" min ago":Math.round(d/3600)+" h ago"};
+function gsState(r){   // what the account is doing now (from the phone's tab checker)
+  if(!r.online)return["off","Phone offline"];
+  if(r.status==="in_game")return/quiet|frozen/i.test(r.note||"")?["bad","Frozen"]:/^farming/i.test(r.note||"")?["ok","Farming"]:["wait","In the game"];
+  const m=ST[r.status]||["",r.status||"-"];return r.status==="signed_in"?["wait","Joining"]:[m[0],m[1]]}
+const gsBpPct=r=>r.bpt>0&&r.bpc!=null?Math.min(100,100*r.bpc/r.bpt):null;
+function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
+  let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
+  for(const x of rows){if(x.tok!=null){tok+=+x.tok;anyTok=true}hour+=+x.hour||0;today+=+x.today||0;if(x.bpt>0&&x.bpc!=null){bpk++;if(+x.bpc>=+x.bpt)bpd++}}
+  $("gsTok").textContent=anyTok?tok.toLocaleString():"-";$("gsHour").textContent=hour.toLocaleString()+" tokens per hour (all tabs)";
+  $("gsToday").textContent=today.toLocaleString();$("gsBp").innerHTML=bpk?`${bpd}<small>/ ${bpk}</small>`:"-";
+  $("gsAcc").innerHTML=`${r.online??0}<small>/ ${r.accounts??0}</small>`;
+  $("gsAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 10 s";
+  const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0}[gsSortBy];
+  if(key)rows.sort((a,b)=>key(b)-key(a)||a.clone-b.clone);
+  if(!rows.length){$("gsList").innerHTML='<div class="stempty">No game stats yet. They show within a minute of a tab joining MM2 (with the phone on version 25.45 or newer).</div>';return}
+  const many=new Set(rows.map(x=>x.phone)).size>1,th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t}</th>`;
+  $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle pass")}<th>This session</th>${th("hour","Per hour")}<th>Full bags</th><th>Status</th><th></th></tr></thead><tbody>`+
+    rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
+      return`<tr><td class="nm"><b>Clone ${x.clone}</b><small>${esc(x.user||"no account")}${many?" · "+esc(x.phone):""}</small></td>`+
+        `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}${x.xp!=null?`<small class="x">${gsN(x.xp)} XP</small>`:""}</td>`+
+        `<td data-l="Snow Tokens">${gsN(x.tok)}</td>`+
+        `<td class="bp" data-l="Battle pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p>=99.95||p===0?p.toFixed(0):p.toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
+        `<td data-l="This session">${gsN(x.sess)} (${x.rounds??0} round${x.rounds===1?"":"s"})</td>`+
+        `<td data-l="Per hour">${gsN(x.hour)}</td><td data-l="Full bags">${x.bags??0}</td>`+
+        `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span>${esc(sl)}</span></span></td>`+
+        `<td class="up" data-at="${x.at}">updated ${gsAgo(x.at)}</td></tr>`}).join("")+"</tbody></table>";
+  for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsSetSort(gsSortBy===h.dataset.s?"":h.dataset.s)}
+function gsAges(){for(const c of $("gsList").querySelectorAll("td.up[data-at]"))c.textContent="updated "+gsAgo(+c.dataset.at)}
 $("stRange").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;stDays=+b.dataset.d;
   for(const x of $("stRange").querySelectorAll("button"))x.classList.toggle("on",x===b);stLoad()});
 $("stTblBtn").onclick=()=>{const t=$("stTbl"),on=t.hidden;t.hidden=!on;$("stTblBtn").setAttribute("aria-pressed",on);$("stTblBtn").classList.toggle("cy",on);stDraw()};
@@ -1424,6 +1509,7 @@ function stTable(lines,total){const t=$("stTbl");if(t.hidden)return;const hs=[..
     hs.map(h=>{const d=new Date(h*1000);return `<tr><td>${d.toLocaleDateString([], {month:"short",day:"numeric"})} ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td><td>${(+total.get(h).toFixed(1))}</td>${multi?lines.map(l=>`<td>${l.v.get(h)==null?"-":+l.v.get(h).toFixed(1)}</td>`).join(""):""}</tr>`}).join("")+"</tbody></table>"}
 window.addEventListener("resize",()=>{if(stOpen&&stPrev){cancelAnimationFrame(stAnim);stRender(stPrev,true)}});
 if(location.hash==="#stats")setTimeout(()=>openStats(),700);
+if(location.hash==="#gstats")setTimeout(()=>openGstats(),700);
 
 $("prNew").onclick=async()=>{if(!await prLeaveOk())return;prCur="new";prDirty=false;renderProfiles();$("prName").focus()};
 $("prList").addEventListener("click",async e=>{const b=e.target.closest("[data-pr]");if(!b||+b.dataset.pr===prCur)return;if(!await prLeaveOk())return;prCur=+b.dataset.pr;prDirty=false;renderProfiles()});
@@ -1574,7 +1660,7 @@ function cutCookie(p){const w=String(p).search(/:?_\|WARNING/i);return w<0?Strin
 function splitAcc(v){v=String(v||"").trim();const c=v.indexOf(":");return c<0?[v,""]:[v.slice(0,c).trim(),cutCookie(v.slice(c+1))]}
 function setL(k,v){const a=accEl(k);if(!a)return;const [u,p]=splitAcc(v);a.querySelector(".u").value=u;a.querySelector(".p").value=p}
 function ppHTML(){let h="";for(let k=1;k<=NT;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p masked" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
-function openPhone(id){if(prOpen)closeProfiles();if(stOpen)closeStats();if(tlOpen)closeTools();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
+function openPhone(id){if(prOpen)closeProfiles();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";   // a page of its own: only the side bar, the title and Connected stay
   document.querySelector(".top .search").style.visibility="hidden";
