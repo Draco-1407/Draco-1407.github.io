@@ -788,9 +788,18 @@ async function poll(){
     afterCmd=waiting.length?Math.min(...waiting)-1:r.last_cmd;
     for(const b of batches){const ids=Object.keys(b.ids);if(!b.told&&ids.length&&ids.every(c=>b.res[c])){b.told=1;
       if(document.hidden){const bad=ids.filter(c=>!b.res[c].ok).length;notify(`"${b.cmd}" finished`,`${ids.length-bad} ok, ${bad} failed`)}}}
-    setConn(true,"Connected");save();renderAll();
+    pruneGone();setConn(true,"Connected");save();renderAll();
   }catch(e){}
 }
+// Activity forgets a phone that is gone from the dashboard (removed after 5 min offline, replaced): its presses go too.
+// Only once both the phone list and the UgPhone list have loaded, so nothing is dropped while the page is starting
+let ugLoaded=false;
+function pruneGone(){if(since===null||!ugLoaded)return;
+  const alive=k=>phones.has(k)||ug.devices.some(d=>d.id===k||"ug:"+d.id===k);
+  batches=batches.filter(b=>{
+    if(b.job){for(const k of Object.keys(b.job.items))if(!alive(k))delete b.job.items[k];return Object.keys(b.job.items).length>0}
+    for(const c of Object.keys(b.ids))if(!alive(b.ids[c])){delete b.ids[c];delete b.res[c]}
+    return Object.keys(b.ids).length>0})}
 
 const isUg=id=>id.startsWith("ug:");
 function ugExtra(){return ug.devices.filter(d=>!d.phone).map(d=>({id:"ug:"+d.id,name:d.name||"UgPhone",ug:d,info:{}}))}
@@ -1002,12 +1011,12 @@ async function cjLoad(){try{cjState=await rpc("ugc_clones_list",{});cjLoc=Date.n
   for(const j of cjState.jobs){const k=j.phone,prev=cjKnown[k];
     if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail")){const p=phones.get(k);notify(j.status==="done"?"Set Up Clones done":"Set Up Clones failed",(p?p.name:k)+": "+j.note)}
     cjKnown[k]=j.status}}
-async function ugLoad(){if(!cfg.pass)return;await cjLoad();try{ug=await rpc("ugc_ug_list",{})}catch(e){return}
+async function ugLoad(){if(!cfg.pass)return;await cjLoad();try{ug=await rpc("ugc_ug_list",{});ugLoaded=true}catch(e){return}
   for(const d of ug.devices){const j=d.job;if(!j)continue;const prev=ugKnown[j.id];
     if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail"))notify(j.status==="done"?"Auto Set Up done":"Auto Set Up failed",(d.name||d.id)+": "+(j.step||j.status));
     ugKnown[j.id]=j.status}
   for(const id of [...sel]) if(isUg(id)&&!ugExtra().some(p=>p.id===id)) sel.delete(id);
-  store.set("ug_known",ugKnown);renderPhones();renderSummary();renderLog()}
+  pruneGone();save();store.set("ug_known",ugKnown);renderPhones();renderSummary();renderLog()}
 $("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick the new UgPhone cards (they say NEW) first");return}
   const ids=[...sel],full=[],rerun=[],skip=[];
   const expd=ids.filter(isExp);
