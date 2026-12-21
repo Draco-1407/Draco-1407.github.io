@@ -861,12 +861,12 @@ function farmOf(p){
   if(!isOn(p.id))return["bad","OFFLINE","Phone offline - last seen "+ago(seen[p.id])];
   if(!fmRows)return["join","CHECKING","Reading the tabs..."];
   const rows=fmRows.get(p.id)||[];if(!rows.length)return["bad","NO ACCOUNTS","No tab has an account - nothing is farming"];
-  let bad="",join=0;const tip=[];
+  let bad="",join=0,mv=0;const tip=[];
   for(const x of rows){const s=ovState(x);let g=s[0],l=s[2];
-    if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&fmNow()-t>FM_STUCK){g="stuck";l="Stuck ("+l+" for "+Math.floor((fmNow()-t)/60)+" min)";bad=bad||"STUCK"}else join++}
+    if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&fmNow()-t>FM_STUCK){g="stuck";l="Stuck ("+l+" for "+Math.floor((fmNow()-t)/60)+" min)";bad=bad||"STUCK"}else if(g==="move")mv++;else join++}
     else if(g!=="farm")bad=bad||(g==="locked"?"LOCKED":l==="Stopped"?"STOPPED":l==="No account"?"NO ACCOUNT":g==="off"?"OFFLINE":l.toUpperCase());
     tip.push("Tab "+x.tab+(x.user?" ("+x.user+")":"")+": "+l+(s[3]?" - "+s[3]:""))}
-  return bad?["bad",bad,tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
+  return bad?["bad",bad,tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:mv?["join","MOVING SERVER",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
 const phaseOf=p=>isProc(p)?"proc":farmOf(p)[0];
 // the UgPhone plan (SVIP, GVIP, ...): the linked UgPhone card's plan name, else guessed from the plan's RAM + cores
 function planOf(p){const d=isUg(p.id)?p.ug:ugOf(p),n=String((d&&d.plan)||"").toUpperCase();if(n)return n;
