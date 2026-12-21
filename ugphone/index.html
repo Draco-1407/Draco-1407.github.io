@@ -794,7 +794,7 @@ async function poll(){
     const waiting=batches.flatMap(b=>Object.keys(b.ids).map(Number).filter(c=>!b.res[c]));
     afterCmd=waiting.length?Math.min(...waiting)-1:r.last_cmd;
     for(const b of batches){const ids=Object.keys(b.ids);if(!b.told&&ids.length&&ids.every(c=>b.res[c])){b.told=1;
-      if(document.hidden){const bad=ids.filter(c=>!b.res[c].ok).length;notify(`"${b.cmd}" finished`,`${ids.length-bad} ok, ${bad} failed`)}}}
+      if(document.hidden){const bad=ids.filter(c=>!b.res[c].ok).length;notify(`"${labelOf(b)}" finished`,`${ids.length-bad} ok, ${bad} failed`)}}}
     pruneGone();setConn(true,"Connected");save();renderAll();
   }catch(e){}
 }
@@ -875,12 +875,12 @@ function renderPhones(){
      const sy=c.querySelector(".csys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
      {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
      sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-     {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null)}
+     {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?esc(inf.temp_c)+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null)}
     {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&!cjHid[cj.phone+":"+cj.at]&&(cjOn||cj.at>cjNow()-(cj.status==="done"?20:600));
      if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap cjcap";cap.title="Click to hide";cap.style.cursor="pointer";cap.onclick=e=>{e.stopPropagation();const j=cjJob(p.id);if(j&&!CJ_ACTIVE.includes(j.status))cjHid[j.phone+":"+j.at]=1;cap.hidden=true};sc.appendChild(cap)}
      if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(cj.status==="done"?"Clones done - ":cj.status==="fail"?"Clones failed - ":"")+cj.note}}
     const s=c.querySelector(".screen"),f=frames.get(p.id),img=s.querySelector("img");
-    if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;
+    if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;
       img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
     else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=isExp(p.id)?"":ugBusy(p)?ugJob(p).step:!on?"Offline":inf.screen_tool===false?"Update this phone to see its screen":"Loading screen..."}
   });
@@ -933,7 +933,7 @@ async function send(cmd,ids,label,quiet){
   if(!ids.length){toast("Tick at least one phone first");return}
   try{const r=await rpc("ugc_dash_send",{p_ids:ids,p_cmd:cmd});const map={};for(const x of r)map[x.id]=x.phone;
     if(!r.length){toast("Those phones are gone");return}
-    let b=null;if(!quiet){b={cmd,label:label||"",at:Math.floor(Date.now()/1000),ids:map,res:{},open:false};batches.unshift(b);
+    let b=null;if(!quiet){b={cmd,label:label||"",at:Math.floor(now||Date.now()/1000),ids:map,res:{},open:false};batches.unshift(b);
       afterCmd=Math.min(afterCmd,Math.min(...r.map(x=>x.id))-1);save();renderLog()}
     toast(`Sent to ${r.length} phone${r.length>1?"s":""} - phones pick it up within a few seconds`);setTimeout(poll,1500);return b||true}
   catch(e){toast("Couldn't send - "+e.message)}
@@ -1299,8 +1299,8 @@ function bulkOpen(){if(!connected){toast("Not connected - open Settings first");
   bk={logins:{},loaded:false,order:prAllPhones().map(p=>p.id),chosen:new Set([...sel].filter(id=>!isUg(id)&&phones.has(id))),plan:null,busy:false};
   $("bkIn").value="";$("bkStep1").hidden=false;$("bkStep2").hidden=true;$("bkStep1").style.display="flex";$("bkStep2").style.display="none";
   bkPhones();bkRun();$("bulk").classList.add("show");setTimeout(()=>$("bkIn").focus(),60);
-  Promise.all(bk.order.map(id=>rpc("ugc_dash_logins",{p_phone:id}).then(r=>[id,(r||[]).map(x=>({k:+x.clone,u:String(x.username||"")}))]).catch(()=>[id,null])))
-    .then(rs=>{for(const [id,l] of rs)bk.logins[id]=l;bk.loaded=true;bkRun()})}
+  const my=bk;Promise.all(my.order.map(id=>rpc("ugc_dash_logins",{p_phone:id}).then(r=>[id,(r||[]).map(x=>({k:+x.clone,u:String(x.username||"")}))]).catch(()=>[id,null])))
+    .then(rs=>{if(bk!==my)return;for(const [id,l] of rs)bk.logins[id]=l;bk.loaded=true;bkRun()})}
 function bulkClose(){bk={logins:{},loaded:false,order:[],chosen:new Set(),plan:null,busy:false};$("bkIn").value="";$("bkPrev").innerHTML="";$("bkResList").innerHTML="";$("bulk").classList.remove("show")}
 const bkTabs=p=>{const t=[];for(let k=1;k<=NT;k++)if(tabOn(p,k))t.push(k);return t};
 function bkPhones(){$("bkPh").innerHTML=bk.order.length?bk.order.map(id=>{const p=phones.get(id),t=bkTabs(p),o=isOn(id);
@@ -1684,7 +1684,7 @@ $("prAssign").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),ids=prTic
     const othIds=mv.filter(id=>((phones.get(id)||{}).info||{}).clone_set!==undefined&&((phones.get(id)||{}).info||{}).clone_set!==(p.clone_release||"clones"));
     if(othIds.length)await cloneSwitch(othIds,p.clone_release||"clones",`${plural(mv.length,"phone")} moved - `)}
   catch(err){toast("Couldn't move the phones - "+err.message)}};
-document.addEventListener("keydown",async e=>{if(e.key==="Escape"&&prOpen&&!document.querySelector(".modal.show")&&await prLeaveOk())closeProfiles()});
+document.addEventListener("keydown",async e=>{if(e.key==="Escape"&&prOpen&&!document.querySelector(".modal.show")){e.stopImmediatePropagation();if(await prLeaveOk())closeProfiles()}});
 if(location.hash==="#profiles")setTimeout(()=>openProfiles(),700);
 
 // ---------- Autoexec scripts (of one profile) ----------
@@ -1811,10 +1811,10 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   const sy=$("ppSys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
   {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
   sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-  {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null);
+  {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?esc(inf.temp_c)+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null);
   renderTabs(on?inf:null);
   const s=$("ppScreen"),img=s.querySelector("img"),f=frames.get(ppId);
-  if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
+  if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
     s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
   else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=on?"Loading screen...":"Offline"}}
 async function ppSave(){if(!ppId)return;const list=[];for(let k=1;k<=NT;k++)list.push({clone:k,login:getL(k)});
@@ -1822,7 +1822,7 @@ async function ppSave(){if(!ppId)return;const list=[];for(let k=1;k<=NT;k++)list
   for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
   const seenU={},here=[];for(const x of list){const u=x.login.split(":")[0].trim().toLowerCase();if(!u)continue;
     if(seenU[u]){here.push(`Clone ${x.clone}: ${x.login.split(":")[0].trim()} is already on clone ${seenU[u]} of this phone`);accEl(x.clone).classList.add("warn");x.skip=1}else seenU[u]=x.clone}
-  const toSave=list.map(x=>x.skip?{clone:x.clone,keep:1}:x).filter(x=>!x.keep);
+  const toSave=list.filter(x=>!x.skip).sort((a,b)=>(a.login.trim()?1:0)-(b.login.trim()?1:0));   // emptied clones first: an account moved to a lower clone isn't refused as "already on" its old clone and then deleted
   let r;try{r=await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:toSave})}catch(e){$("ppMsg").textContent="Couldn't save: "+e.message;return}
   for(const e of r.errors||[])accEl(e.clone)?.classList.add("err");
   ppDirty=!!(r.errors||[]).length;for(const w of r.warnings||[])accEl(w.clone)?.classList.add("warn");
@@ -1884,7 +1884,7 @@ $("ppRemove").onclick=async()=>{if(!ppId)return;const n=(ppRows||[]).length;
   ppDirty=false;for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
   $("ppMsg").textContent=`Removed ${n} account${n===1?"":"s"}`;await ppLoad(true)};
 $("ppClear").onclick=()=>{$("ppPaste").value="";$("ppMsg").textContent="";$("ppPaste").focus()};
-window.addEventListener("keydown",e=>{if(e.key==="Escape"&&ppId&&!document.querySelector(".modal.show"))closePhone()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ppId&&!document.querySelector(".modal.show"))closePhone()});
 {const m=/#phone=([^&]+)/.exec(location.hash);if(m)setTimeout(()=>openPhone(decodeURIComponent(m[1])),600)}
 
 
@@ -1935,7 +1935,7 @@ $("customForm").addEventListener("submit",async e=>{e.preventDefault();const v=$
   if(mode==="sh"&&!await ask(`Run as root on ${ids.length} phone(s):\n${v}`,"Yes, run it"))return;send(mode==="sh"?"sh "+v:v,ids,"Custom command");$("customIn").value=""});
 $("log").addEventListener("click",e=>{const h=e.target.closest("[data-b]");if(!h)return;const b=batches[+h.dataset.b];b.open=!b.open;save();renderLog()});
 // Clear keeps only what is still working; a command a phone hasn't answered in 30 min is dropped too
-$("clearLog").onclick=()=>{const t=Math.floor(Date.now()/1000);batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()};
+$("clearLog").onclick=()=>{const t=Math.floor(now||Date.now()/1000);batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()};
 $("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
 $("setForm").addEventListener("submit",async e=>{e.preventDefault();
   const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
@@ -1943,7 +1943,8 @@ $("setForm").addEventListener("submit",async e=>{e.preventDefault();
   cfg=n;store.set("sb_url",cfg.url);store.set("sb_key",cfg.key);store.set("sb_pass",cfg.pass);$("settings").classList.remove("show");
   if(connChanged){phones.clear();profiles=[];since=null;setConn(false,"Connecting...");renderAll();await poll();loadProfiles()}});
 $("lvClose").onclick=closeLive;
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeLive();for(const m of document.querySelectorAll(".modal.show"))m.classList.remove("show")}});
+// Escape = the pop-up's own No/Close button, so whatever waits for its answer gets one (Update Apps stayed greyed out)
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;closeLive();for(const m of document.querySelectorAll(".modal.show")){const no={confirm:"cfNo",stopm:"stNo",lgm:"lgNo",rtm:"rtNo",bulk:"bkNo"}[m.id];if(no&&$(no).onclick&&!(m.id==="bulk"&&bk.busy))$(no).onclick();else m.classList.remove("show")}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();watchThumbs()}});
 
 renderAll();
