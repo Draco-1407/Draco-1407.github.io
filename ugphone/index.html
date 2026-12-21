@@ -707,9 +707,6 @@ html{-webkit-text-size-adjust:100%}
 <div class="modal" id="rename" role="dialog" aria-modal="true" aria-labelledby="rnTitle">
   <form class="box" id="rnForm"><h3 id="rnTitle">Phone</h3>
     <label>Name <input id="rnIn" maxlength="60" autocomplete="off"></label>
-    <label id="rnProfL">Profile <select id="rnProf"></select></label>
-    <label id="rnRamL">Real RAM (GB) <input id="rnRam" type="number" min="0" max="256" step="1" placeholder="what the phone says"></label>
-    <p class="note" id="rnRamN">UgPhone keeps its plan's RAM limit (GVIP 4 GB...) outside the phone, so the phone only sees the server's memory. Type the plan's RAM to show it on the dashboard - empty = what the phone says.</p>
     <label id="rnUgL" style="display:none">UgPhone card <select id="rnUg"></select></label>
     <p class="note" id="rnUgNote" hidden>This phone was set up by hand, so the dashboard doesn't know which UgPhone it is and lists it twice (once as "NEW"). Pick its UgPhone card here to show it as one phone.</p>
     <p class="note" id="rnNote" hidden>This phone is linked to a UgPhone, so it shows its UgPhone name. Rename it in UgPhone instead - the dashboard follows within a minute.</p>
@@ -855,9 +852,9 @@ function renderPhones(){
      cs.querySelector("span").textContent=isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones";
      cs.querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad"
      const sy=c.querySelector(".csys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
-     sy.querySelector(".cpu").innerHTML=`<em>CPU:</em>${has&&inf.cpu!=null?inf.cpu+"%":"-"}`;
+     {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
      sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-     sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?inf:null)}
+     sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?sysInf(p):null)}
     {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&!cjHid[cj.phone+":"+cj.at]&&(cjOn||cj.at>cjNow()-(cj.status==="done"?20:600));
      if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap cjcap";cap.title="Click to hide";cap.style.cursor="pointer";cap.onclick=e=>{e.stopPropagation();const j=cjJob(p.id);if(j&&!CJ_ACTIVE.includes(j.status))cjHid[j.phone+":"+j.at]=1;cap.hidden=true};sc.appendChild(cap)}
      if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(cj.status==="done"?"Clones done - ":cj.status==="fail"?"Clones failed - ":"")+cj.note}}
@@ -1758,7 +1755,13 @@ function renderTabs(inf){const m=new Map(((inf&&inf.tabs)||[]).map(t=>[+t[0],t])
     sm.classList.toggle("over",over);
     sm.title=`Tab ${k}: using ${used==null?"?":used+"%"} of one core (${cap==null?"no cap right now":"cap "+cap+"%"}) · ${fps==null?"FPS not read yet":fps+" FPS (read every 10 s)"} · RAM ${gbs(ram)}`+
       (lim?` (limit ${gbs(lim)}${over?": over it - restarted if it stays over for 3 minutes":""})`:" (no RAM limit in the profile)")}}
-function ramGB(p){const g=+(p&&p.ram_gb)||0;return g>0?g:Math.round((+(p&&p.info||{}).ram_total_mb||0)/1024)}
+// UgPhone sets the plan's RAM and CPU cores outside the phone, so the phone sees the server (8 cores, ~15 GB). The
+// UgPhone helper reads the plan from the UgPhone website (plan_ram / plan_cores); CPU % is then of the plan's cores
+function ramGB(p){const g=+(p&&p.plan_ram)||+(p&&p.ram_gb)||0;return g>0?g:Math.round((+(p&&p.info||{}).ram_total_mb||0)/1024)}
+function coresOf(p){return +(p&&p.plan_cores)||+((p&&p.info||{}).cores)||8}
+function cpuOf(p){const inf=(p&&p.info)||{};if(inf.cpu==null)return null;const n=+inf.cores||0,c=+(p&&p.plan_cores)||0;
+  return c>0&&n>c?Math.min(100,Math.round(+inf.cpu*n/c)):+inf.cpu}
+function sysInf(p){const inf=(p&&p.info)||{};return Object.assign({},inf,{cores:coresOf(p),cpu:cpuOf(p)})}
 function renderFarm(p){const b=$("ppFarm"),on=!!(p&&p.farm);if(b.dataset.busy)return;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);b.querySelector(".ft").textContent=on?"Start":"Stop"}
 function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p){$("ppName").textContent=ppId;return}
   const on=isOn(ppId),inf=p.info||{};$("ppName").textContent=p.name||ppId;
@@ -1767,9 +1770,9 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   $("ppStat").querySelector("span").textContent=!on?"Offline":tot?`${act} / ${tot} Roblox`:!tabsOnN(p)?"All tabs off":"No clones";ppStatuses();
   $("ppStat").querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad";
   const sy=$("ppSys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
-  sy.querySelector(".cpu").innerHTML=`<em>CPU:</em>${has&&inf.cpu!=null?inf.cpu+"%":"-"}`;
+  {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
   sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-  sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?inf:null);
+  sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?sysInf(p):null);
   renderTabs(on?inf:null);
   const s=$("ppScreen"),img=s.querySelector("img"),f=frames.get(ppId);
   if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
@@ -1857,23 +1860,18 @@ $("plist").addEventListener("click",e=>{
   const s=e.target.closest("[data-sel]");if(s){const id=s.dataset.sel;s.checked?sel.add(id):sel.delete(id);save();renderPhones();renderTarget();return}
   const l=e.target.closest("[data-live]");if(l&&!isUg(l.dataset.live)){openPhone(l.dataset.live);return}
   const cd=e.target.closest(".ph");if(cd&&!e.target.closest("[data-edit],[data-sel],button,input")&&!isUg(cd.dataset.n)){openPhone(cd.dataset.n);return}
-  const r=e.target.closest("[data-edit]");if(r){const id=r.dataset.edit,u=isUg(id);$("rnIn").value=u?(ugExtra().find(p=>p.id===id)||{}).name||"UgPhone":pname(id);$("rename").dataset.n=id;$("rnProfL").style.display=u?"none":"";
-    $("rnProf").innerHTML='<option value="">No profile</option>'+profiles.map(o=>`<option value="${o.id}">${esc(o.name)}${o.phones>0?" (running)":""}</option>`).join("");$("rnProf").value=String((profOf(phones.get(id))||{}).id??"");$("rnTitle").textContent=u?"UgPhone (not set up yet)":id;
-    $("rnRamL").style.display=$("rnRamN").style.display=u?"none":"";$("rnRam").value=(phones.get(id)||{}).ram_gb||"";
+  const r=e.target.closest("[data-edit]");if(r){const id=r.dataset.edit,u=isUg(id);$("rnIn").value=u?(ugExtra().find(p=>p.id===id)||{}).name||"UgPhone":pname(id);$("rename").dataset.n=id;$("rnTitle").textContent=u?"UgPhone (not set up yet)":id;
     $("rnIn").disabled=u;$("rnNote").hidden=!(u||phones.get(id)?.info?.ug_id);
     {const free=u||phones.get(id)?.info?.ug_id?[]:ug.devices.filter(d=>!d.phone&&!d.expired);   // a phone set up by hand: link it to its UgPhone card
      $("rnUg").innerHTML='<option value="">Not linked</option>'+free.map(d=>`<option value="${esc(d.id)}">${esc(d.name||"UgPhone")}</option>`).join("");$("rnUg").value="";
      $("rnUgL").style.display=free.length?"":"none";$("rnUgNote").hidden=!free.length}
     $("rename").classList.add("show");(u?$("rnNo"):$("rnIn")).focus()}});
 $("rnForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("rnIn").value.trim(),id=$("rename").dataset.n;$("rename").classList.remove("show");
-  const ph=phones.get(id),pv=+$("rnProf").value,pr=profiles.find(o=>o.id===pv);if(isUg(id)||!ph)return;
+  const ph=phones.get(id);if(isUg(id)||!ph)return;
   const ugl=$("rnUgL").style.display==="none"?"":$("rnUg").value;
   if(ugl&&/^[0-9a-f-]{20,}$/.test(ugl))await send("ug-link "+ugl,[id],"Link to its UgPhone card");   // (the phone then takes the UgPhone name)
   if(v&&v!==ph.name)try{await rpc("ugc_dash_rename",{p_id:id,p_name:v});ph.name=v;renderAll();toast("Renamed")}catch(e){}
-  {const g=Math.round(+$("rnRam").value)||0,ng=g>=1&&g<=256?g:null;if(ng!==(ph.ram_gb??null))try{await rpc("ugc_dash_phone_ram",{p_id:id,p_gb:ng||0});ph.ram_gb=ng;renderAll();toast(ng?`RAM shown as ${ng} GB`:"RAM shown as the phone says")}catch(e){toast("Couldn't save the RAM - "+e.message)}}
-  if(!pr&&profOf(ph)&&$("rnProf").value==="")try{await prMove(null,[id]);renderAll();loadProfiles();toast(`${ph.name} has no profile now - it stops until put on one`)}catch(e){toast("Couldn't change the profile - "+e.message)}
-  if(pr&&pr.id!==(profOf(ph)||{}).id)try{await rpc("ugc_dash_profile_assign",{p_ids:[id],p_profile:pr.id});ph.profile=pr.id;renderAll();loadProfiles();
-    toast(`${ph.name} is on the profile "${pr.name}" now - it follows its game link, CPU per tab and scripts by itself`)}catch(e){toast("Couldn't change the profile - "+e.message)}});
+});
 $("rnForget").onclick=async()=>{const id=$("rename").dataset.n,u=isUg(id),nm=u?$("rnIn").value:pname(id);$("rename").classList.remove("show");
   if(!await ask(`Remove ${nm} from the dashboard?\nThis only clears it from this list - the cloud phone on UgPhone is not deleted or reset.\nIf it still exists on UgPhone (or is online), it comes back here by itself within a minute or two.`,"Yes, remove"))return;
   try{const ugId=ugIdOf(id);if(ugId)await rpc("ugc_ug_hide",{p_ids:[ugId]});
