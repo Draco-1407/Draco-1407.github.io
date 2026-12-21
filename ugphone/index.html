@@ -854,7 +854,7 @@ function renderPhones(){
      const sy=c.querySelector(".csys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
      {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
      sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-     sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?sysInf(p):null)}
+     {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null)}
     {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&!cjHid[cj.phone+":"+cj.at]&&(cjOn||cj.at>cjNow()-(cj.status==="done"?20:600));
      if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap cjcap";cap.title="Click to hide";cap.style.cursor="pointer";cap.onclick=e=>{e.stopPropagation();const j=cjJob(p.id);if(j&&!CJ_ACTIVE.includes(j.status))cjHid[j.phone+":"+j.at]=1;cap.hidden=true};sc.appendChild(cap)}
      if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(cj.status==="done"?"Clones done - ":cj.status==="fail"?"Clones failed - ":"")+cj.note}}
@@ -867,10 +867,10 @@ function renderPhones(){
 function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector(".exp");
   if(on&&!x){x=document.createElement("div");x.className="exp";x.textContent="EXPIRED";sc.appendChild(x)}if(x)x.hidden=!on}
 function renderTarget(){}
-function renderSummary(){const on=[...phones.keys()].filter(isOn).length,extra=ugExtra().length,tot=total+extra;
-  const proc=new Set([...Object.keys(open),...ug.devices.filter(d=>d.job&&(d.job.status==="running"||d.job.status==="pending")).map(d=>d.id),
-    ...cjState.jobs.filter(j=>CJ_ACTIVE.includes(j.status)).map(j=>j.phone)]).size;
-  $("nTot").textContent=tot;$("nOn").textContent=on;$("nOff").textContent=tot-on;$("nProc").textContent=proc}
+// the numbers count the same cards the filter buttons show: a phone that is linked to a UgPhone card is one phone (its
+// UgPhone set-up job and its commands are not counted twice), a NEW UgPhone card counts as offline
+function renderSummary(){const all=[...phones.values(),...ugExtra()],on=all.filter(p=>isOn(p.id)).length;
+  $("nTot").textContent=all.length;$("nOn").textContent=on;$("nOff").textContent=all.length-on;$("nProc").textContent=all.filter(isProc).length}
 const CMD_LABEL={"reboot":"Restart phone","setup":"Auto Set Up","clones-signin":"Log In Accounts","clones-logout":"Log Out Accounts","clones-restart":"Restart Tabs","clones-rejoin":"Restart Tabs (rejoin only)","clones-leave":"Stop (leave game)","farm-ack on":"Start","farm-ack off":"Stop (stay in game)"};
 const labelOf=b=>b.label||CMD_LABEL[b.cmd]||(/^clones-signin \d+$/.test(b.cmd||"")?"Log In (clone "+b.cmd.split(" ")[1]+")":"Custom command");
 // a button that starts a set-up job (Auto Set Up through the UgPhone website, Set Up Clones) or just reports (Cancel): its
@@ -1741,14 +1741,14 @@ function ppStatuses(){if(!ppId)return;const p=phones.get(ppId);let own=0;
     sp.textContent=x?m[1]+(x.note&&x.status!=="signed_in"?": "+x.note:"")+(x.at?" · "+ago(x.at):""):"No account";
     st.title=sp.textContent+(x?"":" - this tab is on but has no account: it waits. Save one here and it logs in by itself")+(stopd?"\nStop is on: the tabs are not checked, so this is the last thing the phone saw":"")}
   const bp=$("ppBackProf");bp.hidden=!own;bp.textContent=own?`Back to profile (${own})`:"Back to profile"}
-// LOAD = the phone's 1-minute load average: how many threads want a CPU core at the same moment (its number of cores = all
-// busy). Threads of a tab that is paused by its CPU cap count as waiting too, so a high load alone doesn't mean the phone
+// LOAD = about how many of this phone's threads want a CPU core at the same moment, averaged over 1 minute (counted by the
+// phone itself from 25.77: Android's own load average on a UgPhone is the whole server's, ~30 even on an idle phone). Threads of a tab that is paused by its CPU cap count as waiting too, so a high load alone doesn't mean the phone
 // is overloaded - it is when the CPU is also nearly full. So: red = load above 2x the cores AND CPU 85%+,
 // amber = load above the cores AND CPU 70%+, else green
 function setLoad(el,inf){if(!el)return;const l=inf&&inf.load!=null?+inf.load:null,n=(inf&&+inf.cores)||8,c=inf&&inf.cpu!=null?+inf.cpu:0;
   const k=l==null?"":l>2*n&&c>=85?"hi":l>n&&c>=70?"mid":"ok";
   el.className="ld"+(k?" "+k:"");
-  el.innerHTML=`<em>LOAD:</em>${l==null?"-":l.toFixed(l<10?1:0)}`;
+  el.innerHTML=`<em>LOAD:</em>${l==null||inf.load_own!==true?"-":l.toFixed(l<10?1:0)}`;if(l!=null&&inf.load_own!==true){el.className="ld";el.title="This phone's script is older than 25.77: its load number was the whole UgPhone server's, not the phone's - it shows after the phone updates (within a few minutes)";return}
   el.title=l==null?"":`Load ${l}: about ${Math.round(l)} threads want a CPU core at the same moment (this phone has ${n} cores). `+
     (k==="ok"&&l>n?`The CPU is only ${c}% busy, so the waiting ones are threads of tabs paused by their CPU cap - the phone has room.`:
      k==="ok"?"The phone has room.":k==="mid"?`The CPU is ${c}% busy: getting full.`:`The CPU is ${c}% busy: overloaded - lower "CPU per tab" in Settings.`)}
@@ -1763,6 +1763,7 @@ function renderTabs(inf){const m=new Map(((inf&&inf.tabs)||[]).map(t=>[+t[0],t])
       (lim?` (limit ${gbs(lim)}${over?": over it - restarted if it stays over for 3 minutes":""})`:" (no RAM limit in the profile)")}}
 // UgPhone sets the plan's RAM and CPU cores outside the phone, so the phone sees the server (8 cores, ~15 GB). The
 // UgPhone helper reads the plan from the UgPhone website (plan_ram / plan_cores); CPU % is then of the plan's cores
+const TEMP_TIP="The chip temperature of the UgPhone server this phone runs on (a cloud phone has no chip of its own - phones on the same server show the same number)";
 function ramGB(p){const g=+(p&&p.plan_ram)||+(p&&p.ram_gb)||0;return g>0?+g.toFixed(1):Math.round((+(p&&p.info||{}).ram_total_mb||0)/1024)}
 function coresOf(p){return +(p&&p.plan_cores)||+((p&&p.info||{}).cores)||8}
 function cpuOf(p){const inf=(p&&p.info)||{};if(inf.cpu==null)return null;const n=+inf.cores||0,c=+(p&&p.plan_cores)||0;
@@ -1778,7 +1779,7 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   const sy=$("ppSys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
   {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
   sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-  sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?sysInf(p):null);
+  {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null);
   renderTabs(on?inf:null);
   const s=$("ppScreen"),img=s.querySelector("img"),f=frames.get(ppId);
   if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
