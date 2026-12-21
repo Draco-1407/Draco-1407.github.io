@@ -875,10 +875,14 @@ const CMD_LABEL={"reboot":"Restart phone","setup":"Auto Set Up","clones-signin":
 const labelOf=b=>b.label||CMD_LABEL[b.cmd]||(/^clones-signin \d+$/.test(b.cmd||"")?"Log In (clone "+b.cmd.split(" ")[1]+")":"Custom command");
 // a button that starts a set-up job (Auto Set Up through the UgPhone website, Set Up Clones) or just reports (Cancel): its
 // result is read from the job lists - "wait" until the job that belongs to this press is done or has failed
-function jobRes(b){const out={};for(const k of Object.keys(b.job.items)){let st="wait",note="";
+// A press whose job never shows up (phone removed / re-linked, job list gone) fails after 10 min, and a job still
+// "running" after 3 h is called stuck - so nothing stays on PROCESSING forever
+function jobRes(b){const out={},age=Math.floor(now||Date.now()/1000)-b.at;for(const k of Object.keys(b.job.items)){let st="wait",note="",seen=false;
     if(b.job.type==="note")st="ok";
-    else if(b.job.type==="cj"||b.job.type==="ax"){const j=cjJob(k);if(j&&j.at>=b.at-15){note=j.note||"";st=CJ_ACTIVE.includes(j.status)?"wait":j.status==="done"?"ok":"bad"}}
-    else{const d=ug.devices.find(x=>x.id===k),j=d&&d.job;if(j&&j.at>=b.at-15){note=j.step||"";st=jobOn(j)?"wait":j.status==="done"?"ok":"bad"}}
+    else if(b.job.type==="cj"||b.job.type==="ax"){const j=cjJob(k);if(j&&j.at>=b.at-15){seen=true;note=j.note||"";st=CJ_ACTIVE.includes(j.status)?"wait":j.status==="done"?"ok":"bad"}}
+    else{const d=ug.devices.find(x=>x.id===k),j=d&&d.job;if(j&&j.at>=b.at-15){seen=true;note=j.step||"";st=jobOn(j)?"wait":j.status==="done"?"ok":"bad"}}
+    if(st==="wait"&&!seen&&age>600){st="bad";note="No answer - the job never started (phone gone or re-linked?)"}
+    else if(st==="wait"&&age>10800){st="bad";note="Stuck - still not done after 3 hours"}
     out[k]={st,note}}return out}
 function addJob(label,type,items,text){batches.unshift({cmd:"",label,at:Math.floor(now||Date.now()/1000),ids:{},res:{},job:{type,items,text:text||""}});save();renderLog()}
 function renderLog(){
@@ -1899,7 +1903,8 @@ $("customForm").addEventListener("submit",async e=>{e.preventDefault();const v=$
   const ids=[...sel].filter(id=>!isUg(id));if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
   if(mode==="sh"&&!await ask(`Run as root on ${ids.length} phone(s):\n${v}`,"Yes, run it"))return;send(mode==="sh"?"sh "+v:v,ids,"Custom command");$("customIn").value=""});
 $("log").addEventListener("click",e=>{const h=e.target.closest("[data-b]");if(!h)return;const b=batches[+h.dataset.b];b.open=!b.open;save();renderLog()});
-$("clearLog").onclick=()=>{batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()};
+// Clear keeps only what is still working; a command a phone hasn't answered in 30 min is dropped too
+$("clearLog").onclick=()=>{const t=Math.floor(Date.now()/1000);batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()};
 $("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
 $("setForm").addEventListener("submit",async e=>{e.preventDefault();
   const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
