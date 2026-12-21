@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Delta Keys - UgPhone Control</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23140a05'/%3E%3Cg fill='none' stroke='%23ffa94d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='translate%282.4 2.4%29 scale%28.8%29'%3E%3Cpath d='m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4'/%3E%3Cpath d='m21 2-9.6 9.6'/%3E%3Ccircle cx='7.5' cy='15.5' r='5.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Delta Keys: one block per phone that runs Delta. Delta's key is tied to the phone (HWID), so 1 key = 1 phone.
+   The phone copies Delta's "Get Key" link and sends it here; you open it, get the key, paste it in that phone's
+   block; the phone types it into all its tabs by itself. Same look as index.html (near-black, #161616 cards, orange) */
+:root{--bg:#0b0b0b;--card:#161616;--rail:#131313;--row:#1f1f1f;--row2:#2a2a2a;--line:#262626;
+--ink:#f4f4f4;--muted:#9a9a9a;--cy:#ffa94d;--cy-ink:#2b1500;--green:#22c55e;--red:#ef4444;--amber:#facc15;--beige:#d6c09a;--r:22px}
+*{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#323232 transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#323232;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:var(--cy)}
+html{color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 Poppins,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+svg{display:block}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:76px minmax(0,1fr);gap:16px;padding:16px;min-height:calc(100vh / var(--z,1))}
+/* rail */
+.rail{background:var(--rail);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;position:sticky;top:16px;height:calc(100vh / var(--z,1) - 32px)}
+.logo{width:44px;height:44px;border-radius:14px;background:#140a05;color:var(--cy);border:1px solid #ffa94d44;display:grid;place-items:center;cursor:pointer;transition:border-color .15s}
+.logo:hover,.logo:focus-visible{border-color:var(--cy);outline:none}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--muted)}
+.ico:hover{background:var(--row2);color:var(--cy)}.ico.here{background:#ffa94d1f;color:var(--cy)}
+/* top */
+.main{display:flex;flex-direction:column;gap:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:999px;padding:0 16px;min-height:44px;max-width:340px}
+.search input{background:none;border:0;outline:0;flex:1;font-size:15px;min-height:42px}
+.search svg{color:var(--muted);flex:none}
+h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-serif;color:var(--cy);white-space:nowrap}
+.tr{display:flex;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border-radius:999px;background:var(--card);font-weight:600;white-space:nowrap;font-size:13px}
+.seg{display:inline-flex;background:var(--row);border-radius:999px;padding:4px;gap:2px}
+.seg button{min-height:34px;padding:4px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--cy);color:var(--cy-ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 3px #ef444422}
+.dot.on{background:var(--green);box-shadow:0 0 0 3px #22c55e26}.dot.off{background:#555;box-shadow:0 0 0 3px #55555526}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 16px;border-radius:999px;background:var(--row2);font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover:not(:disabled){background:#363636}.btn.cy{background:var(--cy);color:var(--cy-ink)}
+.btn.cy:hover:not(:disabled){background:var(--cy);filter:brightness(1.1)}.btn.ghost{background:none;border:1px solid var(--line)}
+.btn.sm{min-height:32px;padding:3px 12px;font-size:12px}
+.card{background:var(--card);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px}
+.note{margin:0;color:var(--muted);font-size:12px}
+.banner{background:#2a1515;border:1px solid #ef444455;border-radius:14px;padding:10px 14px;display:none}
+.banner.show{display:block}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--row2);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+/* tool bar: counters, filter, buttons */
+.bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.cnts{display:flex;gap:8px;flex-wrap:wrap}
+.cnt{display:flex;align-items:baseline;gap:8px;background:var(--row);border-radius:14px;padding:8px 14px;font-size:13px;font-weight:600;color:#cfcfcf;white-space:nowrap}
+.cnt b{font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.cnt.all b{color:var(--cy)}.cnt.need b{color:#f87171}.cnt.ok b{color:#4ade80}
+.bacts{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.bar .note{flex-basis:100%;line-height:1.55}
+/* the blocks: one per phone */
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));align-items:start}
+.blk{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}
+.blk.need{border-color:#ef444466}.blk.ok{border-color:#22c55e40}.blk.typing{border-color:#facc1555}
+.bh{display:flex;align-items:center;gap:10px}
+.bh .bn{flex:1;display:flex;flex-direction:column;gap:1px}
+.bh .nm{font-weight:800;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bh small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#3a3a3a;color:#ddd;white-space:nowrap;flex:none}
+.st{font-weight:800;font-size:20px;letter-spacing:.4px;border-radius:14px;padding:10px 14px;background:var(--row);color:var(--muted)}
+.st.need{background:#ef44441f;color:#f87171}.st.ok{background:#22c55e1a;color:#4ade80}.st.typing{background:#facc151a;color:var(--amber)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs:empty{display:none}
+.tabs span{display:inline-flex;align-items:center;gap:6px;background:var(--row);border-radius:9px;padding:3px 9px;font-size:12px;font-weight:600;color:#cfcfcf;white-space:nowrap}
+.tabs i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
+.tabs .need i,.tabs .bad i{background:var(--red)}.tabs .ok i{background:var(--green)}.tabs .typing i{background:var(--amber)}
+.why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#cfcfcf}.why:empty{display:none}
+.why li{line-height:1.45}.why li.bad{color:#f87171;font-weight:600}.why li.good{color:#4ade80}.why li.m{color:var(--muted)}
+.sec{display:flex;flex-direction:column;gap:6px;background:var(--row);border-radius:14px;padding:10px 12px}
+.sl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lrow,.krow{display:flex;gap:6px;align-items:center}
+.lrow input,.krow input{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--row2);padding:6px 10px;font:12.5px/1.3 ui-monospace,Consolas,monospace;outline:none;color:inherit}
+.lrow input{cursor:text;text-overflow:ellipsis}
+.lrow input:focus,.krow input:focus{border-color:var(--cy)}
+.krow input{font-size:13.5px}.krow input::placeholder{font:500 12.5px Poppins,system-ui,sans-serif;color:#7a7a7a}
+.sub{font-size:11.5px;color:var(--muted)}.sub:empty{display:none}
+.nolink{font-size:12.5px;color:var(--muted)}
+.saved{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.saved code{font:600 12px ui-monospace,Consolas,monospace;color:var(--ink);background:var(--row2);border-radius:7px;padding:2px 7px;word-break:break-all}
+.saved .btn{margin-left:auto}
+.empty{background:var(--card);border-radius:var(--r);padding:28px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+/* settings */
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:10}
+.modal.show{display:grid}
+.box{width:min(520px,100%);background:var(--card);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
+.box h3{margin:0;color:var(--cy);font:700 19px Poppins,sans-serif}
+.box label{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.box input{min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--row);padding:8px 12px;font-size:16px}
+.box .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.masked{-webkit-text-security:disc}
+/* phone screens: one column, the rail on top, 16 px text in boxes (iPhones zoom in on smaller text) */
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr);gap:12px;padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+ .rail{position:static;height:auto;flex-direction:row;padding:8px 12px}
+ .rail .ico{margin:0!important}
+ .top{grid-template-columns:minmax(0,1fr) auto;gap:10px}.top .search{max-width:none;order:3;grid-column:1/-1}.tr{order:2}
+ h1{text-align:left;font-size:24px;order:1}
+ .card{padding:16px;border-radius:18px}
+ .bar{gap:10px}.cnts{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.cnt{flex-direction:column;align-items:flex-start;gap:0;padding:8px 12px}
+ .seg{width:100%}.seg button{flex:1;padding:4px 8px}
+ .bacts{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .blk{padding:14px;border-radius:18px}
+ input,.search input,.lrow input,.krow input{font-size:16px!important}
+ .krow input::placeholder{font-size:13px}
+ .box{padding:18px;max-height:calc(100dvh - 24px);overflow:auto}
+ .toast{bottom:max(18px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="App">
+    <a class="logo" href="./" title="Dashboard (home)" aria-label="Dashboard home"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z"/><path d="M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4"/><circle cx="9.9" cy="14.1" r="1"/><circle cx="14.1" cy="14.1" r="1"/><path d="M10.9 14.1h2.2"/><circle cx="16.6" cy="9.7" r=".45" fill="currentColor"/><circle cx="18.2" cy="11.2" r=".45" fill="currentColor"/><circle cx="16.6" cy="12.7" r=".45" fill="currentColor"/><circle cx="15" cy="11.2" r=".45" fill="currentColor"/></svg></a>
+    <a class="ico" href="./" title="Back to the dashboard" aria-label="Back to the dashboard" style="margin-top:14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg></a>
+    <span class="ico here" title="Delta Keys (this page)" aria-label="Delta Keys" style="margin:6px 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg></span>
+    <button class="ico" id="openSettings" title="Settings" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.4 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </nav>
+
+  <div class="main">
+    <header class="top">
+      <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" name="delta-phone-search" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Search phones..." aria-label="Search phones"></label>
+      <h1>Delta Keys</h1>
+      <div class="tr"><span class="pill"><span class="dot" id="connDot"></span><span id="connTxt">Not connected</span></span></div>
+    </header>
+    <div class="banner" id="banner"></div>
+
+    <section class="card bar" aria-label="Counters and buttons">
+      <div class="cnts">
+        <div class="cnt all" title="Phones that run Delta"><b id="nAll">0</b><span>Phones</span></div>
+        <div class="cnt need" title="Delta asks for a key on a tab of the phone (or the key was refused)"><b id="nNeed">0</b><span>❌ Need key</span></div>
+        <div class="cnt ok" title="Every tab that shows Delta has a working key"><b id="nOk">0</b><span>✅ Key OK</span></div>
+      </div>
+      <div class="seg" id="filt" role="group" aria-label="Show phones">
+        <button type="button" class="on" data-f="all">All</button><button type="button" data-f="need">Needs key</button><button type="button" data-f="ok">Key OK</button>
+      </div>
+      <div class="bacts">
+        <button type="button" class="btn" id="copyAll" title="Copy the key link of every phone that needs a key - one per line, &quot;Phone name: link&quot;">Copy all links</button>
+        <button type="button" class="btn cy" id="openAll" title="Open the key link of every phone that needs a key, each in a new tab">Open all links</button>
+      </div>
+      <p class="note">When Delta asks a phone for a key, the phone presses Delta's "Get Key" by itself and its link shows up here. Open the link, get the key, paste it in that phone's block and press Save key - the phone types it into all its tabs by itself. 1 key = 1 phone (Delta locks the key to the phone).</p>
+    </section>
+
+    <div class="grid" id="grid"><div class="empty" id="empty">Loading...</div></div>
+  </div>
+</div>
+
+<div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <form class="box" id="setForm">
+    <h3 id="setTitle">Settings</h3>
+    <label>Dashboard password <input id="setPass" type="text" name="dash-key" class="masked" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="from your UgPhone Control password file"></label>
+    <label>Supabase project URL <input id="setUrl" autocomplete="off"></label>
+    <label>Publishable key <input id="setKey" autocomplete="off" placeholder="sb_publishable_..."></label>
+    <p class="note">These stay in this browser only (the same ones as the main dashboard).</p>
+    <div class="foot"><button type="button" class="btn ghost" id="setCancel">Cancel</button><button class="btn cy" type="submit">Save</button></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// fit to the screen, same as the main dashboard: computers get everything a bit smaller unless the window is very big; phones never
+function fitZoom(){const w=innerWidth,h=innerHeight,z=w<=760?1:Math.round(100*Math.max(.7,Math.min(1,w/2300,h/1140)))/100;
+  const d=document.documentElement;d.style.zoom=z===1?"":String(z);d.style.setProperty("--z",String(z))}
+fitZoom();addEventListener("resize",fitZoom);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("ugc_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem("ugc_"+k,JSON.stringify(v))}catch(e){}}};
+const DEF_URL="https://ibdpdvrkjfzpjzjyrbzb.supabase.co", DEF_KEY="sb_publishable_wqm7TCrsgiJswlFHU-9lPg_EdBAeQYm";
+const OFFLINE_AFTER=150;
+let cfg={url:store.get("sb_url",DEF_URL),key:store.get("sb_key",DEF_KEY),pass:store.get("sb_pass","")};
+let now=0, h=null, phones=[], loaded=false, filter="all", query="";
+
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
+function banner(m){const b=$("banner");b.textContent=m||"";b.classList.toggle("show",!!m)}
+function setConn(ok,txt){$("connDot").className="dot"+(ok?" on":"");$("connTxt").textContent=txt}
+function ago(s){if(!s)return"never";const d=Math.max(0,(now||Date.now()/1000)-s);return d<60?Math.round(d)+"s ago":d<3600?Math.round(d/60)+"m ago":d<86400?Math.round(d/3600)+"h ago":Math.round(d/86400)+"d ago"}
+const byName=(a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),undefined,{numeric:true});
+
+// A wrong password is not sent again (the database locks a place out after 8 wrong ones in 15 minutes): nothing goes out
+// until another password is saved in Settings; while locked out, nothing goes out until the lock is over.
+// quiet = a plain error (e.g. "no such phone") is only thrown, not put in the red banner (the caller shows it)
+let badPass=null,lockedTill=0;
+async function rpc(fn,args,quiet){
+  if(!cfg.url||!cfg.key||!cfg.pass){openSettings();throw new Error("setup")}
+  if(cfg.pass===badPass)throw new Error("wrong password");
+  if(Date.now()<lockedTill)throw new Error("locked");
+  const hd={"apikey":cfg.key,"Content-Type":"application/json"};
+  if(cfg.key.startsWith("eyJ"))hd.Authorization="Bearer "+cfg.key;
+  let r;
+  try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:hd,body:JSON.stringify({p_secret:cfg.pass,...args})})}
+  catch(e){setConn(false,"Offline - retrying");throw e}
+  if(r.ok){banner("");const t=await r.text();return t?JSON.parse(t):null}
+  let msg="";try{msg=(await r.json()).message||""}catch(e){}
+  if(/wrong dash secret/.test(msg)){badPass=cfg.pass;setConn(false,"Wrong password");banner("Wrong dashboard password. Open Settings (gear icon) and paste the password from your UgPhone Control password file. (After 8 wrong passwords in 15 minutes the dashboard is locked for a while.)")}
+  else if(/locked: too many wrong passwords/.test(msg)){const mm=+(/(\d+) min/.exec(msg)||[0,15])[1];lockedTill=Date.now()+mm*60000;setConn(false,"Locked");
+    banner(`Too many wrong passwords from here - the dashboard is locked for ${mm} minute${mm===1?"":"s"}. It connects again by itself after that.`)}
+  else if(r.status===401||r.status===403){setConn(false,"Key rejected");banner("Supabase rejected the publishable key. Check it in Settings.")}
+  else if(r.status===404){setConn(false,"Not set up");banner("The Delta page isn't in the database yet: run setup.sql in Supabase > SQL Editor.")}
+  else if(!quiet)banner("Supabase error "+r.status+": "+msg);
+  throw new Error(msg||String(r.status));
+}
+
+// what the phone's tabs show: need (or bad = the typed key was refused) -> the phone needs a key; typing -> the phone is
+// typing the saved key now; every known tab ok -> fine; nothing known (not in a game yet) -> not checked
+const TABW={need:"needs key",bad:"key refused",ok:"key OK",typing:"typing the key"};
+function stateOf(p){const v=Object.values(p.tabs||{}).map(x=>String(x||""));
+  if(v.includes("bad"))return"need";if(v.includes("typing"))return"typing";if(v.includes("need"))return"need";
+  const known=v.filter(x=>x);return known.length&&known.every(x=>x==="ok")?"ok":"unknown"}
+const STATE={need:["❌ NEEDS KEY",0],typing:["⏳ TYPING KEY",1],unknown:["❔ NOT CHECKED YET",2],ok:["✅ KEY OK",3]};
+const linkOf=p=>/^https:\/\/\S+$/i.test(p.link||"")?p.link:"";
+const isOn=p=>now-(p.seen||0)<=OFFLINE_AFTER;
+const keyWaiting=p=>!!(p.key&&p.used!==p.key);          // a key is saved that the phone hasn't typed yet
+const keyBad=p=>!!(p.key&&p.used===p.key&&p.used_ok===false);
+// a phone you still have to get a key for: it needs one, has a link, and has no new key waiting to be typed
+const wantsKey=p=>stateOf(p)==="need"&&!!linkOf(p)&&!keyWaiting(p);
+const mask=k=>k.length<=13?k:k.slice(0,9)+"•".repeat(Math.min(8,k.length-13))+k.slice(-4);
+
+// ---------- the blocks: made once per phone and then only changed in place, so a key being typed is never wiped ----------
+const blocks=new Map();
+function put(el,html){if(el._h!==html){el._h=html;el.innerHTML=html}}
+function mkBlock(p){const d=document.createElement("article");d.className="blk";d.dataset.id=p.id;
+  d.innerHTML=`<div class="bh"></div><div class="st"></div><div class="tabs"></div><ul class="why"></ul>
+  <div class="sec"><div class="sl">Key link</div><div class="nolink">No link yet - the phone copies it when Delta asks for a key</div>
+    <div class="lrow" hidden><input class="lk" readonly aria-label="Key link" spellcheck="false" autocomplete="off"><button type="button" class="btn sm" data-act="copy">Copy</button><a class="btn sm cy" data-act="open" target="_blank" rel="noopener noreferrer">Open</a></div>
+    <div class="sub"><button type="button" class="btn sm ghost" data-act="relink" title="The phone presses Delta's Get key again and sends the new link (only while a tab shows the key screen)">Get a new link</button></div>
+    <div class="sub lage"></div></div>
+  <div class="sec"><div class="sl">Key</div>
+    <div class="krow"><input class="kin" type="text" name="dkey-${esc(p.id)}" placeholder="Paste the key here (FREE_...)" aria-label="Key for this phone" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore enterkeyhint="done"><button type="button" class="btn sm cy" data-act="save">Save key</button></div>
+    <div class="saved"></div></div>`;
+  return d}
+function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
+  d.className="blk "+s;
+  put(d.querySelector(".bh"),`<span class="dot ${on?"on":"off"}" title="${on?"Online":"Offline"}"></span><div class="bn"><b class="nm">${esc(p.name||p.id)}</b>
+    <small>${esc(p.profile||"no profile")} · ${on?"online":"offline, seen "+esc(ago(p.seen))}</small></div>${p.delta===false?'<span class="badge" title="This phone\'s profile does not use Delta now">not Delta</span>':""}`);
+  const st=d.querySelector(".st");st.className="st "+s;put(st,esc(STATE[s][0]));
+  const tabs=Object.entries(p.tabs||{}).sort((a,b)=>(+a[0]||0)-(+b[0]||0));
+  put(d.querySelector(".tabs"),tabs.map(([k,v])=>{v=String(v||"");return`<span class="${esc(v)}"><i></i>Tab ${esc(k)}: ${esc(TABW[v]||"not checked")}</span>`}).join(""));
+  const why=[];
+  if(keyBad(p))why.push(["bad","This key didn't work (expired or wrong) - get a new one"]);
+  else if(keyWaiting(p)&&s!=="ok")why.push(["",on?"Key saved - the phone types it in by itself in a few seconds":"Key saved - the phone types it in when it is back online"]);
+  if(s==="need"&&!L&&!keyWaiting(p))why.push(["","Waiting for the phone to copy the key link"]);
+  if(s==="unknown")why.push(["m",p.dseen?"No tab shows Delta right now (not in a game yet?)":"No Delta info from this phone yet"]);
+  if(!on&&tabs.length)why.push(["m","The phone is offline - this is what it showed last"]);
+  if(p.note)why.push(["m","Phone says: "+p.note]);
+  put(d.querySelector(".why"),why.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join(""));
+  d.querySelector(".nolink").hidden=!!L;d.querySelector(".lrow").hidden=!L;
+  const lk=d.querySelector(".lk");if(lk.value!==L&&document.activeElement!==lk)lk.value=L;
+  const a=d.querySelector("[data-act=open]");if(L){if(a.getAttribute("href")!==L)a.setAttribute("href",L)}else a.removeAttribute("href");
+  put(d.querySelector(".lage"),L&&p.link_at?"copied "+esc(ago(p.link_at)):"");
+  let sv;
+  if(!p.key)sv="No key saved yet";
+  else{const how=p.used===p.key?(p.used_ok===true?" · ✅ it worked":p.used_ok===false?" · ❌ refused":" · typed "+esc(ago(p.used_at))):" · not typed yet";
+    sv=`Saved: <code>${esc(mask(p.key))}</code> <span>${esc(ago(p.key_at))}${how}</span><button type="button" class="btn sm ghost" data-act="clear">Clear</button>`}
+  put(d.querySelector(".saved"),sv)}
+
+function render(){
+  const list=[...phones].sort((a,b)=>STATE[stateOf(a)][1]-STATE[stateOf(b)][1]||byName(a,b));
+  $("nAll").textContent=list.length;
+  $("nNeed").textContent=list.filter(p=>stateOf(p)==="need").length;
+  $("nOk").textContent=list.filter(p=>stateOf(p)==="ok").length;
+  const grid=$("grid"),ids=new Set(list.map(p=>p.id));
+  for(const [id,d] of blocks)if(!ids.has(id)){d.remove();blocks.delete(id)}
+  let shown=0;
+  for(const p of list){let d=blocks.get(p.id);if(!d){d=mkBlock(p);blocks.set(p.id,d);grid.appendChild(d)}
+    fill(d,p);const s=stateOf(p);
+    const hit=(filter==="all"||s===filter)&&(!query||[p.name,p.id,p.profile].some(x=>String(x||"").toLowerCase().includes(query)));
+    d.hidden=!hit;if(hit)shown++}
+  // put the blocks in order - but never while you are in a box on the page (moving it would drop the cursor)
+  const ae=document.activeElement,cur=[...grid.querySelectorAll(":scope>.blk")],want=list.map(p=>blocks.get(p.id));
+  if(!(ae&&ae!==document.body&&grid.contains(ae))&&want.some((d,i)=>cur[i]!==d))for(const d of want)grid.appendChild(d);
+  const e=$("empty");e.hidden=shown>0;
+  e.textContent=!loaded?(cfg.pass?"Loading...":"Open Settings (gear icon) and put in the dashboard password.")
+    :!list.length?"No Delta phones yet. Put a phone on a profile that uses Delta (main dashboard > Profiles > Clone Set > Delta)."
+    :filter==="need"&&!query?"No phone needs a key right now ✅":"No phone matches.";
+  if(grid.firstElementChild!==e)grid.prepend(e)}
+
+// ---------- asking the database: every 5 s (30 s while this tab is hidden); unchanged answers are tiny ----------
+let busy=false,again=false,timer=null;
+async function poll(){
+  if(busy){again=true;return}
+  clearTimeout(timer);
+  if(!cfg.pass){render();return}
+  busy=true;
+  try{const r=await rpc("ugc_dash_delta",h?{p_hash:h}:{});
+    if(r){if(r.now)now=r.now;if(!r.same){h=r.h||null;phones=Array.isArray(r.phones)?r.phones:[];loaded=true}}
+    setConn(true,"Connected");
+  }catch(e){}
+  finally{busy=false;render();
+    if(again){again=false;poll()}else timer=setTimeout(poll,document.hidden?30000:5000)}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+
+// ---------- copy / open / save / clear ----------
+async function copy(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";
+  document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();return ok}
+const findP=id=>phones.find(p=>p.id===id);
+async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
+  const inp=d.querySelector(".kin"),btn=d.querySelector("[data-act=save]"),k=inp.value.trim();
+  if(!k){toast("Paste the key first");inp.focus();return}
+  if(/\s/.test(k)){toast("A key has no spaces - copy just the key");inp.focus();return}
+  if(!/^[A-Za-z0-9_.:-]+$/.test(k)){toast("A key is only letters, numbers and _ . : - - copy just the key");inp.focus();return}
+  if(k.length>200){toast("That is too long for a key");inp.focus();return}
+  btn.disabled=true;
+  try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:k},true);
+    inp.value="";p.key=k;p.key_at=now||Math.floor(Date.now()/1000);h=null;inp.blur();render();
+    toast("Key saved - the phone types it in by itself");poll()}
+  catch(e){toast(e.message==="setup"?"Put in the dashboard password first":e.message==="wrong password"?"Wrong dashboard password - fix it in Settings":
+    e.message==="locked"?"Locked for a while (too many wrong passwords)":"Not saved: "+e.message)}
+  finally{btn.disabled=false}}
+async function clearKey(d){const p=findP(d.dataset.id);if(!p||!p.key)return;
+  if(!confirm(`Clear the saved key of ${p.name||p.id}?\nThe phone stops typing it in.`))return;
+  try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:""},true);p.key="";p.key_at=null;h=null;render();toast("Key cleared");poll()}
+  catch(e){toast("Not cleared: "+e.message)}}
+$("grid").addEventListener("click",async e=>{const b=e.target.closest("[data-act]"),d=e.target.closest(".blk");if(!d)return;
+  if(e.target.classList.contains("lk")){e.target.select();return}
+  if(!b)return;const act=b.dataset.act,p=findP(d.dataset.id);
+  if(act==="copy"&&p&&linkOf(p))toast(await copy(linkOf(p))?`Link of ${p.name||p.id} copied`:"Couldn't copy - press and hold the link to copy it");
+  else if(act==="open"&&!b.getAttribute("href"))e.preventDefault();
+  else if(act==="save")saveKey(d);
+  else if(act==="clear")clearKey(d)
+  else if(act==="relink"&&p){b.disabled=true;try{await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-link"},true);toast(`Asked ${p.name||p.id} for a new link - it shows here in about a minute`)}
+    catch(err){toast("Not sent: "+(err.message||err))}finally{setTimeout(()=>{b.disabled=false},20000)}}});
+$("grid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("kin")){e.preventDefault();saveKey(e.target.closest(".blk"))}});
+const todo=()=>[...phones].filter(wantsKey).sort(byName);
+$("copyAll").onclick=async()=>{const l=todo();
+  if(!l.length){toast("No phone needs a key link right now");return}
+  toast(await copy(l.map(p=>`${p.name||p.id}: ${linkOf(p)}`).join("\n"))?`Copied ${l.length} link${l.length>1?"s":""}`:"Couldn't copy")};
+$("openAll").onclick=()=>{const l=todo();
+  if(!l.length){toast("No phone needs a key link right now");return}
+  if(l.length>1&&!confirm(`Open ${l.length} key links, each in a new tab?\n\nYour browser may block pop-ups: if only one opens, allow pop-ups for this page (the icon in the address bar) and press again.`))return;
+  let blocked=0;
+  for(const p of l){const w=window.open(linkOf(p),"_blank");if(w){try{w.opener=null}catch(e){}}else blocked++}
+  toast(blocked?`The browser blocked ${blocked} of ${l.length} - allow pop-ups for this page and press again`:`Opened ${l.length} link${l.length>1?"s":""}`)};
+
+// ---------- search, filter, settings ----------
+$("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render()});
+$("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;
+  for(const x of $("filt").children)x.classList.toggle("on",x===b);render()});
+function openSettings(){$("setUrl").value=cfg.url;$("setKey").value=cfg.key;$("setPass").value=cfg.pass;$("settings").classList.add("show");$(cfg.pass?"setUrl":"setPass").focus()}
+$("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("settings").classList.remove("show")});
+$("setForm").addEventListener("submit",e=>{e.preventDefault();
+  const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
+  const changed=n.url!==cfg.url||n.key!==cfg.key||n.pass!==cfg.pass;
+  cfg=n;store.set("sb_url",cfg.url);store.set("sb_key",cfg.key);store.set("sb_pass",cfg.pass);$("settings").classList.remove("show");
+  if(changed){h=null;phones=[];loaded=false;setConn(false,"Connecting...");render();poll()}});
+
+render();
+if(cfg.pass)poll();else openSettings();
+}
+</script>
+</body>
+</html>
