@@ -847,8 +847,8 @@ function renderPhones(){
     const cj=cjJob(p.id),cjOn=cj&&CJ_ACTIVE.includes(cj.status);
     c.querySelector(".pt .dot").className="dot"+(busy||cjOn?" wait":on?" on":"");
     c.querySelector(".nm").textContent=p.name||p.id;
-    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||cjOn?" warn":cj&&cj.status==="fail"&&cj.at>cjState.now-600?" bad":on?"":" off");
-    b.textContent=ugBusy(p)?"SETTING UP":cjOn?"SETTING UP CLONES":busy?"PROCESSING":cj&&cj.status==="fail"&&cj.at>cjState.now-600?"CLONES FAILED":on?"ONLINE":"OFFLINE";
+    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||cjOn?" warn":cj&&cj.status==="fail"&&cj.at>cjNow()-600?" bad":on?"":" off");
+    b.textContent=ugBusy(p)?"SETTING UP":cjOn?"SETTING UP CLONES":busy?"PROCESSING":cj&&cj.status==="fail"&&cj.at>cjNow()-600?"CLONES FAILED":on?"ONLINE":"OFFLINE";
     c.querySelector(".nm").title=`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`;
     {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
      {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:"No profile";cm.title=(pr?"Profile: "+pr.name:"No profile yet - put it on one in Profiles -> CHOOSE PHONES")+"\n"+(inf.model||"")}
@@ -858,8 +858,8 @@ function renderPhones(){
      sy.querySelector(".cpu").innerHTML=`<em>CPU:</em>${has&&inf.cpu!=null?inf.cpu+"%":"-"}`;
      sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
      sy.querySelector(".tmp").innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?inf.temp_c+"°C":"-"}`;setLoad(sy.querySelector(".ld"),has?inf:null)}
-    {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&(cjOn||cj.at>cjState.now-600);
-     if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap cjcap";sc.appendChild(cap)}
+    {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&!cjHid[cj.phone+":"+cj.at]&&(cjOn||cj.at>cjNow()-(cj.status==="done"?20:600));
+     if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap cjcap";cap.title="Click to hide";cap.style.cursor="pointer";cap.onclick=e=>{e.stopPropagation();const j=cjJob(p.id);if(j&&!CJ_ACTIVE.includes(j.status))cjHid[j.phone+":"+j.at]=1;cap.hidden=true};sc.appendChild(cap)}
      if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(cj.status==="done"?"Clones done - ":cj.status==="fail"?"Clones failed - ":"")+cj.note}}
     const s=c.querySelector(".screen"),f=frames.get(p.id),img=s.querySelector("img");
     if(f&&on){if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.hidden=false;
@@ -993,9 +993,11 @@ const ugOf=p=>p.info&&p.info.ug_id?ug.devices.find(d=>d.id===p.info.ug_id):null;
 const ugJob=p=>(ugOf(p)||{}).job;
 const ugBusy=p=>{const j=ugJob(p);return !!(j&&(j.status==="running"||j.status==="pending"))};
 const helperOn=()=>ug.helper_seen&&ug.now-ug.helper_seen<180;
-let cjState={jobs:[],now:0},cjKnown={};const CJ_ACTIVE=["queued","running"];
+let cjState={jobs:[],now:0},cjKnown={},cjHid={},cjLoc=Date.now()/1000;
+const cjNow=()=>cjState.now+(Date.now()/1000-cjLoc); // server clock, kept moving between loads
+const CJ_ACTIVE=["queued","running"];
 const cjJob=id=>cjState.jobs.find(j=>j.phone===id);
-async function cjLoad(){try{cjState=await rpc("ugc_clones_list",{})}catch(e){return}
+async function cjLoad(){try{cjState=await rpc("ugc_clones_list",{});cjLoc=Date.now()/1000}catch(e){return}
   for(const j of cjState.jobs){const k=j.phone,prev=cjKnown[k];
     if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail")){const p=phones.get(k);notify(j.status==="done"?"Set Up Clones done":"Set Up Clones failed",(p?p.name:k)+": "+j.note)}
     cjKnown[k]=j.status}}
