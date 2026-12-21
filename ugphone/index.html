@@ -1823,7 +1823,7 @@ $("axSave").onclick=async()=>{const name=$("axName").value.trim();
   try{await rpc("ugc_dash_script_save",{p_name:name,p_content:$("axText").value,p_old:scCur,p_profile:scProf});toast(`Saved ${name} - the phones on this profile get it by themselves in 5 - 30 s. Tabs already in the game use it the next time they join`);scLoad(name)}catch(e){toast("Couldn't save - "+e.message)}};
 $("axDel").onclick=async()=>{if(!scCur||!await ask(`Delete ${scCur}?\nIt is removed from the folder of every phone on this profile too.`,"Delete"))return;
   try{await rpc("ugc_dash_script_delete",{p_name:scCur,p_profile:scProf});toast(`Deleted ${scCur} - the phones remove it by themselves in 5 - 30 s`);scLoad()}catch(e){toast("Couldn't delete - "+e.message)}};
-setInterval(ugLoad,10000);setTimeout(ugLoad,1500);
+let ugTick=0;setInterval(()=>{if(!document.hidden||++ugTick%3===0)ugLoad()},10000);setTimeout(ugLoad,1500);   // (tab in the background: every 30 s - still enough for the set-up done / failed pop-ups)
 
 // phone activity
 const EVK={mode:"info",closed:"bad",reopened:"warn",restart:"info",signed_in:"ok",signed_out:"bad",failed:"bad",agreed:"info",needs_you:"warn",popup:"info",farm:"ok",farm_out:"warn",front:"warn"};
@@ -2056,7 +2056,7 @@ $("setForm").addEventListener("submit",async e=>{e.preventDefault();
 $("lvClose").onclick=closeLive;
 // Escape = the pop-up's own No/Close button, so whatever waits for its answer gets one (Update Apps stayed greyed out)
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;closeLive();for(const m of document.querySelectorAll(".modal.show")){const no={confirm:"cfNo",stopm:"stNo",lgm:"lgNo",rtm:"rtNo",bulk:"bkNo"}[m.id];if(no&&$(no).onclick&&!(m.id==="bulk"&&bk.busy))$(no).onclick();else m.classList.remove("show")}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();watchThumbs()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();watchThumbs();ugLoad();fmLoad()}});
 
 renderAll();
 if(cfg.pass){poll();setTimeout(loadProfiles,600)}else openSettings();
