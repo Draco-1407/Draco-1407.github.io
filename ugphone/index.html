@@ -1494,7 +1494,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   bigNum("gsToday",today.toLocaleString());bigNum("gsBp",bpk?bpd:"-",bpk?bpk:null);
   bigNum("gsAcc",r.online??0,r.accounts??0);
   $("gsAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 10 s";
-  const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0,sess:x=>x.sess==null?-1:+x.sess,
+  const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0,sess:x=>(+x.rounds||0)*1e9+(x.sess==null?0:+x.sess),
     st:x=>gsState(x)[1].startsWith("Farming")&&x.since?gsNow()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No accounts online in MM2 right now. An account shows here within a minute of joining the game, and leaves the list 5 minutes after it goes offline.</div>';return}
