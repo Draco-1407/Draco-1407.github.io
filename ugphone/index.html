@@ -410,7 +410,10 @@ html{-webkit-text-size-adjust:100%}
  .gst td.bp{grid-column:1/-1}.gsbp{justify-content:center}.gsbp .gsbar{flex:1;width:auto;max-width:none}.gst td.st .pst{justify-content:center}
  .gsch{display:flex}#gsSort{display:inline-flex;width:100%;flex-wrap:wrap;justify-content:center;border-radius:16px}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
 @media(max-width:900px){.sttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.stplot{min-height:260px}.stchart .ch h2{flex-basis:100%}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sttile b{font-variant-numeric:tabular-nums}
+.sttile b .odc{color:inherit;font:inherit;display:inline-block;position:relative;clip-path:inset(0 -4px)}.odc>i{display:block;font-style:normal;animation:odup .7s cubic-bezier(.2,.9,.25,1) both}.odc>i>u{position:absolute;left:0;right:0;bottom:100%;text-align:center;text-decoration:none}
+@keyframes odup{from{transform:translateY(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1419,13 +1422,20 @@ function gsState(r){   // what the account is doing now (from the phone's tab ch
 function gsLen(since){if(!since)return"";const m=Math.max(0,Math.floor((gsNow()-since)/60));return` (${m<60?m+"m":Math.floor(m/60)+"h "+(m%60)+"m"})`}
 const gsShort=n=>String(n||"").replace(/^cloud\s+/i,"");   // "Cloud Phone 1" -> "Phone 1"
 const gsBpPct=r=>r.bpt>0&&r.bpc!=null?Math.min(100,100*r.bpc/r.bpt):null;
+// big tile numbers: digits that changed roll up (old one slides out the top, new one comes in from below)
+function bigNum(id,txt,small){const el=$(id);txt=String(txt);small=small==null?"":String(small);
+  if(el.dataset.v===txt&&el.dataset.s===small)return;const prev=el.dataset.v??"";el.dataset.v=txt;el.dataset.s=small;
+  const esc=c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]||c),n=txt.length,m=prev.length;let h="",k=0;
+  for(let i=0;i<n;i++){const c=txt[i],o=prev[m-(n-i)]??"";
+    h+=/[0-9]/.test(c)&&c!==o?`<span class="odc"><i style="animation-delay:${(k++)*45}ms"><u>${/[0-9]/.test(o)?o:""}</u>${c}</i></span>`:esc(c)}
+  el.innerHTML=h+(small?`<small>/ ${esc(small)}</small>`:"")}
 function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
   for(const x of rows){if(x.tok!=null){tok+=+x.tok;anyTok=true}hour+=+x.hour||0;today+=+x.today||0;if(x.bpt>0&&x.bpc!=null){bpk++;if(+x.bpc>=+x.bpt)bpd++}}
   if(r.tot_hour!=null)hour=+r.tot_hour;if(r.tot_today!=null)today=+r.tot_today;   // (the accounts running now, plus the ones offline for under 10 minutes)
-  $("gsTok").textContent=anyTok?tok.toLocaleString():"-";$("gsHour").innerHTML=`Total Snow Tokens (All Accounts) · <span style="color:var(--green)">+${hour.toLocaleString()} Tokens Per Hour</span>`;
-  $("gsToday").textContent=today.toLocaleString();$("gsBp").innerHTML=bpk?`${bpd}<small>/ ${bpk}</small>`:"-";
-  $("gsAcc").innerHTML=`${r.online??0}<small>/ ${r.accounts??0}</small>`;
+  bigNum("gsTok",anyTok?tok.toLocaleString():"-");$("gsHour").innerHTML=`Total Snow Tokens (All Accounts) · <span style="color:var(--green)">+${hour.toLocaleString()} Tokens Per Hour</span>`;
+  bigNum("gsToday",today.toLocaleString());bigNum("gsBp",bpk?bpd:"-",bpk?bpk:null);
+  bigNum("gsAcc",r.online??0,r.accounts??0);
   $("gsAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 10 s";
   const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0,sess:x=>x.sess==null?-1:+x.sess,
     st:x=>gsState(x)[1].startsWith("Farming")&&x.since?gsNow()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
@@ -1470,9 +1480,9 @@ function stFmtX(t,days){const d=new Date(t*1000);
   return days<=3?d.toLocaleDateString([], {weekday:"short"})+" "+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})
         :d.toLocaleDateString([], {month:"short",day:"numeric"})}
 function stDraw(){const r=stData;if(!r)return;
-  const fa=r.farming??0,ac=r.accounts??0;$("stFarm").innerHTML=`${fa}<small>/ ${ac}</small>`;
-  $("stOnline").innerHTML=`${r.online??0}<small>/ ${(r.phones||[]).length}</small>`;$("stDrops").textContent=r.drops_today??0;
-  $("stPct").textContent=r.pct24==null?"-":(+r.pct24).toFixed(+r.pct24>=99.95||+r.pct24===0?0:1)+"%";
+  const fa=r.farming??0,ac=r.accounts??0;bigNum("stFarm",fa,ac);
+  bigNum("stOnline",r.online??0,(r.phones||[]).length);bigNum("stDrops",r.drops_today??0);
+  bigNum("stPct",r.pct24==null?"-":(+r.pct24).toFixed(+r.pct24>=99.95||+r.pct24===0?0:1)+"%");
   $("stAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every 30 s";
   const {lines,total:reported}=stSeries(r),days=stDays,H=3600,now=r.now;
   // the line always runs the whole width: an hour no phone reported counts as 0 accounts farming
