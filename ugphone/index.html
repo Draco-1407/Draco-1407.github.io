@@ -18,7 +18,7 @@
    COLOUR and TYPE: near-black ground, #161616 cards, light orange #ffa94d accent, green/red/amber status; Poppins
    LAYOUT: rail | top row (phones counters, commands, activity) + full-width phones with pages; stacks on small screens */
 :root{--bg:#0b0b0b;--card:#161616;--rail:#131313;--row:#1f1f1f;--row2:#2a2a2a;--line:#262626;
---ink:#f4f4f4;--muted:#9a9a9a;--cy:#ffa94d;--cy-ink:#2b1500;--green:#22c55e;--red:#ef4444;--amber:#facc15;--r:22px}
+--ink:#f4f4f4;--muted:#9a9a9a;--cy:#ffa94d;--cy-ink:#2b1500;--green:#22c55e;--red:#ef4444;--amber:#facc15;--beige:#d6c09a;--r:22px}
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#323232 transparent}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -52,7 +52,7 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .seg button.on{background:var(--cy);color:var(--cy-ink)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 3px #ef444422}
 .dot.on{background:var(--green);box-shadow:0 0 0 3px #22c55e26}.dot.wait{background:var(--amber);box-shadow:0 0 0 3px #facc1526}
-.dot.cy{background:var(--cy);box-shadow:0 0 0 3px #ffa94d26}
+.dot.cy{background:var(--cy);box-shadow:0 0 0 3px #ffa94d26}.dot.proc{background:var(--beige);box-shadow:0 0 0 3px #d6c09a26}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 16px;border-radius:999px;background:var(--row2);font-weight:700;font-size:13px;white-space:nowrap}
 .btn:hover:not(:disabled){background:#363636}.btn.cy{background:var(--cy);color:var(--cy-ink)}
 .btn.cy:hover:not(:disabled){background:var(--cy);filter:brightness(1.1)}.btn.red:hover:not(:disabled){background:var(--red);filter:brightness(1.12)}.btn.ghost{background:none;border:1px solid var(--line)}
@@ -240,7 +240,7 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .prow b small{display:block;font:500 9.5px/1.25 ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:-.3px;white-space:nowrap;margin-top:2px}
 .meta{font-size:12px;color:var(--muted);flex:1}
 .badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--cy);color:var(--cy-ink);white-space:nowrap}
-.badge.off{background:#3a3a3a;color:#ddd}.badge.bad{background:var(--red);color:#fff}.badge.warn{background:var(--amber);color:#2a1a00}
+.badge.off{background:#3a3a3a;color:#ddd}.badge.bad{background:var(--red);color:#fff}.badge.warn{background:var(--amber);color:#2a1a00}.badge.ok{background:var(--green);color:#03210e}.badge.proc{background:var(--beige);color:#2a2112}
 .empty{background:var(--row);border-radius:16px;padding:20px;text-align:center;color:var(--muted);grid-column:1/-1}
 /* commands */
 .row{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 8px 4px 10px;border-radius:14px;background:var(--row);text-align:left;font-weight:600;width:100%}
@@ -261,7 +261,7 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .adv{margin-top:auto}.adv summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px;min-height:28px;width:max-content}
 .adv summary::-webkit-details-marker{display:none}.adv summary::before{content:"\203A";display:inline-block;transition:transform .15s;font-size:17px;line-height:1}
 .adv summary:hover{color:var(--cy)}.adv[open] summary::before{transform:rotate(90deg)}.adv[open] summary{margin-bottom:8px}.adv .custom{margin-top:0}
-.stats .line{width:100%;text-align:left;padding:11px 10px;border-radius:12px;border-top:0;cursor:pointer}
+.stats .line{width:100%;text-align:left;padding:8px 10px;border-radius:12px;border-top:0;cursor:pointer}
 .stats .line:hover{background:var(--row)}.stats .line.on{background:var(--row);box-shadow:inset 3px 0 0 var(--cy)}
 .pst.stopd{opacity:.62}
 .pst.off i{background:#555}.pst.off{color:var(--muted)}
@@ -455,9 +455,10 @@ html{-webkit-text-size-adjust:100%}
         <div class="ch"><h2>Phones</h2><div class="bubble" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/></svg></div></div>
         <div id="filter" aria-label="Show phones">
           <button type="button" class="line total on" data-f="all" title="Show every phone"><span class="dot cy"></span><span>Total phones</span><b id="nTot">0</b></button>
-          <button type="button" class="line" data-f="on" title="Show only the phones that are online"><span class="dot on"></span><span>Online</span><b id="nOn">0</b></button>
-          <button type="button" class="line" data-f="off" title="Show only the phones that are offline"><span class="dot"></span><span>Offline</span><b id="nOff">0</b></button>
-          <button type="button" class="line" data-f="proc" title="Show only the phones that are working on a set-up or a command"><span class="dot wait"></span><span>Processing</span><b id="nProc">0</b></button>
+          <button type="button" class="line" data-f="farm" title="Every tab with an account is in the game and its farm script ran"><span class="dot on"></span><span>Farming</span><b id="nFarm">0</b></button>
+          <button type="button" class="line" data-f="join" title="A tab is logging in, joining, loading into the game or moving server (less than 10 min)"><span class="dot wait"></span><span>Joining / Loading</span><b id="nJoin">0</b></button>
+          <button type="button" class="line" data-f="bad" title="Offline, stopped, locked, logged out, frozen, no accounts, or a tab stuck joining/loading for 10+ min"><span class="dot"></span><span>Problems</span><b id="nBad">0</b></button>
+          <button type="button" class="line" data-f="proc" title="Show only the phones that are working on a set-up or a command"><span class="dot proc"></span><span>Processing</span><b id="nProc">0</b></button>
         </div>
       </section>
 
@@ -837,10 +838,31 @@ const isUg=id=>id.startsWith("ug:");
 function ugExtra(){return ug.devices.filter(d=>!d.phone).map(d=>({id:"ug:"+d.id,name:d.name||"UgPhone",ug:d,info:{}}))}
 const jobOn=j=>!!(j&&(j.status==="running"||j.status==="pending"));
 const isProc=p=>!!(open[p.id]||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||CJ_ACTIVE.includes((cjJob(p.id)||{}).status))));
+// Farm colour of a phone (its tabs, from ugc_dash_overview every 10 s): green = every tab with an account is farming,
+// yellow = a tab is logging in / joining / loading / moving server, red = anything wrong (offline, stopped, locked,
+// logged out, frozen, no accounts) or a tab that has been joining/loading for 10+ min with no change. Processing (a
+// set-up or a command running) is checked first and shows beige
+let fmRows=null,fmAt=0,fmNowS=0;const FM_STUCK=600;
+const fmNow=()=>fmNowS+(Date.now()-fmAt)/1000;
+function fmSet(d){const m=new Map();for(const x of d.rows||[]){if(!m.has(x.id))m.set(x.id,[]);m.get(x.id).push(x)}fmRows=m;fmAt=Date.now();fmNowS=d.now}
+async function fmLoad(){if(!cfg.pass||!connected||document.hidden||ovOpen)return;try{fmSet(await rpc("ugc_dash_overview",{}));renderPhones();renderSummary();renderPP()}catch(e){}}
+function farmOf(p){
+  if(isUg(p.id))return["bad",p.ug&&p.ug.expired?"EXPIRED":"NOT SET UP",""];
+  if(isExp(p.id))return["bad","EXPIRED",""];
+  if(!isOn(p.id))return["bad","OFFLINE","Phone offline - last seen "+ago(seen[p.id])];
+  if(!fmRows)return["join","CHECKING","Reading the tabs..."];
+  const rows=fmRows.get(p.id)||[];if(!rows.length)return["bad","NO ACCOUNTS","No tab has an account - nothing is farming"];
+  let bad="",join=0;const tip=[];
+  for(const x of rows){const s=ovState(x);let g=s[0],l=s[2];
+    if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&fmNow()-t>FM_STUCK){g="stuck";l="Stuck ("+l+" for "+Math.floor((fmNow()-t)/60)+" min)";bad=bad||"STUCK"}else join++}
+    else if(g!=="farm")bad=bad||(g==="locked"?"LOCKED":l==="Stopped"?"STOPPED":l==="No account"?"NO ACCOUNT":g==="off"?"OFFLINE":l.toUpperCase());
+    tip.push("Tab "+x.tab+(x.user?" ("+x.user+")":"")+": "+l+(s[3]?" - "+s[3]:""))}
+  return bad?["bad",bad,tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
+const phaseOf=p=>isProc(p)?"proc":farmOf(p)[0];
 // the UgPhone plan (SVIP, GVIP, ...): the linked UgPhone card's plan name, else guessed from the plan's RAM + cores
 function planOf(p){const d=isUg(p.id)?p.ug:ugOf(p),n=String((d&&d.plan)||"").toUpperCase();if(n)return n;
   const r=+p.plan_ram||0,c=+p.plan_cores||0;return r===16&&c===8?"SVIP":r===4&&c===3?"GVIP":r===3&&c===3?"UVIP":r===8&&c===8?"MVIP":""}
-function list(){return [...phones.values(),...ugExtra()].filter(p=>(!planF||planOf(p)===planF)&&(filter==="all"||(filter==="proc"?isProc(p):(filter==="on")===isOn(p.id)))&&
+function list(){return [...phones.values(),...ugExtra()].filter(p=>(!planF||planOf(p)===planF)&&(filter==="all"||phaseOf(p)===filter)&&
   (!query||String(p.name).toLowerCase().includes(query)||p.id.toLowerCase().includes(query)||String(p.info?.model||"").toLowerCase().includes(query)||(!isUg(p.id)&&String((profOf(p)||{}).name||"").toLowerCase().includes(query))))
   .sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}))}
 
@@ -880,18 +902,19 @@ function renderPhones(){
       c.querySelector(".ns").textContent="";c.querySelector(".ns").classList.remove("cap");c.querySelector(".screen img").hidden=true;
       c.querySelector(".meta").textContent="UgPhone · expired - renew it on UgPhone";return}
     if(isUg(p.id)){const j=p.ug.job,st=j&&(j.status==="running"||j.status==="pending")?"busy":j&&j.status==="fail"?"fail":"new";
-      c.querySelector(".pt .dot").className="dot"+(st==="busy"?" wait":"");c.querySelector(".nm").textContent=p.name;
-      const b=c.querySelector(".pt .badge");b.className="badge"+(st==="busy"?" warn":st==="fail"?" bad":" off");b.textContent=st==="busy"?(j.status==="pending"?"WAITING":"SETTING UP"):st==="fail"?"FAILED":"NEW";
+      c.querySelector(".pt .dot").className="dot"+(st==="busy"?" proc":"");c.querySelector(".nm").textContent=p.name;
+      const b=c.querySelector(".pt .badge");b.className="badge"+(st==="busy"?" proc":st==="fail"?" bad":" off");b.textContent=st==="busy"?(j.status==="pending"?"WAITING":"SETTING UP"):st==="fail"?"FAILED":"NEW";
       c.querySelector(".ns").textContent=st==="new"?"Not set up yet - tick it and press Auto Set Up":(j.step||"Waiting for the UgPhone helper");
       const im=c.querySelector(".screen img"),sh=st==="fail"&&j.shot;c.querySelector(".ns").classList.toggle("cap",!!sh);im.hidden=!sh;if(sh&&im.src!==sh)im.src=sh;
       im.title=sh?j.step:"";
       c.querySelector(".meta").textContent="UgPhone · not set up"+(j?" · "+ago(j.at):"");return}
     const on=isOn(p.id),inf=p.info||{},busy=open[p.id]||ugBusy(p);
     const cj=cjJob(p.id),cjOn=cj&&CJ_ACTIVE.includes(cj.status);
-    c.querySelector(".pt .dot").className="dot"+(busy||cjOn?" wait":on?" on":"");
+    const fs=farmOf(p),cjBad=cj&&cj.status==="fail"&&cj.at>cjNow()-600,FC={farm:" on",join:" wait",bad:""},FB={farm:" ok",join:" warn",bad:" bad"};
+    c.querySelector(".pt .dot").className="dot"+(busy||cjOn?" proc":cjBad?"":FC[fs[0]]);
     c.querySelector(".nm").textContent=p.name||p.id;
-    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||cjOn?" warn":cj&&cj.status==="fail"&&cj.at>cjNow()-600?" bad":on?"":" off");
-    b.textContent=ugBusy(p)?"SETTING UP":cjOn?"SETTING UP CLONES":busy?"PROCESSING":cj&&cj.status==="fail"&&cj.at>cjNow()-600?"CLONES FAILED":on?"ONLINE":"OFFLINE";
+    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||cjOn?" proc":cjBad?" bad":FB[fs[0]]);
+    b.textContent=ugBusy(p)?"SETTING UP":cjOn?"SETTING UP CLONES":busy?"PROCESSING":cjBad?"CLONES FAILED":fs[1];b.title=busy||cjOn||cjBad?"":fs[2];
     c.querySelector(".nm").title=`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`;
     {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
      {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:"No profile";cm.title=(pr?"Profile: "+pr.name:"No profile yet - put it on one in Profiles -> CHOOSE PHONES")+"\n"+(inf.model||"")}
@@ -915,8 +938,8 @@ function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector
 function renderTarget(){}
 // the numbers count the same cards the filter buttons show: a phone that is linked to a UgPhone card is one phone (its
 // UgPhone set-up job and its commands are not counted twice), a NEW UgPhone card counts as offline
-function renderSummary(){const all=[...phones.values(),...ugExtra()],on=all.filter(p=>isOn(p.id)).length;
-  $("nTot").textContent=all.length;$("nOn").textContent=on;$("nOff").textContent=all.length-on;$("nProc").textContent=all.filter(isProc).length}
+function renderSummary(){const all=[...phones.values(),...ugExtra()],n={farm:0,join:0,bad:0,proc:0};for(const p of all)n[phaseOf(p)]++;
+  $("nTot").textContent=all.length;$("nFarm").textContent=n.farm;$("nJoin").textContent=n.join;$("nBad").textContent=n.bad;$("nProc").textContent=n.proc}
 const CMD_LABEL={"reboot":"Restart phone","setup":"Auto Set Up","clones-signin":"Log In Accounts","clones-logout":"Log Out Accounts","clones-restart":"Restart Tabs","clones-rejoin":"Restart Tabs (rejoin only)","clones-leave":"Stop (leave game)","farm-ack on":"Start","farm-ack off":"Stop (stay in game)"};
 const labelOf=b=>b.label||CMD_LABEL[b.cmd]||(/^clones-signin \d+$/.test(b.cmd||"")?"Log In (clone "+b.cmd.split(" ")[1]+")":"Custom command");
 // a button that starts a set-up job (Auto Set Up through the UgPhone website, Set Up Clones) or just reports (Cancel): its
@@ -934,7 +957,7 @@ function addJob(label,type,items,text){batches.unshift({cmd:"",label,at:Math.flo
 function renderLog(){
   const el=$("log");
   if(!batches.length){el.innerHTML='<div class="empty">The buttons you press on this page show up here with their result.</div>';return}
-  const BW='<span class="badge warn">PROCESSING</span>',BB=ok=>'<span class="badge bad">'+(ok?"SOME FAILED":"FAILED")+'</span>',BO='<span class="badge">OK</span>';
+  const BW='<span class="badge proc">PROCESSING</span>',BB=ok=>'<span class="badge bad">'+(ok?"SOME FAILED":"FAILED")+'</span>',BO='<span class="badge">OK</span>';
   el.innerHTML=batches.map((b,i)=>{
     const lab=`<span class="lb">(${esc(labelOf(b))})</span>`;
     if(b.job){const res=jobRes(b),ks=Object.keys(res),wait=ks.filter(k=>res[k].st==="wait").length,bad=ks.filter(k=>res[k].st==="bad").length,ok=ks.length-wait-bad;
@@ -1503,7 +1526,7 @@ $("openOverview").onclick=()=>{if(!ovOpen)openOverview()};$("ovBack").onclick=cl
 $("ovQ").oninput=()=>ovDraw();
 $("ovChips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;ovF=ovF===b.dataset.f?"":b.dataset.f;ovDraw()});
 $("ovList").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr&&phones.has(tr.dataset.id))openPhone(tr.dataset.id)});
-async function ovLoad(){try{const r=await rpc("ugc_dash_overview",{});if(!ovOpen)return;ovData=r;ovAt=Date.now();ovDraw()}
+async function ovLoad(){try{const r=await rpc("ugc_dash_overview",{});fmSet(r);if(!ovOpen)return;ovData=r;ovAt=Date.now();ovDraw()}
   catch(e){if(!ovData)$("ovList").innerHTML=`<div class="stempty">Couldn't load the overview - ${esc(e.message)}</div>`}}
 const ovNow=()=>ovData?ovData.now+(Date.now()-ovAt)/1000:Date.now()/1000;
 const ovDur=t=>{const m=Math.max(0,Math.floor((ovNow()-t)/60));return m<60?m+"m":Math.floor(m/60)+"h "+(m%60)+"m"};
@@ -1890,7 +1913,7 @@ function sysInf(p){const inf=(p&&p.info)||{};return Object.assign({},inf,{cores:
 function renderFarm(p){const b=$("ppFarm"),on=!!(p&&p.farm);if(b.dataset.busy)return;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);b.querySelector(".ft").textContent=on?"Start":"Stop"}
 function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p){$("ppName").textContent=ppId;return}
   const on=isOn(ppId),inf=p.info||{};$("ppName").textContent=p.name||ppId;
-  const b=$("ppBadge");b.className="badge"+(on?"":" off");b.textContent=on?"ONLINE":"OFFLINE";
+  {const fs=farmOf(p),pr=isProc(p),b=$("ppBadge");b.className="badge"+(pr?" proc":{farm:" ok",join:" warn",bad:" bad"}[fs[0]]);b.textContent=pr?"PROCESSING":fs[1];b.title=pr?"":fs[2]}
   $("ppModel").textContent=inf.model||"Phone";{const pr=profOf(p);$("ppProf").textContent=pr?"Profile: "+pr.name:"No profile";$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
   $("ppStat").querySelector("span").textContent=!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones";ppStatuses();
   $("ppStat").querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad";
@@ -2036,7 +2059,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();wa
 renderAll();
 if(cfg.pass){poll();setTimeout(loadProfiles,600)}else openSettings();
 setInterval(()=>{if(!document.hidden&&connected&&!prDirty)loadProfiles()},30000);
-setInterval(()=>{if(!document.hidden)poll()},5000)   // phones (online, CPU / RAM / TEMP / LOAD, tabs): asked every 5 s;
+setInterval(fmLoad,10000);setTimeout(fmLoad,2000);setInterval(()=>{if(!document.hidden)poll()},5000)   // phones (online, CPU / RAM / TEMP / LOAD, tabs): asked every 5 s;
 setInterval(watchThumbs,10000);setTimeout(watchThumbs,2500);
 }
 </script>
