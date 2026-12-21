@@ -400,12 +400,12 @@ html{-webkit-text-size-adjust:100%}
 .ovchip{border:1px solid var(--line);background:transparent;color:#fff;border-radius:999px;padding:10px 18px;min-height:40px;font-family:inherit;font-size:14px;line-height:1;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .ovchip:hover{border-color:#555;color:#fff}
 .ovchip b{color:#fff;font-weight:800}.ovchip i{width:9px;height:9px;border-radius:50%;background:#555}.ovchip.ok i{background:#22c55e}.ovchip.wait i{background:var(--amber)}.ovchip.bad i{background:var(--red)}.ovchip.mv i{background:#38bdf8}
-.ovchip.on{border-color:var(--ink);color:var(--ink)}.ovq{max-width:260px}
+.ovchip.on{border-color:var(--ink);color:var(--ink)}.ovq{max-width:260px}.gsq{width:300px;min-height:38px}.gsq input{min-width:0;min-height:36px;font-size:14px}
 .ovt td{text-align:left!important}.gst.ovt th:nth-child(3),.gst.ovt td:nth-child(3){padding-left:14px}.ovt th{text-align:left!important}.ovt tbody tr{cursor:pointer}.ovt tbody tr:hover td{background:rgba(255,255,255,.03)}
 .ovt td.ovp b{font-weight:700}.ovt td.ovp small{color:var(--muted);font-size:11px;margin-left:6px}.ovt td.ac{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
 .gst.ovt td.st .pst{justify-content:flex-start;white-space:normal}.gst.ovt th:nth-child(1){width:30%}.gst.ovt th:nth-child(2){width:28%}.ovt td.st small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin:2px 0 0 14px;white-space:normal}
 .pst.mv i{background:#38bdf8}
-@media(max-width:700px){.gst.ovt tr{grid-template-columns:1fr 1fr!important}.gst.ovt td.st{grid-column:1/-1}.gst.ovt td::before{text-align:left}.ovt td{text-align:left!important}.ovq{max-width:none;width:100%}}
+@media(max-width:700px){.gst.ovt tr{grid-template-columns:1fr 1fr!important}.gst.ovt td.st{grid-column:1/-1}.gst.ovt td::before{text-align:left}.ovt td{text-align:left!important}.ovq,.gsq{max-width:none;width:100%}#gspage .ppacts{flex-wrap:wrap}}
 .gst th,.gst td{text-align:center;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
 .gst th:first-child,.gst td:first-child{text-align:left}.gst th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
 .gst th.srt{cursor:pointer;user-select:none}.gst th.srt:hover,.gst th.on{color:var(--ink)}.ar{opacity:.55;font-weight:700}.on .ar{opacity:1}
@@ -591,7 +591,8 @@ html{-webkit-text-size-adjust:100%}
     <section class="ppage" id="gspage" hidden aria-label="Game Stats">
       <div class="pphead">
         <button class="btn" id="gsBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
-        <h2>Game Stats</h2><span class="badge">MM2</span><span class="ppacts"><span class="note" id="gsAt"></span></span>
+        <h2>Game Stats</h2><span class="badge">MM2</span><span class="ppacts"><span class="note" id="gsAt"></span>
+          <label class="search gsq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gsQ" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Search usernames..." title="One or more usernames, with spaces or commas between them. Part of a name works too" aria-label="Search usernames, separated by spaces or commas"></label></span>
       </div>
       <div class="sttiles">
         <div class="sttile" title="How many Snow Tokens the accounts in the table have right now, added up (the farm script's CURRENT CANDIES number). This includes tokens they got before today, and goes down when tokens are spent. Underneath: Snow Tokens earned in the last 60 minutes"><span>Snow Tokens Owned</span><b id="gsTok">-</b><em class="gssub" id="gsHour"></em></div>
@@ -1484,6 +1485,9 @@ function closeGstats(){gsOpen=false;clearInterval(gsTimer);history.replaceState(
   $("gspage").hidden=true;$("gspage").style.display="none";renderAll()}
 $("openGstats").onclick=()=>{if(!gsOpen)openGstats()};$("gsBack").onclick=closeGstats;
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!connected)return;if(gsOpen)gsLoad();if(stOpen)stLoad()});   // (back on the tab: fresh numbers now, not in up to 5 s)
+$("gsQ").oninput=()=>gsDraw();
+$("gsQ").addEventListener("paste",e=>{const t=e.clipboardData.getData("text");if(!/[\r\n]/.test(t))return;   // a pasted list, one name per line: the box would glue the names together
+  e.preventDefault();const q=$("gsQ");q.setRangeText(t.trim().replace(/\s+/g," "),q.selectionStart,q.selectionEnd,"end");gsDraw()});
 $("gsSort").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)gsTap(b.dataset.s)});
 // a tag: 1st tap = highest first (down arrow), 2nd = lowest first (up arrow), 3rd = back to tab order. "Tab" = tab order
 function gsTap(k){if(!k||k!==gsSortBy){gsSortBy=k;gsDir=-1}else if(gsDir===-1)gsDir=1;else{gsSortBy="";gsDir=-1}gsMarks();gsDraw()}
@@ -1528,9 +1532,11 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
     st:x=>gsState(x)[1].startsWith("Farming")&&x.since?gsNow()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No accounts online in MM2 right now. An account shows here within a minute of joining the game, and leaves the list 5 minutes after it goes offline.</div>';return}
+  const q=$("gsQ").value.toLowerCase().split(/[\s,]+/).filter(Boolean),shown=q.length?rows.filter(x=>{const u=(x.user||"").toLowerCase();return q.some(w=>u.includes(w))}):rows;   // (the tiles keep counting every account)
+  if(!shown.length){$("gsList").innerHTML='<div class="stempty">No account matches your search.</div>';return}
   const th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
   $("gsList").innerHTML=`<table class="gst"><thead><tr><th>Account</th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Session)")}${th("hour","Tokens (Per Hour)")}${th("st","Status")}<th title="The game server the account is in (first 6 characters) and how many players are in it. Shared = another of your accounts is in it too: one of them moves to another server by itself right away">Server</th></tr></thead><tbody>`+
-    rows.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
+    shown.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
       return`<tr><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
         `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
         `<td data-l="Snow Tokens">${gsN(x.tok)}</td>`+
