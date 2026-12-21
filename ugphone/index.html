@@ -1030,14 +1030,14 @@ async function ugLoad(){if(!cfg.pass)return;await cjLoad();try{ug=await rpc("ugc
 $("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick the new UgPhone cards (they say NEW) first");return}
   const ids=[...sel],full=[],rerun=[],skip=[];
   const expd=ids.filter(isExp);
-  for(const id of ids){if(isExp(id))continue;if(isUg(id)){full.push(id.slice(3));continue}
+  for(const id of ids){if(isUg(id)){full.push(id.slice(3));continue}
     const p=phones.get(id);if(!p)continue;if(isOn(id))rerun.push(id);else if(p.info&&p.info.ug_id)full.push(p.info.ug_id);else skip.push(id)}
-  if(!full.length&&!rerun.length){toast(expd.length?"Those phones are expired on UgPhone - renew them first":"Those phones are offline and not linked to a UgPhone");return}
+  if(!full.length&&!rerun.length){toast("Those phones are offline and not linked to a UgPhone");return}
   let msg=`Auto Set Up ${full.length+rerun.length} phone(s)?`;
   if(full.length)msg+=`\n- ${full.length} through the UgPhone website (root, Termux, One-Line Set Up Command)`;
   if(rerun.length)msg+=`\n- ${rerun.length} already set up: rerun the One-Line Set Up Command in Termux`;
   if(skip.length)msg+=`\n(${skip.length} offline phone(s) skipped)`;
-  if(expd.length)msg+=`\n(${expd.length} expired phone(s) skipped)`;
+  if(expd.length)msg+=`\n(${expd.length} look expired on UgPhone - tried anyway, that read can be wrong)`;
   if(full.length&&!helperOn())msg+=`\n\nThe UgPhone helper isn't running right now - open ugphone.com in Opera GX so it can start.`;
   try{if("Notification" in window&&Notification.permission==="default"&&!store.get("notif_asked",false)){store.set("notif_asked",true);Notification.requestPermission()}}catch(e){}
   if(!await ask(msg,"Yes, start"))return;
