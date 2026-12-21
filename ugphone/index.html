@@ -1714,7 +1714,7 @@ $("axDel").onclick=async()=>{if(!scCur||!await ask(`Delete ${scCur}?\nIt is remo
 setInterval(ugLoad,10000);setTimeout(ugLoad,1500);
 
 // phone activity
-const EVK={mode:"info",closed:"bad",reopened:"warn",restart:"info",signed_in:"ok",signed_out:"bad",failed:"bad",agreed:"info",needs_you:"warn",popup:"info",farm:"ok",farm_out:"warn"};
+const EVK={mode:"info",closed:"bad",reopened:"warn",restart:"info",signed_in:"ok",signed_out:"bad",failed:"bad",agreed:"info",needs_you:"warn",popup:"info",farm:"ok",farm_out:"warn",front:"warn"};
 function evTime(t){const d=new Date(t*1000),n=new Date(),same=d.toDateString()===n.toDateString();
   return (same?"":d.toLocaleDateString([], {month:"short",day:"numeric"})+" ")+d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
 async function ppEvents(){if(!ppId)return;let r;try{r=await rpc("ugc_dash_events",{p_phone:ppId,p_after:0})}catch(e){return}
