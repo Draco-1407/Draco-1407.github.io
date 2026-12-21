@@ -769,6 +769,12 @@ const DEF_URL="https://ibdpdvrkjfzpjzjyrbzb.supabase.co", DEF_KEY="sb_publishabl
 const PAGE=10, OFFLINE_AFTER=150;
 let cfg={url:store.get("sb_url",DEF_URL),key:store.get("sb_key",DEF_KEY),pass:store.get("sb_pass","")};
 const phones=new Map(), frames=new Map();
+// the last small screen picture of each phone is kept in this browser too (~4 kB each, newest 150), so the cards show a
+// picture the moment the page opens - the fresh one replaces it a few seconds later
+try{for(const [k,f] of Object.entries(JSON.parse(localStorage.getItem("ugc_thumbs")||"{}")))if(f&&f.img)frames.set(k,f)}catch(e){}
+let thumbSaveT=null;function thumbSave(){clearTimeout(thumbSaveT);thumbSaveT=setTimeout(()=>{try{
+  const o={};for(const [k,f] of [...frames.entries()].filter(([k,f])=>f&&f.img&&f.img.length<60000).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,150))o[k]={img:f.img,w:f.w,h:f.h,at:f.at};
+  localStorage.setItem("ugc_thumbs",JSON.stringify(o))}catch(e){}},2000)}
 let seen={}, open={}, total=0, now=0, since=null, afterCmd=store.get("after_cmd",9e15);
 let sel=new Set(store.get("sel2",[])), batches=store.get("batches",[]);
 let mode="sh", filter="all", planF=["SVIP","GVIP"].includes(store.get("plan_f",""))?store.get("plan_f",""):"", query="", page=Math.max(0,parseInt(store.get("page",0))||0), liveId=null, connected=false;
@@ -877,7 +883,9 @@ function cardHTML(p){if(isUg(p.id))return `<div class="pt"><input type="checkbox
   <div class="crow"><div class="cmodel"></div><div class="cstat" title="Clones really running: process alive, using CPU (not frozen), not 'not responding', window on screen. Checked every 5 s."><i></i><span></span></div></div>
   <div class="csys g2" title="Whole phone, checked every 5 s"><span class="cpu"></span><span class="ram"></span><span class="tmp"></span><span class="ld"></span></div>`}
 
-const io=new IntersectionObserver(es=>{for(const e of es){const id=e.target.dataset.n;if(id.startsWith("ug:"))continue;e.isIntersecting?vis.add(id):vis.delete(id)}},{root:null,threshold:.15});
+const io=new IntersectionObserver(es=>{let add=false;for(const e of es){const id=e.target.dataset.n;if(id.startsWith("ug:"))continue;if(e.isIntersecting){if(!vis.has(id))add=true;vis.add(id)}else vis.delete(id)}
+  if(add){clearTimeout(visT);visT=setTimeout(watchThumbs,120)}},{root:null,threshold:.15});   // (a card that comes into view - first load, next page, scrolling - asks for its picture at once, not at the next 5 s round)
+let visT=null;
 function renderPhones(){
   const el=$("plist"),all=list(),pages=Math.max(1,Math.ceil(all.length/PAGE));
   // the page you were on (1/3, 2/3...) is kept over a refresh: only moved back once both phone lists have loaded
@@ -1039,15 +1047,18 @@ function openSettings(){$("setUrl").value=cfg.url;$("setKey").value=cfg.key;$("s
 
 /* screens: small previews for phones on screen, fast frames for the one opened in the live view */
 let thumbSince=null,lastVis="";
+let thumbBusy=false;
 async function watchThumbs(){
-  if(document.hidden||liveId||!connected)return;
+  if(document.hidden||liveId||!connected||thumbBusy)return;
   const ids=[...new Set([...vis,...(ppId?[ppId]:[])])].filter(isOn);if(!ids.length)return;
   const key=ids.sort().join(",");const fresh=key!==lastVis;lastVis=key;
+  thumbBusy=true;
   try{const r=await rpc("ugc_dash_watch",{p_thumbs:ids,p_since:fresh||!thumbSince?null:iso(thumbSince-3)});
-    thumbSince=r.now;for(const f of r.frames)frames.set(f.id,f);if(r.frames.length){renderPhones();renderPP()}
+    thumbSince=r.now;let ch=false;for(const f of r.frames){const o=frames.get(f.id);if(!o||o.img!==f.img||o.at!==f.at){frames.set(f.id,f);ch=true}}
+    if(ch){renderPhones();renderPP();thumbSave()}
     // a phone on screen has no picture yet (it sends one at its next report, 5 - 30 s): look again in 3 s, not 10
     clearTimeout(thumbSoon);if(ids.some(id=>!frames.has(id))&&thumbTries<12){thumbTries++;thumbSoon=setTimeout(watchThumbs,3000)}else if(!ids.some(id=>!frames.has(id)))thumbTries=0}catch(e){}
-}
+  thumbBusy=false}
 let thumbSoon=null,thumbTries=0;
 let liveSince=null,liveT=null;
 async function watchLive(){
@@ -2095,7 +2106,7 @@ renderAll();
 if(cfg.pass){poll().then(()=>{fmLoad();watchThumbs()});loadProfiles();ugLoad()}else openSettings();   // all at once (fmLoad / watchThumbs need the first poll's "connected")
 setInterval(()=>{if(!document.hidden&&connected&&!prDirty)loadProfiles(1)},30000);
 setInterval(fmLoad,5000);setInterval(()=>{if(!document.hidden)poll()},5000)   // phones (online, CPU / RAM / TEMP / LOAD, tabs): asked every 5 s;
-setInterval(watchThumbs,10000);
+setInterval(watchThumbs,5000);   // (only pictures newer than the last ask come back)
 }
 </script>
 </body>
