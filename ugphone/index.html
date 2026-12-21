@@ -575,7 +575,7 @@ html{-webkit-text-size-adjust:100%}
       </div>
       <div class="sttiles">
         <div class="sttile" title="How many Snow Tokens the accounts in the table have right now, added up (the farm script's CURRENT CANDIES number). This includes tokens they got before today, and goes down when tokens are spent. Underneath: Snow Tokens earned in the last 60 minutes"><span>Snow Tokens Owned</span><b id="gsTok">-</b><em class="gssub" id="gsHour"></em></div>
-        <div class="sttile" title="New Snow Tokens collected in the last 24 hours by the accounts running now (an account that goes offline, or is swapped off its tab, stops counting after 10 minutes; tokens spent don't count)"><span>Tokens Earned (Last 24 Hours)</span><b id="gsToday">-</b><em class="gssub">New tokens only, accounts running now</em></div>
+        <div class="sttile" title="New Snow Tokens collected in the last 24 hours by the accounts running now (an account that goes offline, or is swapped off its tab, stops counting after 10 minutes; tokens spent don't count)"><span>Tokens Earned (Last 24 Hours)</span><b id="gsToday">-</b><em class="gssub">New Earned Tokens (Active Accounts)</em></div>
         <div class="sttile" title="Accounts whose battle pass progress has reached its total - out of the accounts whose battle pass is known"><span>Battle Pass Finished</span><b id="gsBp">-</b><em class="gssub">Accounts that reached the end</em></div>
         <div class="sttile" title="Accounts in the game right now (their game sent its numbers in the last 90 s) - out of the saved accounts on tabs that are on, on phones that are online. A saved account that is not signed in or not in the game yet counts only in the second number"><span>Accounts Online</span><b id="gsAcc">-</b><em class="gssub">In the game now / saved on tabs</em></div>
       </div>
@@ -1423,7 +1423,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
   for(const x of rows){if(x.tok!=null){tok+=+x.tok;anyTok=true}hour+=+x.hour||0;today+=+x.today||0;if(x.bpt>0&&x.bpc!=null){bpk++;if(+x.bpc>=+x.bpt)bpd++}}
   if(r.tot_hour!=null)hour=+r.tot_hour;if(r.tot_today!=null)today=+r.tot_today;   // (the accounts running now, plus the ones offline for under 10 minutes)
-  $("gsTok").textContent=anyTok?tok.toLocaleString():"-";$("gsHour").textContent="Total in their accounts now · +"+hour.toLocaleString()+" per hour";
+  $("gsTok").textContent=anyTok?tok.toLocaleString():"-";$("gsHour").textContent="Total Snow Tokens (All Accounts) · +"+hour.toLocaleString()+" per hour";
   $("gsToday").textContent=today.toLocaleString();$("gsBp").innerHTML=bpk?`${bpd}<small>/ ${bpk}</small>`:"-";
   $("gsAcc").innerHTML=`${r.online??0}<small>/ ${r.accounts??0}</small>`;
   $("gsAt").textContent="Updated "+new Date(r.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 10 s";
