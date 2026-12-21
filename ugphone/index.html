@@ -1757,7 +1757,7 @@ function renderTabs(inf){const m=new Map(((inf&&inf.tabs)||[]).map(t=>[+t[0],t])
       (lim?` (limit ${gbs(lim)}${over?": over it - restarted if it stays over for 3 minutes":""})`:" (no RAM limit in the profile)")}}
 // UgPhone sets the plan's RAM and CPU cores outside the phone, so the phone sees the server (8 cores, ~15 GB). The
 // UgPhone helper reads the plan from the UgPhone website (plan_ram / plan_cores); CPU % is then of the plan's cores
-function ramGB(p){const g=+(p&&p.plan_ram)||+(p&&p.ram_gb)||0;return g>0?g:Math.round((+(p&&p.info||{}).ram_total_mb||0)/1024)}
+function ramGB(p){const g=+(p&&p.plan_ram)||+(p&&p.ram_gb)||0;return g>0?+g.toFixed(1):Math.round((+(p&&p.info||{}).ram_total_mb||0)/1024)}
 function coresOf(p){return +(p&&p.plan_cores)||+((p&&p.info||{}).cores)||8}
 function cpuOf(p){const inf=(p&&p.info)||{};if(inf.cpu==null)return null;const n=+inf.cores||0,c=+(p&&p.plan_cores)||0;
   return c>0&&n>c?Math.min(100,Math.round(+inf.cpu*n/c)):+inf.cpu}
