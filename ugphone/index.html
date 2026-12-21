@@ -1721,6 +1721,9 @@ async function ppLoad(fill){if(!ppId)return;ppEvents();let r;try{r=await rpc("ug
   ppStatuses()}
 // each row: its status (what the phone saw last) and its on / off switch. A tab that is off shows "Off"
 function ppStatuses(){if(!ppId)return;const p=phones.get(ppId);let own=0;
+  // the tabs open right now (the phone's per-tab list, every 10 s - a closed tab isn't in it). The saved status is what the
+  // phone saw last while the tab was open, so a tab that closed (crashed, restarted) kept "In game" until it was back
+  const li=(p&&p.info&&p.info.tabs)||[],live=isOn(ppId)&&li.length?new Set(li.map(t=>+t[0])):null;
   for(let k=1;k<=NT;k++){const x=(ppRows||[]).find(y=>y.clone===k),row=$("ppList").querySelector(`.prow[data-k="${k}"]`);if(!row)continue;
     const on=tabOn(p,k),mine=tabOwn(p,k),sw=row.querySelector(".tsw");if(mine)own++;
     row.classList.toggle("toff",!on);sw.classList.toggle("off",!on);sw.classList.toggle("own",mine);sw.setAttribute("aria-checked",on);
@@ -1731,6 +1734,9 @@ function ppStatuses(){if(!ppId)return;const p=phones.get(ppId);let own=0;
     if(x&&x.status==="signed_out"&&/^Account locked.*tab closed/.test(x.note||"")){   // Roblox locked it: the phone logged it out and closed the tab
       row.classList.add("toff");st.className="pst bad";sp.textContent="Locked – closed"+(x.at?" · "+ago(x.at):"");
       st.title=`Roblox locked ${x.username}. The phone logged it out and closed this tab.\nSave a new account for clone ${k}: the tab opens and logs in by itself`;continue}
+    if(x&&live&&!live.has(k)&&["in_game","signed_in","signing_in"].includes(x.status)){const m0=(ST[x.status]||["",x.status])[1];
+      st.className="pst wait";sp.textContent="Not open right now"+((p||{}).farm?" - Start opens it again":"");
+      st.title=`Tab ${k} isn't open on the phone right now (closed, crashed or being restarted).\nLast seen while open: ${m0}${x.at?" · "+ago(x.at):""}`;continue}
     const m=x?ST[x.status]||["",x.status]:["","No account"],stopd=x&&!(p||{}).farm;st.className="pst "+m[0]+(stopd?" stopd":"");
     sp.textContent=x?m[1]+(x.note&&x.status!=="signed_in"?": "+x.note:"")+(x.at?" · "+ago(x.at):""):"No account";
     st.title=sp.textContent+(x?"":" - this tab is on but has no account: it waits. Save one here and it logs in by itself")+(stopd?"\nStop is on: the tabs are not checked, so this is the last thing the phone saw":"")}
@@ -1767,7 +1773,7 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   const on=isOn(ppId),inf=p.info||{};$("ppName").textContent=p.name||ppId;
   const b=$("ppBadge");b.className="badge"+(on?"":" off");b.textContent=on?"ONLINE":"OFFLINE";
   $("ppModel").textContent=inf.model||"Phone";{const pr=profOf(p);$("ppProf").textContent=pr?"Profile: "+pr.name:"No profile";$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
-  $("ppStat").querySelector("span").textContent=!on?"Offline":tot?`${act} / ${tot} Roblox`:!tabsOnN(p)?"All tabs off":"No clones";ppStatuses();
+  $("ppStat").querySelector("span").textContent=!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones";ppStatuses();
   $("ppStat").querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad";
   const sy=$("ppSys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
   {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
