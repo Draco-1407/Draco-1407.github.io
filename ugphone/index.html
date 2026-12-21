@@ -95,6 +95,8 @@ input.chk.chk{appearance:none;-webkit-appearance:none;width:22px;height:22px;min
 input.chk.chk:hover{border-color:var(--cy)}input.chk.chk:focus-visible{outline:none;box-shadow:0 0 0 3px #ffa94d40}
 input.chk.chk:checked{background:var(--cy);border-color:var(--cy)}input.chk.chk:disabled{cursor:default;opacity:.55}input.chk.chk:disabled:hover{border-color:#3a3a3a}
 input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
+/* phone card tick box: a bigger invisible click area around it (the screen still opens the phone) */
+.pt>input.chk.chk{position:relative}.pt>input.chk.chk::before{content:"";position:absolute;inset:-12px -9px -12px -14px;border-radius:10px}
 .screen{position:relative;border-radius:12px;background:#0c0c0c;border:1px solid var(--line);overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center;width:100%;padding:0;cursor:zoom-in}
 .screen:hover{border-color:#3a3a3a}
 .screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -394,9 +396,10 @@ html{-webkit-text-size-adjust:100%}
 .gscard{flex:1;min-height:0}#gsSort,.gsch{display:none}.gscard .ch{flex-wrap:wrap;gap:10px}
 .gswrap{position:relative;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:1 1 auto;min-height:0}.gscard>.note{margin-top:auto!important}
 .gst{width:100%;border-collapse:collapse;font-size:13px}
-.ovbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}.ovchips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
-.ovchip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font:600 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.ovchip b{color:var(--ink)}.ovchip i{width:8px;height:8px;border-radius:50%;background:#555}.ovchip.ok i{background:#22c55e}.ovchip.wait i{background:var(--amber)}.ovchip.bad i{background:var(--red)}.ovchip.mv i{background:#38bdf8}
+.ovbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}.ovchips{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.ovchip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:10px 18px;min-height:40px;font:600 14px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.ovchip:hover{border-color:#555;color:var(--ink)}
+.ovchip b{color:var(--ink)}.ovchip i{width:9px;height:9px;border-radius:50%;background:#555}.ovchip.ok i{background:#22c55e}.ovchip.wait i{background:var(--amber)}.ovchip.bad i{background:var(--red)}.ovchip.mv i{background:#38bdf8}
 .ovchip.on{border-color:var(--ink);color:var(--ink)}.ovq{max-width:260px}
 .ovt td{text-align:left!important}.gst.ovt th:nth-child(3),.gst.ovt td:nth-child(3){padding-left:14px}.ovt th{text-align:left!important}.ovt tbody tr{cursor:pointer}.ovt tbody tr:hover td{background:rgba(255,255,255,.03)}
 .ovt td.ovp b{font-weight:700}.ovt td.ovp small{color:var(--muted);font-size:11px;margin-left:6px}.ovt td.ac{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
@@ -1512,7 +1515,7 @@ function ovState(x){const n=x.note||"",at=x.at?" · "+ovAgo(x.at):"";
   if(!x.user)return["off","","No account","tab is on but has no account saved"];
   if(x.status==="signed_out"&&/locked/i.test(n))return["locked","bad","Locked","Roblox locked this account - put a new one on the tab"+at];
   if(!x.farm)return["off","off","Stopped",(x.status==="in_game"?"was in the game":(ST[x.status]||["",x.status||"-"])[1])+" - Stop is on, nothing is checked"+at];
-  if(x.move&&(x.status==="in_game"||x.status==="signed_in"))return["move","mv","Transferring server",(OV_MV[x.move]||x.move)+" · moving for "+ovDur(x.move_at)];
+  if(x.move&&(x.status==="in_game"||x.status==="signed_in"))return["move","mv","Transferring Server",(OV_MV[x.move]||x.move)+" · moving for "+ovDur(x.move_at)];
   if(x.open===false)return["join","wait","Tab closed","crashed or restarting - Start opens it again"+at];
   if(x.status==="in_game"){
     if(/frozen|quiet/i.test(n))return["problem","bad","Frozen","in the game, but its game stopped answering"+at];
@@ -1526,7 +1529,7 @@ function ovState(x){const n=x.note||"",at=x.at?" · "+ovAgo(x.at):"";
   if(x.status==="failed")return["problem","bad",/^kicked/i.test(n)?"Kicked":"Failed",n+at];
   if(x.status==="new")return["join","","Not logged in yet","logs in by itself when Start is on"];
   return["join","",x.status||"-",n+at]}
-const OV_CH=[["farm","ok","Farming"],["join","wait","Joining / loading"],["move","mv","Transferring server"],["locked","bad","Locked"],["problem","bad","Problems"],["off","","Offline / stopped"]];
+const OV_CH=[["farm","ok","Farming"],["join","wait","Joining / Loading"],["move","mv","Transferring Server"],["locked","bad","Locked"],["problem","bad","Problems"],["off","","Offline / Stopped"]];
 function ovDraw(){const d=ovData;if(!d)return;
   $("ovAt").textContent="Updated "+new Date(d.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 5 s";
   const all=(d.rows||[]).map(x=>({...x,s:ovState(x)})),cnt={};for(const x of all)cnt[x.s[0]]=(cnt[x.s[0]]||0)+1;
