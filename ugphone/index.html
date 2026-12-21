@@ -82,6 +82,7 @@ grid-template-rows:auto minmax(0,1fr);grid-template-areas:"stats cmds activity" 
 .pager{display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--muted);font-size:12px;font-weight:600}
 .seg.small{padding:3px}.seg.small button{min-height:28px;padding:2px 14px;font-size:12.5px}
 .pager .btn{width:32px;padding:0}
+.phead .plf{justify-self:end}
 .plist{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));overflow:auto;align-content:start;padding-right:4px}
 .ph{background:var(--row);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
 .ph.sel{border-color:var(--cy)}
@@ -467,7 +468,8 @@ html{-webkit-text-size-adjust:100%}
       <section class="card phonesC" aria-label="Phones">
         <div class="phead"><h2>Phones</h2>
           <span class="pager"><span id="shownTxt"></span>
-          <button class="btn sm" id="prev" aria-label="Previous page">‹</button><span id="pageTxt">1 / 1</span><button class="btn sm" id="next" aria-label="Next page">›</button></span></div>
+          <button class="btn sm" id="prev" aria-label="Previous page">‹</button><span id="pageTxt">1 / 1</span><button class="btn sm" id="next" aria-label="Next page">›</button></span>
+          <div class="seg small plf" id="planF" role="group" aria-label="Show one UgPhone plan"><button type="button" data-p="SVIP" title="Show only SVIP phones (press again to show all)">SVIP</button><button type="button" data-p="GVIP" title="Show only GVIP phones (press again to show all)">GVIP</button></div></div>
         <div class="plist" id="plist"></div>
       </section>
     </div>
@@ -743,7 +745,7 @@ let cfg={url:store.get("sb_url",DEF_URL),key:store.get("sb_key",DEF_KEY),pass:st
 const phones=new Map(), frames=new Map();
 let seen={}, open={}, total=0, now=0, since=null, afterCmd=store.get("after_cmd",9e15);
 let sel=new Set(store.get("sel2",[])), batches=store.get("batches",[]);
-let mode="sh", filter="all", query="", page=0, liveId=null, connected=false;
+let mode="sh", filter="all", planF=["SVIP","GVIP"].includes(store.get("plan_f",""))?store.get("plan_f",""):"", query="", page=0, liveId=null, connected=false;
 const vis=new Set();
 
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
@@ -808,7 +810,10 @@ const isUg=id=>id.startsWith("ug:");
 function ugExtra(){return ug.devices.filter(d=>!d.phone).map(d=>({id:"ug:"+d.id,name:d.name||"UgPhone",ug:d,info:{}}))}
 const jobOn=j=>!!(j&&(j.status==="running"||j.status==="pending"));
 const isProc=p=>!!(open[p.id]||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||CJ_ACTIVE.includes((cjJob(p.id)||{}).status))));
-function list(){return [...phones.values(),...ugExtra()].filter(p=>(filter==="all"||(filter==="proc"?isProc(p):(filter==="on")===isOn(p.id)))&&
+// the UgPhone plan (SVIP, GVIP, ...): the linked UgPhone card's plan name, else guessed from the plan's RAM + cores
+function planOf(p){const d=isUg(p.id)?p.ug:ugOf(p),n=String((d&&d.plan)||"").toUpperCase();if(n)return n;
+  const r=+p.plan_ram||0,c=+p.plan_cores||0;return r===16&&c===8?"SVIP":r===4&&c===3?"GVIP":r===3&&c===3?"UVIP":r===8&&c===8?"MVIP":""}
+function list(){return [...phones.values(),...ugExtra()].filter(p=>(!planF||planOf(p)===planF)&&(filter==="all"||(filter==="proc"?isProc(p):(filter==="on")===isOn(p.id)))&&
   (!query||String(p.name).toLowerCase().includes(query)||p.id.toLowerCase().includes(query)||String(p.info?.model||"").toLowerCase().includes(query)||(!isUg(p.id)&&String((profOf(p)||{}).name||"").toLowerCase().includes(query))))
   .sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}))}
 
@@ -1912,6 +1917,9 @@ $("selAll").onclick=()=>{list().forEach(p=>sel.add(p.id));save();renderPhones();
 $("selOn").onclick=()=>{sel.clear();[...phones.keys()].filter(isOn).forEach(id=>sel.add(id));save();renderPhones();renderTarget()};
 $("selNone").onclick=()=>{sel.clear();save();renderPhones();renderTarget()};
 $("prev").onclick=()=>{page--;renderPhones();$("plist").scrollTop=0};$("next").onclick=()=>{page++;renderPhones();$("plist").scrollTop=0};
+$("planF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;planF=planF===b.dataset.p?"":b.dataset.p;store.set("plan_f",planF);page=0;
+  for(const x of $("planF").children)x.classList.toggle("on",x.dataset.p===planF);renderPhones()});
+for(const x of $("planF").children)x.classList.toggle("on",x.dataset.p===planF);
 $("filter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;page=0;for(const x of $("filter").children)x.classList.toggle("on",x===b);renderPhones()});
 let qTyped=false;$("q").addEventListener("keydown",()=>{qTyped=true});$("q").addEventListener("paste",()=>{qTyped=true});
 for(const ms of [800,2500,6000])setTimeout(()=>{if(!qTyped&&$("q").value){$("q").value="";query="";page=0;renderPhones()}},ms);
