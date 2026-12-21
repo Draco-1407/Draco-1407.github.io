@@ -394,6 +394,15 @@ html{-webkit-text-size-adjust:100%}
 .gscard{flex:1;min-height:0}#gsSort,.gsch{display:none}.gscard .ch{flex-wrap:wrap;gap:10px}
 .gswrap{position:relative;overflow:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);flex:1 1 auto;min-height:0}.gscard>.note{margin-top:auto!important}
 .gst{width:100%;border-collapse:collapse;font-size:13px}
+.ovbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}.ovchips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.ovchip{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font:600 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ovchip b{color:var(--ink)}.ovchip i{width:8px;height:8px;border-radius:50%;background:#555}.ovchip.ok i{background:#22c55e}.ovchip.wait i{background:var(--amber)}.ovchip.bad i{background:var(--red)}.ovchip.mv i{background:#38bdf8}
+.ovchip.on{border-color:var(--ink);color:var(--ink)}.ovq{max-width:260px}
+.ovt td{text-align:left!important}.gst.ovt th:nth-child(3),.gst.ovt td:nth-child(3){padding-left:14px}.ovt th{text-align:left!important}.ovt tbody tr{cursor:pointer}.ovt tbody tr:hover td{background:rgba(255,255,255,.03)}
+.ovt td.ovp b{font-weight:700}.ovt td.ovp small{color:var(--muted);font-size:11px;margin-left:6px}.ovt td.ac{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.gst.ovt td.st .pst{justify-content:flex-start;white-space:normal}.gst.ovt th:nth-child(1){width:30%}.gst.ovt th:nth-child(2){width:28%}.ovt td.st small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin:2px 0 0 14px;white-space:normal}
+.pst.mv i{background:#38bdf8}
+@media(max-width:700px){.gst.ovt tr{grid-template-columns:1fr 1fr!important}.gst.ovt td.st{grid-column:1/-1}.gst.ovt td::before{text-align:left}.ovt td{text-align:left!important}.ovq{max-width:none;width:100%}}
 .gst th,.gst td{text-align:center;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
 .gst th:first-child,.gst td:first-child{text-align:left}.gst th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
 .gst th.srt{cursor:pointer;user-select:none}.gst th.srt:hover,.gst th.on{color:var(--ink)}.ar{opacity:.55;font-weight:700}.on .ar{opacity:1}
@@ -424,6 +433,7 @@ html{-webkit-text-size-adjust:100%}
     <button class="ico" id="openProfiles" title="Profiles: game link, CPU per tab, executor folder and scripts - each phone is on one" aria-label="Profiles" style="margin-top:14px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
     <button class="ico" id="openStats" title="Stats: accounts farming now, and per hour over 3 days to 3 months" aria-label="Stats" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 4 3 5-7"/></svg></button>
     <button class="ico" id="openGstats" title="Game Stats (MM2): level, Snow Tokens and battle pass of every account" aria-label="Game Stats" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/><path d="M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"/></svg></button>
+    <button class="ico" id="openOverview" title="Account Farm Overview: every phone, the account on each tab and what it is doing right now" aria-label="Account Farm Overview" style="margin:6px 0 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg></button>
     <button class="ico" id="openTools" title="Tools: format accounts (user:pass:cookie) and match private servers to accounts - nothing is saved" aria-label="Tools" style="margin:6px 0 auto"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></button>
     <button class="ico" id="openSettings" title="Settings" aria-label="Settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 13.6H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10.4 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
@@ -589,6 +599,18 @@ html{-webkit-text-size-adjust:100%}
           <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle Pass <span class="ar">&#8597;</span></button><button type="button" data-s="sess">Tokens (Session) <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Tokens (Per Hour) <span class="ar">&#8597;</span></button><button type="button" data-s="st">Status <span class="ar">&#8597;</span></button></div></div>
         <div class="gswrap" id="gsList"><div class="stempty">Loading...</div></div>
         <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 10 s). Level changes at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Sorting: highest first.</p>
+      </div>
+    </section>
+    <section class="ppage" id="ovpage" hidden aria-label="Account Farm Overview">
+      <div class="pphead">
+        <button class="btn" id="ovBack"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Dashboard</button>
+        <h2>Account Farm Overview</h2><span class="ppacts"><span class="note" id="ovAt"></span></span>
+      </div>
+      <div class="card gscard">
+        <div class="ovbar"><div class="ovchips" id="ovChips" role="group" aria-label="Show only"></div>
+          <label class="search ovq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ovQ" type="search" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Search phone or account..." aria-label="Search phone or account"></label></div>
+        <div class="gswrap" id="ovList"><div class="stempty">Loading...</div></div>
+        <p class="note" style="margin:0">Every tab that is on, on every phone. Status = what the phone saw on that tab last (checked every 5 s, sent when it changes; this page refreshes every 5 s). Click a row to open its phone.</p>
       </div>
     </section>
     <section class="ppage" id="ppage" hidden aria-label="Phone page">
@@ -1228,7 +1250,7 @@ function renderProfiles(){if(!prOpen)return;
     +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':"");
   if(!prDirty)prFill();prSide()}
 async function prLeaveOk(){return !prDirty||await ask("This profile has changes that are not saved. Leave them?","Leave")}
-function openProfiles(id){if(ppId)closePhone();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();prOpen=true;if(id!=null)prCur=id;prDirty=false;
+function openProfiles(id){if(ovOpen)closeOverview();if(ppId)closePhone();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();prOpen=true;if(id!=null)prCur=id;prDirty=false;
   history.replaceState(null,"","#profiles");document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("prpage").hidden=false;$("prpage").style.display="";window.scrollTo(0,0);renderProfiles();loadProfiles();loadSummary()}
@@ -1242,7 +1264,7 @@ $("prPhones").addEventListener("click",async e=>{const b=e.target.closest("[data
 $("prBack").onclick=async()=>{if(await prLeaveOk())closeProfiles()};
 // ---------- Tools page: account formatter + private servers -> username:link. Everything stays in this page only
 // (no saving, no sending): the boxes are emptied when the page is left, and the browser is told not to keep them ----------
-let tlOpen=false,tfFmt="up";
+let tlOpen=false,tfFmt="up",ovOpen=false;
 // one account line -> {u,p,c}: the cookie starts at "_|WARNING" (which has a ":" in it); otherwise user:pass[:cookie]
 function accParse(line){const t=line.trim();if(!t)return null;
   let head=t,c="";const w=t.search(/:?_\|WARNING/i);
@@ -1273,7 +1295,7 @@ async function tlCopy(id){const v=$(id).value;if(!v){toast("Nothing to copy yet"
   let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(e){}
   if(!ok)try{$(id).select();ok=document.execCommand("copy");window.getSelection().removeAllRanges()}catch(e){}
   toast(ok?"Copied":"Couldn't copy - select the text and press Ctrl+C")}
-function openTools(){if(ppId)closePhone();if(gsOpen)closeGstats();if(prOpen)closeProfiles();if(stOpen)closeStats();tlOpen=true;history.replaceState(null,"","#tools");
+function openTools(){if(ovOpen)closeOverview();if(ppId)closePhone();if(gsOpen)closeGstats();if(prOpen)closeProfiles();if(stOpen)closeStats();tlOpen=true;history.replaceState(null,"","#tools");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("tlpage").hidden=false;$("tlpage").style.display="";window.scrollTo(0,0);tfRun();tmRun()}
@@ -1388,7 +1410,7 @@ $("bkYes").onclick=async()=>{const pl=bk.plan;if(!pl||bk.busy)return;const todo=
 // the text ink, thicker. Colour follows the phone (sorted by name), so a range change never repaints a phone
 const ST_COL=["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
 let stOpen=false,stDays=[1,3,7,30].includes(+store.get("st_days",7))?+store.get("st_days",7):7,stData=null,stTimer=null,stHover=null;
-function openStats(){if(ppId)closePhone();if(gsOpen)closeGstats();if(prOpen)closeProfiles();if(tlOpen)closeTools();stOpen=true;history.replaceState(null,"","#stats");
+function openStats(){if(ovOpen)closeOverview();if(ppId)closePhone();if(gsOpen)closeGstats();if(prOpen)closeProfiles();if(tlOpen)closeTools();stOpen=true;history.replaceState(null,"","#stats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stLoad();clearInterval(stTimer);stTimer=setInterval(()=>{if(stOpen&&!document.hidden&&connected)stLoad()},10000)}
@@ -1398,11 +1420,11 @@ function closeStats(){stOpen=false;clearInterval(stTimer);history.replaceState(n
   $("stpage").hidden=true;$("stpage").style.display="none";renderAll()}
 $("openStats").onclick=()=>{if(!stOpen)openStats()};
 // the logo: back to the main dashboard page from any page
-function goHome(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();if(gsOpen)closeGstats();window.scrollTo(0,0)}
+function goHome(){if(ovOpen)closeOverview();if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();if(gsOpen)closeGstats();window.scrollTo(0,0)}
 $("goHome").onclick=goHome;$("goHome").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}};$("stBack").onclick=closeStats;
 // ---------- Game Stats (MM2): one row per account, refreshed every 5 s ----------
 let gsOpen=false,gsData=null,gsTimer=null,gsSortBy="",gsDir=-1,gsAt=0;
-function openGstats(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();gsOpen=true;history.replaceState(null,"","#gstats");
+function openGstats(){if(ovOpen)closeOverview();if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();gsOpen=true;history.replaceState(null,"","#gstats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
   $("gspage").hidden=false;$("gspage").style.display="";window.scrollTo(0,0);gsLoad();clearInterval(gsTimer);
@@ -1462,6 +1484,66 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
         `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span>${esc(sl)}</span></span></td>`+
         `<td data-l="Server">${x.srv?`<span class="gssv${x.dup?" dup":""}" title="${x.dup?"Another of your accounts is in this server too - one of them moves to another server by itself right away":"Only this account of yours is in this server"}">${esc(x.srv)}</span>${x.players!=null?` <span class="gsph" title="Players in this server">(${+x.players})</span>`:""}`:"-"}</td></tr>`}).join("")+"</tbody></table>";
   for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsTap(h.dataset.s)}
+
+// ---------- Account Farm Overview: every tab that is on, on every phone - phone name, account, what it is doing now ----------
+let ovData=null,ovTimer=null,ovAt=0,ovF="";
+function openOverview(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();if(gsOpen)closeGstats();ovOpen=true;history.replaceState(null,"","#overview");
+  document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
+  $("ovpage").hidden=false;$("ovpage").style.display="";window.scrollTo(0,0);ovLoad();clearInterval(ovTimer);
+  ovTimer=setInterval(()=>{if(ovOpen&&!document.hidden&&connected)ovLoad()},5000)}
+function closeOverview(){ovOpen=false;clearInterval(ovTimer);history.replaceState(null,"",location.pathname+location.search);
+  document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
+  for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
+  $("ovpage").hidden=true;$("ovpage").style.display="none";renderAll()}
+$("openOverview").onclick=()=>{if(!ovOpen)openOverview()};$("ovBack").onclick=closeOverview;
+$("ovQ").oninput=()=>ovDraw();
+$("ovChips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;ovF=ovF===b.dataset.f?"":b.dataset.f;ovDraw()});
+$("ovList").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr&&phones.has(tr.dataset.id))openPhone(tr.dataset.id)});
+async function ovLoad(){try{const r=await rpc("ugc_dash_overview",{});if(!ovOpen)return;ovData=r;ovAt=Date.now();ovDraw()}
+  catch(e){if(!ovData)$("ovList").innerHTML=`<div class="stempty">Couldn't load the overview - ${esc(e.message)}</div>`}}
+const ovNow=()=>ovData?ovData.now+(Date.now()-ovAt)/1000:Date.now()/1000;
+const ovDur=t=>{const m=Math.max(0,Math.floor((ovNow()-t)/60));return m<60?m+"m":Math.floor(m/60)+"h "+(m%60)+"m"};
+const ovAgo=t=>{const s=Math.max(0,Math.floor(ovNow()-t));return s<60?s+"s ago":ovDur(t)+" ago"};
+const OV_MV={full:"its server got full (5+ players)",alone:"it was alone in its server",shared:"another of your accounts is in the same server"};
+// what the account is doing now -> [group, colour, label, detail]. group = the filter chip it counts under
+function ovState(x){const n=x.note||"",at=x.at?" · "+ovAgo(x.at):"";
+  if(!x.online)return["off","bad","Phone offline","last seen "+ovAgo(x.seen)];
+  if(!x.user)return["off","","No account","tab is on but has no account saved"];
+  if(x.status==="signed_out"&&/locked/i.test(n))return["locked","bad","Locked","Roblox locked this account - put a new one on the tab"+at];
+  if(!x.farm)return["off","off","Stopped",(x.status==="in_game"?"was in the game":(ST[x.status]||["",x.status||"-"])[1])+" - Stop is on, nothing is checked"+at];
+  if(x.move&&(x.status==="in_game"||x.status==="signed_in"))return["move","mv","Transferring server",(OV_MV[x.move]||x.move)+" · moving for "+ovDur(x.move_at)];
+  if(x.open===false)return["join","wait","Tab closed","crashed or restarting - Start opens it again"+at];
+  if(x.status==="in_game"){
+    if(/frozen|quiet/i.test(n))return["problem","bad","Frozen","in the game, but its game stopped answering"+at];
+    if(/^farming/i.test(n))return["farm","ok","Farming"+(x.since?" ("+ovDur(x.since)+")":""),n.replace(/^farming - /,"")+(x.players!=null?" · "+x.players+" players in server":"")];
+    if(/waiting for the script/i.test(n))return["join","wait","Waiting for script","in the game, the farm script hasn't started yet"+at];
+    return["join","wait","Loading into game","just joined - waiting for the script"+at]}
+  if(x.status==="signed_in")return["join","wait","Joining game","logged in, joining the game"+at];
+  if(x.status==="signing_in")return["join","wait","Logging in",n&&n!=="checked by the phone"?n+at:at.slice(3)];
+  if(x.status==="signed_out")return["problem","bad","Logged out",(n&&n!=="checked by the phone"?n:"on the log-in page - it logs in again by itself")+at];
+  if(x.status==="needs_you")return["problem","wait","Needs you",(n&&n!=="checked by the phone"?n:"a pop-up is on the screen")+at];
+  if(x.status==="failed")return["problem","bad",/^kicked/i.test(n)?"Kicked":"Failed",n+at];
+  if(x.status==="new")return["join","","Not logged in yet","logs in by itself when Start is on"];
+  return["join","",x.status||"-",n+at]}
+const OV_CH=[["farm","ok","Farming"],["join","wait","Joining / loading"],["move","mv","Transferring server"],["locked","bad","Locked"],["problem","bad","Problems"],["off","","Offline / stopped"]];
+function ovDraw(){const d=ovData;if(!d)return;
+  $("ovAt").textContent="Updated "+new Date(d.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 5 s";
+  const all=(d.rows||[]).map(x=>({...x,s:ovState(x)})),cnt={};for(const x of all)cnt[x.s[0]]=(cnt[x.s[0]]||0)+1;
+  const per={};for(const x of all)per[x.id]=(per[x.id]||0)+1;
+  $("ovChips").innerHTML=`<button type="button" class="ovchip${ovF?"":" on"}" data-f="">All <b>${all.length}</b></button>`+
+    OV_CH.map(([k,c,t])=>`<button type="button" class="ovchip ${c}${ovF===k?" on":""}" data-f="${k}"><i></i>${t} <b>${cnt[k]||0}</b></button>`).join("");
+  const q=$("ovQ").value.trim().toLowerCase();
+  const rows=all.filter(x=>(!ovF||x.s[0]===ovF)&&(!q||(x.phone||"").toLowerCase().includes(q)||(x.user||"").toLowerCase().includes(q)))
+    .sort((a,b)=>String(a.phone||a.id).localeCompare(String(b.phone||b.id),undefined,{numeric:true})||a.tab-b.tab);
+  if(!rows.length){$("ovList").innerHTML=`<div class="stempty">${all.length?"Nothing matches.":"No tabs with accounts yet."}</div>`;return}
+  const sc=$("ovList").scrollTop;
+  $("ovList").innerHTML=`<table class="gst ovt"><thead><tr><th>Phone</th><th>Account</th><th>Status</th></tr></thead><tbody>`+
+    rows.map(x=>{const [,c,l,dt]=x.s;
+      return`<tr data-id="${esc(x.id)}" title="Open ${esc(x.phone||x.id)}"><td class="ovp" data-l="Phone"><b>${esc(x.phone||x.id)}</b>${per[x.id]>1?`<small>Tab ${+x.tab}</small>`:""}</td>`+
+        `<td class="ac" data-l="Account">${esc(x.user||"-")}</td>`+
+        `<td class="st" data-l="Status"><span class="pst ${c}"><i></i><span>${esc(l)}</span></span>${dt?`<small>${esc(dt)}</small>`:""}</td></tr>`}).join("")+"</tbody></table>";
+  $("ovList").scrollTop=sc}
 
 for(const x of $("stRange").querySelectorAll("button"))x.classList.toggle("on",+x.dataset.d===stDays);   // (the range picked last time)
 $("stRange").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;stDays=+b.dataset.d;store.set("st_days",stDays);
@@ -1583,6 +1665,7 @@ function stTable(lines,total){const t=$("stTbl");if(t.hidden)return;const hs=[..
 window.addEventListener("resize",()=>{if(stOpen&&stPrev){cancelAnimationFrame(stAnim);stRender(stPrev,true)}});
 if(location.hash==="#stats")setTimeout(()=>openStats(),700);
 if(location.hash==="#gstats")setTimeout(()=>openGstats(),700);
+if(location.hash==="#overview")setTimeout(()=>openOverview(),700);
 
 $("prNew").onclick=async()=>{if(!await prLeaveOk())return;prCur="new";prDirty=false;renderProfiles();$("prName").focus()};
 $("prList").addEventListener("click",async e=>{const b=e.target.closest("[data-pr]");if(!b||+b.dataset.pr===prCur)return;if(!await prLeaveOk())return;prCur=+b.dataset.pr;prDirty=false;renderProfiles()});
@@ -1733,7 +1816,7 @@ function cutCookie(p){const w=String(p).search(/:?_\|WARNING/i);return w<0?Strin
 function splitAcc(v){v=String(v||"").trim();const c=v.indexOf(":");return c<0?[v,""]:[v.slice(0,c).trim(),cutCookie(v.slice(c+1))]}
 function setL(k,v){const a=accEl(k);if(!a)return;const [u,p]=splitAcc(v);a.querySelector(".u").value=u;a.querySelector(".p").value=p}
 function ppHTML(){let h="";for(let k=1;k<=NT;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p masked" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
-function openPhone(id){if(prOpen)closeProfiles();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
+function openPhone(id){if(ovOpen)closeOverview();if(prOpen)closeProfiles();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";   // a page of its own: only the side bar, the title and Connected stay
   document.querySelector(".top .search").style.visibility="hidden";
