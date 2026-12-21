@@ -2045,7 +2045,8 @@ $("customForm").addEventListener("submit",async e=>{e.preventDefault();const v=$
   if(mode==="sh"&&!await ask(`Run as root on ${ids.length} phone(s):\n${v}`,"Yes, run it"))return;send(mode==="sh"?"sh "+v:v,ids,"Custom command");$("customIn").value=""});
 $("log").addEventListener("click",e=>{const h=e.target.closest("[data-b]");if(!h)return;const b=batches[+h.dataset.b];b.open=!b.open;save();renderLog()});
 // Clear keeps only what is still working; a command a phone hasn't answered in 30 min is dropped too
-$("clearLog").onclick=()=>{const t=Math.floor(now||Date.now()/1000);batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()};
+function clearLog(){const t=Math.floor(now||Date.now()/1000);batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()}
+$("clearLog").onclick=clearLog;setInterval(clearLog,3600000);   // Activity clears itself every hour (running jobs stay)
 $("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
 $("setForm").addEventListener("submit",async e=>{e.preventDefault();
   const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
