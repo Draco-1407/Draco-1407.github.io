@@ -755,7 +755,9 @@ function ago(s){if(!s)return"never";const d=Math.max(0,(now||Date.now()/1000)-s)
 const iso=e=>new Date(e*1000).toISOString();
 function save(){store.set("sel2",[...sel]);store.set("batches",batches.slice(0,40));store.set("after_cmd",afterCmd)}
 const isOn=id=>!isExp(id)&&now-(seen[id]||0)<OFFLINE_AFTER;
-const isExp=id=>id.startsWith("ug:")?ug.devices.some(d=>"ug:"+d.id===id&&d.expired):ug.devices.some(d=>d.expired&&d.phone&&d.phone.id===id);
+// a phone that is still reporting in is running, so it can't be expired (a wrong "Renew" read on the UgPhone page
+// must never hide a working phone)
+const isExp=id=>id.startsWith("ug:")?ug.devices.some(d=>"ug:"+d.id===id&&d.expired):ug.devices.some(d=>d.expired&&d.phone&&d.phone.id===id)&&!(now-(seen[id]||0)<OFFLINE_AFTER);
 const pname=id=>phones.get(id)?.name||id;
 
 // A wrong password is not sent again (the database locks a place out after 8 wrong ones in 15 minutes): nothing goes out
