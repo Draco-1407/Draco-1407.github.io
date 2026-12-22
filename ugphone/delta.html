@@ -69,6 +69,10 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .cnt.all b{color:var(--cy)}.cnt.need b{color:#f87171}.cnt.ok b{color:#4ade80}
 .bacts{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .bar .note{flex-basis:100%;line-height:1.55}
+/* one by one: the phone whose key you are getting now */
+.run{border:2px solid #ffa94d66}.rh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rh b{font-size:22px;font-weight:800;line-height:1.2}.rh .pill{background:var(--row);min-height:30px;font-size:12px}
+.rh .btn{margin-left:auto}.rr{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rr .krow{flex:1 1 320px}.rr .krow input{min-height:38px}
+.sub a,.note a{color:var(--cy)}
 /* the blocks: one per phone */
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));align-items:start}
 .blk{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}
@@ -118,8 +122,9 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
  .card{padding:16px;border-radius:18px}
  .bar{gap:10px}.cnts{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.cnt{flex-direction:column;align-items:flex-start;gap:0;padding:8px 12px}
  .seg{width:100%}.seg button{flex:1;padding:4px 8px}
- .bacts{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .bacts{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}.bacts #runBtn{grid-column:1/-1;min-height:46px;font-size:15px}
  .blk{padding:14px;border-radius:18px}
+ .rr>.btn{flex:1 1 100%;min-height:46px;font-size:15px}.rr .krow{flex:1 1 100%}
  input,.search input,.lrow input,.krow input{font-size:16px!important}
  .krow input::placeholder{font-size:13px}
  .box{padding:18px;max-height:calc(100dvh - 24px);overflow:auto}
@@ -155,10 +160,23 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
         <button type="button" class="on" data-f="all">All</button><button type="button" data-f="need">Needs key</button><button type="button" data-f="ok">Key OK</button>
       </div>
       <div class="bacts">
+        <button type="button" class="btn cy" id="runBtn" title="Goes through the phones that need a key, one at a time">Get keys one by one</button>
         <button type="button" class="btn" id="copyAll" title="Copy the key link of every phone that needs a key - one per line, &quot;Phone name: link&quot;">Copy all links</button>
-        <button type="button" class="btn cy" id="openAll" title="Open the key link of every phone that needs a key, each in a new tab">Open all links</button>
+        <button type="button" class="btn" id="openAll" title="Open the key link of every phone that needs a key, each in a new tab">Open all links</button>
       </div>
-      <p class="note">When Delta asks a phone for a key, the phone presses Delta's "Get Key" by itself and its link shows up here. Open the link, get the key, paste it in that phone's block and press Save key - the phone types it into all its tabs by itself. 1 key = 1 phone (Delta locks the key to the phone).</p>
+      <p class="note">When Delta asks a phone for a key, the phone presses Delta's "Get Key" by itself and its link shows up here. Open the link, get the key, paste it in that phone's block and press Save key - the phone types it into all its tabs by itself. 1 key = 1 phone (Delta locks the key to the phone). Free keys last about 24 hours. <span id="soon"></span></p>
+      <p class="note" id="helper"></p>
+    </section>
+
+    <section class="card run" id="run" aria-label="Get keys one by one" hidden>
+      <div class="rh"><b id="runName"></b><span class="pill" id="runCnt"></span><button type="button" class="btn sm ghost" id="runStop">Stop</button></div>
+      <div class="rr" id="runActs">
+        <button type="button" class="btn cy" id="runOpen">1. Open link</button>
+        <button type="button" class="btn cy" id="runPaste" title="Takes the key you copied and saves it to this phone">2. Paste key and save</button>
+        <button type="button" class="btn ghost" id="runSkip">Skip</button>
+        <div class="krow"><input id="runKey" type="text" name="dkey-run" placeholder="or paste the key here and press Enter" aria-label="Key for the phone shown above" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore enterkeyhint="done"></div>
+      </div>
+      <p class="note" id="runMsg"></p>
     </section>
 
     <div class="grid" id="grid"><div class="empty" id="empty">Loading...</div></div>
@@ -231,10 +249,16 @@ function stateOf(p){const v=Object.values(p.tabs||{}).map(x=>String(x||""));
 const STATE={need:["❌ NEEDS KEY",0],typing:["⏳ TYPING KEY",1],unknown:["❔ NOT CHECKED YET",2],ok:["✅ KEY OK",3]};
 const linkOf=p=>/^https:\/\/\S+$/i.test(p.link||"")?p.link:"";
 const isOn=p=>now-(p.seen||0)<=OFFLINE_AFTER;
-const keyWaiting=p=>!!(p.key&&p.used!==p.key);          // a key is saved that the phone hasn't typed yet
-const keyBad=p=>!!(p.key&&p.used===p.key&&p.used_ok===false);
+const keyWaiting=p=>!!(p.key&&(p.used!==p.key||(p.key_at||0)>(p.used_at||0)));   // a key is saved (or saved again) that the phone hasn't typed yet
+const keyBad=p=>!!(p.key&&p.used===p.key&&p.used_ok===false&&!keyWaiting(p));
+// a link from before the last key was typed belongs to that old key: the phone sends a new one within about 20 min
+const oldLink=p=>!!(p.link_at&&p.used_at&&p.link_at<p.used_at&&now-p.link_at>1500);
+// time left on a key that works: free keys last about 24 h, counted from when it was saved here
+const KEY_LIFE=24*3600;
+const leftOf=p=>p.key&&p.used===p.key&&p.used_ok===true&&p.key_at?p.key_at+KEY_LIFE-now:null;
+const dur=s=>s>=3600?Math.floor(s/3600)+" h "+Math.floor(s%3600/60)+" min":Math.max(1,Math.round(s/60))+" min";
 // a phone you still have to get a key for: it needs one, has a link, and has no new key waiting to be typed
-const wantsKey=p=>stateOf(p)==="need"&&!!linkOf(p)&&!keyWaiting(p);
+const wantsKey=p=>stateOf(p)==="need"&&!!linkOf(p)&&!oldLink(p)&&!keyWaiting(p);
 const mask=k=>k.length<=13?k:k.slice(0,9)+"•".repeat(Math.min(8,k.length-13))+k.slice(-4);
 
 // ---------- the blocks: made once per phone and then only changed in place, so a key being typed is never wiped ----------
@@ -260,6 +284,9 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
   const why=[];
   if(keyBad(p))why.push(["bad","This key didn't work (expired or wrong) - get a new one"]);
   else if(keyWaiting(p)&&s!=="ok")why.push(["",on?"Key saved - the phone types it in by itself in a few seconds":"Key saved - the phone types it in when it is back online"]);
+  const left=leftOf(p);
+  if(left!==null&&s!=="need")why.push(left>0?["good",`Key runs out in about ${dur(left)}`]:["m","The key is past its 24 hours - Delta may ask for a new one any time"]);
+  if(s==="need"&&L&&oldLink(p)&&!keyWaiting(p))why.push(["","This link is from the last key - the phone sends a new one soon"]);
   if(s==="need"&&!L&&!keyWaiting(p))why.push(["","Waiting for the phone to copy the key link"]);
   if(s==="unknown")why.push(["m",p.dseen?"No tab shows Delta right now (not in a game yet?)":"No Delta info from this phone yet"]);
   if(!on&&tabs.length)why.push(["m","The phone is offline - this is what it showed last"]);
@@ -280,6 +307,9 @@ function render(){
   $("nAll").textContent=list.length;
   $("nNeed").textContent=list.filter(p=>stateOf(p)==="need").length;
   $("nOk").textContent=list.filter(p=>stateOf(p)==="ok").length;
+  const lefts=list.map(leftOf).filter(x=>x!==null),nx=lefts.filter(x=>x>0),dn=lefts.length-nx.length;
+  $("soon").textContent=(nx.length?`The next key runs out in about ${dur(Math.min(...nx))}.`:"")+(dn?` ${dn} key${dn>1?"s are":" is"} past 24 hours.`:"");
+  renderRun();helperLinks();
   const grid=$("grid"),ids=new Set(list.map(p=>p.id));
   for(const [id,d] of blocks)if(!ids.has(id)){d.remove();blocks.delete(id)}
   let shown=0;
@@ -317,19 +347,84 @@ async function copy(text){
   const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";
   document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();return ok}
 const findP=id=>phones.find(p=>p.id===id);
+// Every way of saving a key goes through here (a block, one by one, the browser helper). Throws the reason if it isn't saved.
+// A key that another phone has is never saved: that is the last phone's key still in the clipboard, or the wrong page
+const FREE=/\bFREE_[0-9a-f]{32}\b/g;
+async function saveFor(p,text){
+  const all=[...new Set(String(text||"").match(FREE)||[])];
+  if(all.length>1)throw new Error("there is more than one key in that text - copy just one");
+  const k=all[0]||String(text||"").trim();
+  if(!k)throw new Error("paste the key first");
+  if(/^https?:/i.test(k))throw new Error("that is a link, not a key");
+  if(/\s/.test(k))throw new Error("a key has no spaces - copy just the key");
+  if(!/^[A-Za-z0-9_.:-]+$/.test(k))throw new Error("a key is only letters, numbers and _ . : - - copy just the key");
+  if(k.length>200)throw new Error("that is too long for a key");
+  const o=phones.find(x=>x.id!==p.id&&(x.key===k||x.used===k));
+  if(o)throw new Error(`this is the key of ${o.name||o.id} - copy the key of ${p.name||p.id}`);
+  if(p.key===k&&!keyBad(p))return"this key is already saved for "+(p.name||p.id);
+  const again=p.used===k&&p.used_ok===false;      // the key site gave the refused key again: the phone has to be told to try it
+  await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:k},true);
+  p.key=k;p.key_at=Math.max(now||0,(p.used_at||0)+1);h=null;
+  if(again)await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-key"},true);
+  return"Key saved for "+(p.name||p.id)}
+const errText=e=>e.message==="setup"?"Put in the dashboard password first":e.message==="wrong password"?"Wrong dashboard password - fix it in Settings":
+  e.message==="locked"?"Locked for a while (too many wrong passwords)":"Not saved: "+e.message;
 async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
-  const inp=d.querySelector(".kin"),btn=d.querySelector("[data-act=save]"),k=inp.value.trim();
-  if(!k){toast("Paste the key first");inp.focus();return}
-  if(/\s/.test(k)){toast("A key has no spaces - copy just the key");inp.focus();return}
-  if(!/^[A-Za-z0-9_.:-]+$/.test(k)){toast("A key is only letters, numbers and _ . : - - copy just the key");inp.focus();return}
-  if(k.length>200){toast("That is too long for a key");inp.focus();return}
+  const inp=d.querySelector(".kin"),btn=d.querySelector("[data-act=save]");
   btn.disabled=true;
-  try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:k},true);
-    inp.value="";p.key=k;p.key_at=now||Math.floor(Date.now()/1000);h=null;inp.blur();render();
-    toast("Key saved - the phone types it in by itself");poll()}
-  catch(e){toast(e.message==="setup"?"Put in the dashboard password first":e.message==="wrong password"?"Wrong dashboard password - fix it in Settings":
-    e.message==="locked"?"Locked for a while (too many wrong passwords)":"Not saved: "+e.message)}
+  try{const m=await saveFor(p,inp.value);inp.value="";inp.blur();render();toast(m+" - the phone types it in by itself");poll()}
+  catch(e){toast(errText(e));inp.focus()}
   finally{btn.disabled=false}}
+
+// ---------- one by one: run = {on, id, skip[], done}; kept in this browser, so it is still there if the phone reloads the page ----------
+let run=store.get("dk_run",null)||{on:false},runBusy=false;
+const putRun=o=>{run=o;store.set("dk_run",o)};
+const nextUp=()=>phones.filter(p=>wantsKey(p)&&!(run.skip||[]).includes(p.id)).sort(byName);
+const runMsg=(m,bad)=>{$("runMsg").textContent=m||"";$("runMsg").style.color=bad?"#f87171":""};
+function renderRun(){
+  $("run").hidden=!run.on;$("runBtn").hidden=!!run.on;if(!run.on)return;
+  const l=nextUp();let p=findP(run.id);
+  // the phone shown only changes when its key is saved, it is skipped or it is gone - not while you are getting its key
+  if(loaded&&(!p||keyWaiting(p)||stateOf(p)==="ok"||(run.skip||[]).includes(run.id))){p=l[0]||null;if((p?p.id:null)!==run.id)putRun({...run,id:p?p.id:null})}
+  $("runName").textContent=p?p.name||p.id:loaded?"No phone needs a key right now":"Loading...";
+  $("runCnt").textContent=`${run.done||0} saved · ${l.length} left`+((run.skip||[]).length?` · ${run.skip.length} skipped`:"");
+  $("runActs").hidden=!p}
+$("runBtn").onclick=()=>{putRun({on:true,id:null,skip:[],done:0});
+  runMsg(helper?"Open the link and do the steps there. The helper saves the key and opens the next phone's link in the same tab.":"Open the link, get the key, copy it, come back here and press Paste key and save. Then the next phone shows up.");
+  render();$("run").scrollIntoView({block:"nearest"})};
+$("runStop").onclick=()=>{putRun({on:false});render()};
+$("runSkip").onclick=()=>{if(run.id)putRun({...run,skip:[...(run.skip||[]),run.id]});runMsg("");$("runKey").value="";render()};
+$("runOpen").onclick=()=>{const p=findP(run.id);if(p&&linkOf(p))window.open(linkOf(p),"_blank","noopener")};
+async function runSave(text){const p=findP(run.id);if(!p||runBusy)return;runBusy=true;$("runPaste").disabled=true;
+  try{const m=await saveFor(p,text);if(run.on)putRun({...run,done:(run.done||0)+1});$("runKey").value="";runMsg("✅ "+m);poll()}
+  catch(e){runMsg(errText(e),true)}
+  finally{runBusy=false;$("runPaste").disabled=false;render()}}
+$("runPaste").onclick=async()=>{let t="";try{t=await navigator.clipboard.readText()}catch(e){$("runKey").focus();runMsg("The browser didn't let me read what you copied - paste it in the box",true);return}
+  runSave(t)};
+$("runKey").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();runSave(e.target.value)}});
+
+// ---------- the browser helper (delta-helper.user.js, Tampermonkey): it gets the links (never the password) and hands over the keys ----------
+let helper="",sentLinks="";const taken=new Set();
+const toHelper=o=>document.dispatchEvent(new CustomEvent("ugc-dk-out",{detail:JSON.stringify(o)}));
+function helperLinks(){
+  put($("helper"),helper?`✅ Browser helper is on (${esc(helper)}): it saves each key to the right phone by itself. Keep this page open while you get keys.`
+    :`On a PC: <a href="delta-helper.user.js">install the browser helper</a> (needs Tampermonkey, one time). It saves each key to the right phone by itself, then opens the next link.`);
+  if(!helper||!loaded)return;
+  const l=phones.filter(linkOf).map(p=>({id:p.id,name:p.name||p.id,link:linkOf(p)})),j=JSON.stringify(l);
+  if(j!==sentLinks){sentLinks=j;toHelper({type:"links",phones:l})}}
+document.addEventListener("ugc-dk-in",async e=>{let o;try{o=JSON.parse(e.detail)}catch(x){return}
+  if(o.type==="hello"){helper=String(o.ver||"on");sentLinks="";render();return}
+  if(o.type!=="key"||!loaded||taken.has(o.rid))return;taken.add(o.rid);
+  const p=findP(o.id),inRun=run.on&&run.id===o.id;let ok=false,msg="",next=null;
+  try{if(!p)throw new Error("that phone isn't on the Delta Keys page any more");
+    msg=await saveFor(p,o.key);ok=true;
+    if(inRun){putRun({...run,done:(run.done||0)+1});runMsg("✅ "+msg)}
+    render();
+    if(inRun&&run.on){const n=findP(run.id);if(n&&linkOf(n))next={id:n.id,name:n.name||n.id,link:linkOf(n)}}
+    poll()}
+  catch(x){msg=errText(x);if(inRun)runMsg(msg,true)}
+  toast(msg);toHelper({type:"result",rid:o.rid,ok,msg:msg+(ok?".":""),next})});
+toHelper({type:"ask"});
 async function clearKey(d){const p=findP(d.dataset.id);if(!p||!p.key)return;
   if(!confirm(`Clear the saved key of ${p.name||p.id}?\nThe phone stops typing it in.`))return;
   try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:""},true);p.key="";p.key_at=null;h=null;render();toast("Key cleared");poll()}
