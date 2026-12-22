@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         Delta Keys helper (UgPhone Control)
 // @namespace    ugphone-control
-// @version      1.0
+// @version      1.1
 // @description  When Delta's key page shows your key, sends it to the right phone on your Delta Keys page and opens the next phone's link. You do the key site's own steps yourself.
 // @match        https://draco-1407.github.io/ugphone/delta.html*
 // @match        https://auth.platorelay.com/*
+// @match        https://*.platorelay.com/*
 // @run-at       document-idle
 // @noframes
 // @grant        GM_setValue
@@ -21,11 +22,11 @@
   code -> phone; the key page has the same code in its address. No known code = nothing is saved.
   The dashboard password never comes here: the key goes to your open Delta Keys page, and that page saves it.
   Kept in Tampermonkey: map {d: {id, name, t}}, in_<rid> (key on its way to the
-  Delta Keys page), res_<rid> (its answer), ping (wakes the Delta Keys page up).
+  Delta Keys page), open {d: t} (links opened, no key saved yet), res_<rid> (its answer), ping (wakes the Delta Keys page up).
 */
 (function () {
   'use strict';
-  const VER = '1.0', KEEP = 2 * 86400e3;
+  const VER = '1.1', KEEP = 2 * 86400e3;
   const KEYRE = /\bFREE_[0-9a-f]{32}\b/g;
   const codeOf = u => { try { return new URL(u).searchParams.get('d') || ''; } catch (e) { return ''; } };
 
@@ -59,15 +60,23 @@
     input{flex:1;min-width:0;background:#2a2a2a;border:1px solid #333;border-radius:8px;color:inherit;padding:6px 8px;font:12px ui-monospace,monospace}
     button{background:#ffa94d;color:#2b1500;border:0;border-radius:8px;padding:6px 10px;font:700 12px system-ui;cursor:pointer}</style>
     <div class="b"><b></b><div class="m"></div><div class="r paste"><input placeholder="or paste the key here" spellcheck="false" autocomplete="off"><button>Save</button></div>
+    <div class="r ask" hidden><button>Yes, save it</button></div>
     <div class="r nx" hidden><button class="go">Next phone now</button><button class="stop">Stay here</button></div></div>`;
   const $ = s => sh.querySelector(s);
   const say = (m, c) => { const e = $('.m'); e.textContent = m; e.className = 'm ' + (c || ''); };
 
+  // Which phone is this page for? Its address has a code we know, or (after the countdown and Continue the address can lose it)
+  // this same tab opened a known link before. An address with a code we do NOT know, or a new tab without one, is never
+  // guessed: if exactly one link is open without a key, the box asks you to confirm that phone (ask below)
+  const map = () => GM_getValue('map', {});
+  const mem = v => { try { if (v) sessionStorage.setItem('ugc_d', v); return sessionStorage.getItem('ugc_d') || ''; } catch (e) { return v || ''; } };
+  let picked = '';
+  const code = () => { const d = codeOf(location.href), m = map(); if (d && m[d]) return d; return picked || (d ? '' : mem()); };
+  const phone = () => { const d = code(); return d ? map()[d] || null : null; };
+  const opened = () => { const o = GM_getValue('open', {}); for (const d in o) if (Date.now() - o[d] > 3600e3) delete o[d]; return o; };
   const own = codeOf(location.href);
-  if (own) { try { sessionStorage.setItem('ugc_d', own); } catch (e) { } }
-  // back from the key site's steps the address may have lost its code: this same tab remembers the last link it opened
-  const code = () => codeOf(location.href) || (() => { try { return sessionStorage.getItem('ugc_d') || ''; } catch (e) { return ''; } })();
-  const phone = () => { const d = code(); return d ? GM_getValue('map', {})[d] || null : null; };
+  if (own && map()[own]) { mem(own); const o = opened(); o[own] = Date.now(); GM_setValue('open', o); }
+  const guess = () => { const l = Object.keys(opened()), m = map(); return l.length === 1 && m[l[0]] ? l[0] : ''; };
 
   let state = 'wait', last = '', shownFor = null, sentKey = '';
   function send(key) {
@@ -82,6 +91,7 @@
   function done(r) {
     say(r.msg, r.ok ? 'ok' : 'bad'); state = r.ok ? 'done' : 'failed';
     $('.paste').hidden = r.ok;
+    if (r.ok) { const o = opened(); delete o[code()]; GM_setValue('open', o); }
     const n = r.next; if (!r.ok || !n || !/^https:\/\/auth\.platorelay\.com\//.test(n.link)) return;
     let s = 4; const go = () => { clearInterval(t); location.assign(n.link); };
     const tick = () => say(r.msg + ' Next: ' + n.name + ' in ' + s + ' s', 'ok');
@@ -103,6 +113,9 @@
     const p = phone(), nm = p ? p.name : 'Unknown phone';
     if (shownFor !== nm) { shownFor = nm; $('b').textContent = nm;
       if (state === 'wait') say(p ? 'Do the steps on this page. I save the key when it shows up.' : 'Open this link from your Delta Keys page so I know the phone.'); }
+    const g = !p && keysOnPage().length === 1 ? guess() : '';
+    if ($('.ask').hidden !== !g) { $('.ask').hidden = !g; if (g) say('Is this key for ' + map()[g].name + '?'); }
+    if (g) $('.ask button').onclick = () => { picked = g; mem(g); $('.ask').hidden = true; send(keysOnPage()[0]); };
     if (!p || state === 'sent' || state === 'done') return;
     const k = keysOnPage();
     if (k.length > 1) { say('More than one key on this page - paste the right one below', 'bad'); last = ''; return; }
