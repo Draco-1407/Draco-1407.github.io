@@ -425,7 +425,10 @@ html{-webkit-text-size-adjust:100%}
  .gsch{display:flex}#gsSort{display:inline-flex;width:100%;flex-wrap:wrap;justify-content:center;border-radius:16px}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
 @media(max-width:900px){.sttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.stplot{min-height:260px}.stchart .ch h2{flex-basis:100%}}
 .sttile b{font-variant-numeric:tabular-nums}
-.sttile #gsTok,.gst td.tk{color:#c8ecff}.sttile #gsAcc{color:#1fe870}.sttile .gsrate{color:#2bf57f;text-shadow:0 0 8px #2bf57f59} /* Game Stats: snowflake blue, vibrant green, soft neon */
+.sttile #gsTok,.sttile #gsToday,.gst td.tk{color:#c8ecff}.sttile #gsAcc{color:#1fe870}.sttile #gsAcc small{color:var(--muted)}
+/* Game Stats: soft neon glow (a filter on the whole number, because rolling digits clip a text-shadow) */
+.sttile .bn{display:inline-block;font-style:normal}#gsTok .bn,#gsToday .bn{filter:drop-shadow(0 0 5px #7fd0ff80) drop-shadow(0 0 14px #7fd0ff73)}#gsAcc .bn{filter:drop-shadow(0 0 5px #1fe87080) drop-shadow(0 0 14px #1fe87073)}
+.sttile .gsrate{color:#2bf57f;text-shadow:0 0 6px #2bf57f8c,0 0 16px #2bf57f80}
 .sttile b .odc{color:inherit;font:inherit;display:inline-block;position:relative;clip-path:inset(0 -4px)}.odc>i{display:block;font-style:normal;animation:odup .7s cubic-bezier(.2,.9,.25,1) both}.odc>i>u{position:absolute;left:0;right:0;bottom:100%;text-align:center;text-decoration:none}
 @keyframes odup{from{transform:translateY(100%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -1524,7 +1527,7 @@ function bigNum(id,txt,small){const el=$(id);txt=String(txt);small=small==null?"
   const esc=c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]||c),n=txt.length,m=prev.length;let h="",k=0;
   for(let i=0;i<n;i++){const c=txt[i],o=prev[m-(n-i)]??"";
     h+=/[0-9]/.test(c)&&c!==o?`<span class="odc"><i style="animation-delay:${(k++)*45}ms"><u>${/[0-9]/.test(o)?o:""}</u>${c}</i></span>`:esc(c)}
-  el.innerHTML=h+(small?`<small>/ ${esc(small)}</small>`:"")}
+  el.innerHTML=`<i class="bn">${h}</i>`+(small?`<small>/ ${esc(small)}</small>`:"")}
 function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
   for(const x of rows){if(x.tok!=null){tok+=+x.tok;anyTok=true}hour+=+x.hour||0;today+=+x.today||0;if(x.bpt>0&&x.bpc!=null){bpk++;if(+x.bpc>=+x.bpt)bpd++}}
