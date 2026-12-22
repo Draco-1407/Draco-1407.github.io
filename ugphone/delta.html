@@ -256,7 +256,8 @@ const keyBad=p=>!!(p.key&&p.used===p.key&&p.used_ok===false&&!keyWaiting(p));
 const oldLink=p=>!!(p.link_at&&p.used_at&&p.link_at<p.used_at&&now-p.link_at>1500);
 // time left on a key that works: free keys last about 24 h, counted from when it was saved here
 const KEY_LIFE=24*3600;
-const leftOf=p=>p.key&&p.used===p.key&&p.used_ok===true&&p.key_at?p.key_at+KEY_LIFE-now:null;
+// (a key cleared here that still works on the phone: counted from when the phone typed it)
+const leftOf=p=>p.key&&p.used===p.key&&p.used_ok===true&&p.key_at?p.key_at+KEY_LIFE-now:!p.key&&p.used&&p.used_ok===true&&p.used_at?p.used_at+KEY_LIFE-now:null;
 const dur=s=>s>=3600?Math.floor(s/3600)+" h "+Math.floor(s%3600/60)+" min":Math.max(1,Math.round(s/60))+" min";
 // a phone you still have to get a key for: it needs one, has a link, and has no new key waiting to be typed
 const wantsKey=p=>stateOf(p)==="need"&&!!linkOf(p)&&!oldLink(p)&&!keyWaiting(p);
@@ -298,7 +299,7 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
   const a=d.querySelector("[data-act=open]");if(L){if(a.getAttribute("href")!==L)a.setAttribute("href",L)}else a.removeAttribute("href");
   put(d.querySelector(".lage"),L&&p.link_at?"copied "+esc(ago(p.link_at)):"");
   let sv;
-  if(!p.key)sv="No key saved yet";
+  if(!p.key)sv=p.used&&p.used_ok===true?`No key saved here - the phone still uses <code>${esc(mask(p.used))}</code> <span>typed ${esc(ago(p.used_at))} · ✅ it works</span>`:"No key saved yet";
   else{const how=p.used===p.key?(p.used_ok===true?" · ✅ it worked":p.used_ok===false?" · ❌ refused":" · typed "+esc(ago(p.used_at))):" · not typed yet";
     sv=`Saved: <code>${esc(mask(p.key))}</code> <span>${esc(ago(p.key_at))}${how}</span><button type="button" class="btn sm ghost" data-act="clear">Clear</button>`}
   put(d.querySelector(".saved"),sv)}
