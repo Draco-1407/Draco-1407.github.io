@@ -72,18 +72,18 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 /* the blocks: one per phone */
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));align-items:start}
 .blk{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;border:2px solid transparent}
-.blk.need{border-color:#ef444466}.blk.ok{border-color:#22c55e40}.blk.typing{border-color:#facc1555}
+.blk.need{border-color:#ef444466}.blk.ok{border-color:#22c55e40}.blk.typing,.blk.join{border-color:#facc1555}
 .bh{display:flex;align-items:center;gap:10px}
 .bh .bn{flex:1;display:flex;flex-direction:column;gap:1px}
 .bh .nm{font-weight:800;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bh small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#3a3a3a;color:#ddd;white-space:nowrap;flex:none}
 .st{font-weight:800;font-size:20px;letter-spacing:.4px;border-radius:14px;padding:10px 14px;background:var(--row);color:var(--muted)}
-.st.need{background:#ef44441f;color:#f87171}.st.ok{background:#22c55e1a;color:#4ade80}.st.typing{background:#facc151a;color:var(--amber)}
+.st.need{background:#ef44441f;color:#f87171}.st.ok{background:#22c55e1a;color:#4ade80}.st.typing,.st.join{background:#facc151a;color:var(--amber)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs:empty{display:none}
 .tabs span{display:inline-flex;align-items:center;gap:6px;background:var(--row);border-radius:9px;padding:3px 9px;font-size:12px;font-weight:600;color:#cfcfcf;white-space:nowrap}
 .tabs i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
-.tabs .need i,.tabs .bad i{background:var(--red)}.tabs .ok i{background:var(--green)}.tabs .typing i{background:var(--amber)}
+.tabs .need i,.tabs .bad i{background:var(--red)}.tabs .ok i{background:var(--green)}.tabs .typing i,.tabs .join i{background:var(--amber)}
 .why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#cfcfcf}.why:empty{display:none}
 .why li{line-height:1.45}.why li.bad{color:#f87171;font-weight:600}.why li.good{color:#4ade80}.why li.m{color:var(--muted)}
 .sec{display:flex;flex-direction:column;gap:6px;background:var(--row);border-radius:14px;padding:10px 12px}
@@ -228,11 +228,13 @@ async function rpc(fn,args,quiet){
 
 // what the phone's tabs show: need (or bad = the typed key was refused) -> the phone needs a key; typing -> the phone is
 // typing the saved key now; every known tab ok -> fine; nothing known (not in a game yet) -> not checked
-const TABW={need:"needs key",bad:"key refused",ok:"key OK",typing:"typing the key"};
+const TABW={need:"needs key",bad:"key refused",ok:"key OK",typing:"typing the key",join:"key OK - rejoining"};
 function stateOf(p){const v=Object.values(p.tabs||{}).map(x=>String(x||""));
-  if(v.includes("bad"))return"need";if(v.includes("typing"))return"typing";if(v.includes("need"))return"need";
+  if(v.includes("bad"))return"need";if(v.includes("join"))return"join";if(v.includes("typing"))return"typing";
+  // (one tab runs with this key: it is good for the whole phone, so the phone needs no other - its other tabs are rejoined)
+  if(v.includes("need"))return p.key&&p.used===p.key&&p.used_ok===true?(v.includes("ok")?"join":"typing"):"need";
   const known=v.filter(x=>x);return known.length&&known.every(x=>x==="ok")?"ok":"unknown"}
-const STATE={need:["❌ NEEDS KEY",0],typing:["⏳ TYPING KEY",1],unknown:["❔ NOT CHECKED YET",2],ok:["✅ KEY OK",3]};
+const STATE={need:["❌ NEEDS KEY",0],typing:["⏳ TYPING KEY",1],join:["🔄 KEY OK - REJOINING TABS",1],unknown:["❔ NOT CHECKED YET",2],ok:["✅ KEY OK",3]};
 const linkOf=p=>/^https:\/\/\S+$/i.test(p.link||"")?p.link:"";
 // the UgPhone plan: the "(SVIP)" / "(GVIP)" in the phone's name, else in its profile's name
 const planOf=p=>{const m=/\b(SVIP|GVIP)\b/i.exec(p.name||"")||/\b(SVIP|GVIP)\b/i.exec(p.profile||"");return m?m[1].toUpperCase():""};
