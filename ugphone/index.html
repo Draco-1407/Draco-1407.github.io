@@ -827,12 +827,17 @@ async function rpc(fn,args){
   throw new Error(msg?r.status+" "+msg:String(r.status));
 }
 
+// Activity: every line goes 6 hours after its press (user asked). Checked by the line's age on every poll, so it also works
+// after a refresh or a closed / hidden page - a timer in the page started over each time. Nothing still runs after 6 hours
+// (a command fails after 20 min, a job after 3 hours)
+const LOG_KEEP=6*3600;
 async function poll(){
   try{
     const r=await rpc("ugc_dash_poll",{p_since:since===null?null:iso(since-5),p_after_cmd:Math.floor(afterCmd)});
     now=r.now;since=r.now;total=r.total;seen=r.seen||{};open=r.open||{};
     for(const p of r.changed)phones.set(p.id,p);
     for(const id of [...phones.keys()]) if(!(id in seen)){phones.delete(id);sel.delete(id)}
+    batches=batches.filter(b=>now-b.at<LOG_KEEP);
     const byId=new Map();for(const b of batches)for(const c in b.ids)byId.set(+c,b);
     for(const x of r.results){const b=byId.get(x.id);if(b&&!b.res[x.id])b.res[x.id]={ok:x.ok,out:x.out,at:x.at}}
     const waiting=batches.flatMap(b=>Object.keys(b.ids).map(Number).filter(c=>!b.res[c]));
@@ -2136,7 +2141,7 @@ $("customForm").addEventListener("submit",async e=>{e.preventDefault();const v=$
 $("log").addEventListener("click",e=>{const h=e.target.closest("[data-b]");if(!h)return;const b=batches[+h.dataset.b];b.open=!b.open;save();renderLog()});
 // Clear keeps only what is still working; a command a phone hasn't answered in 30 min is dropped too
 function clearLog(){const t=Math.floor(now||Date.now()/1000);batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()}
-$("clearLog").onclick=clearLog;setInterval(clearLog,3600000);   // Activity clears itself every hour (running jobs stay)
+$("clearLog").onclick=clearLog;
 $("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
 $("setForm").addEventListener("submit",async e=>{e.preventDefault();
   const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
