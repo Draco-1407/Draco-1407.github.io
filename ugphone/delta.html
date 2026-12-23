@@ -253,7 +253,7 @@ function mkBlock(p){const d=document.createElement("article");d.className="blk";
   d.innerHTML=`<div class="bh"></div><div class="st"></div><div class="tabs"></div><ul class="why"></ul>
   <div class="sec"><div class="sl">Key link</div><div class="nolink">No link yet - the phone copies it when Delta asks for a key</div>
     <div class="lrow" hidden><input class="lk" readonly aria-label="Key link" spellcheck="false" autocomplete="off"><button type="button" class="btn sm" data-act="copy">Copy</button><a class="btn sm cy" data-act="open" target="_blank" rel="noopener noreferrer">Open</a></div>
-    <div class="sub"><button type="button" class="btn sm ghost" data-act="relink" title="The phone presses Delta's Get key again and sends the new link (only while a tab shows the key screen)">Get a new link</button></div>
+    <div class="sub"><button type="button" class="btn sm ghost" data-act="relink" title="The phone presses Delta's Get key again and sends the new link. Works with Start off and with Roblox's Disconnected box up; if no link comes, the phone restarts a tab, rejoins and tries again">Get a new link</button></div>
     <div class="sub lage"></div></div>
   <div class="sec"><div class="sl">Key</div>
     <div class="krow"><input class="kin" type="text" name="dkey-${esc(p.id)}" placeholder="Paste the key here (FREE_...)" aria-label="Key for this phone" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore enterkeyhint="done"><button type="button" class="btn sm cy" data-act="save">Save key</button></div>
@@ -361,7 +361,7 @@ $("grid").addEventListener("click",async e=>{const b=e.target.closest("[data-act
   else if(act==="open"&&!b.getAttribute("href"))e.preventDefault();
   else if(act==="save")saveKey(d);
   else if(act==="clear")clearKey(d)
-  else if(act==="relink"&&p){b.disabled=true;try{await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-link"},true);toast(`Asked ${p.name||p.id} for a new link - it shows here in about a minute`)}
+  else if(act==="relink"&&p){b.disabled=true;try{await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-link"},true);toast(`Asked ${p.name||p.id} for a new link - it shows here in about a minute (up to 10 if a tab has to be restarted first)`)}
     catch(err){toast("Not sent: "+(err.message||err))}finally{setTimeout(()=>{b.disabled=false},20000)}}});
 $("grid").addEventListener("pointerenter",()=>{overGrid=true;clearTimeout(overT)});
 $("grid").addEventListener("pointerleave",()=>{clearTimeout(overT);overT=setTimeout(()=>{overGrid=false;render()},1500)});
