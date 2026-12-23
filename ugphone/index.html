@@ -1927,7 +1927,7 @@ async function ppEvents(){if(!ppId)return;const id=ppId;if(ppEvFor!==id){ppEv=[]
   $("ppLog").innerHTML=r.length?r.map(e=>`<div class="pe ${EVK[e.kind]||""}" title="${esc(e.text)}"><i></i><span>${esc(e.text)}</span><time title="${esc(new Date(e.at*1000).toLocaleString())}">${evTime(e.at)} · ${ago(e.at)}</time></div>`).join(""):"";
   $("ppActN").textContent=r.length?`last ${r.length}`:""}
 // ---------- phone page: clone accounts ----------
-let ppId=null,ppRows=[],ppDirty=false,ppTimer=null;
+let ppId=null,ppRows=[],ppWas={},ppDirty=false,ppTimer=null;
 const ST={new:["","Not logged in yet"],signing_in:["wait","Logging in..."],signed_in:["ok","Logged in"],signed_out:["bad","Logged out"],failed:["bad","Failed"],needs_you:["wait","Needs you"],in_game:["ok","In game"]};
 const accEl=k=>$("ppList").querySelector(`.acc[data-k="${k}"]`);
 function getL(k){const a=accEl(k);if(!a)return"";const u=a.querySelector(".u").value.trim(),p=cutCookie(a.querySelector(".p").value).trim();return u||p?u+":"+p:""}   // (a cookie can never be part of what is saved)
@@ -1937,7 +1937,7 @@ function cutCookie(p){const w=String(p).search(/:?_\|WARNING/i);return w<0?Strin
 function splitAcc(v){v=String(v||"").trim();const c=v.indexOf(":");return c<0?[v,""]:[v.slice(0,c).trim(),cutCookie(v.slice(c+1))]}
 function setL(k,v){const a=accEl(k);if(!a)return;const [u,p]=splitAcc(v);a.querySelector(".u").value=u;a.querySelector(".p").value=p}
 function ppHTML(){let h="";for(let k=1;k<=NT;k++)h+=`<div class="prow" data-k="${k}"><b>Clone ${k}<small></small></b><div class="acc" data-k="${k}"><input class="u" autocomplete="off" spellcheck="false" placeholder="username"><i>:</i><input class="p masked" type="text" autocomplete="off" data-lpignore="true" data-1p-ignore spellcheck="false" placeholder="password"></div><span class="pst"><i></i><span>-</span></span><button type="button" class="tsw" data-tab="${k}" role="switch" aria-label="Tab ${k} on or off"></button></div>`;return h}
-function openPhone(id){if(ovOpen)closeOverview();if(prOpen)closeProfiles();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();ppId=id;ppDirty=false;ppRows=null;history.replaceState(null,"","#phone="+encodeURIComponent(id));
+function openPhone(id){if(ovOpen)closeOverview();if(prOpen)closeProfiles();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();ppId=id;ppDirty=false;ppRows=null;ppWas={};history.replaceState(null,"","#phone="+encodeURIComponent(id));
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";   // a page of its own: only the side bar, the title and Connected stay
   document.querySelector(".top .search").style.visibility="hidden";
@@ -1946,14 +1946,19 @@ function openPhone(id){if(ovOpen)closeOverview();if(prOpen)closeProfiles();if(gs
     a.oninput=()=>{ppDirty=true;a.classList.remove("err","warn");$("ppMsg").textContent="Not saved yet";
       if(u.value.includes(":")){const [nu,np]=splitAcc(u.value);u.value=nu;if(np)pw.value=np;pw.focus()}   // typed ":" in the name box -> on to the password; pasted "user:pass" there -> split (its password replaces the old one)
       if(/_\|WARNING/i.test(pw.value))pw.value=cutCookie(pw.value)}}   // (a cookie pasted along with it is left out)
-  $("ppMsg").textContent="";renderPP();ppLoad(true);clearInterval(ppTimer);ppTimer=setInterval(()=>ppLoad(false),5000);setTimeout(watchThumbs,300)}
+  $("ppMsg").textContent="";renderPP();ppLoad(false);clearInterval(ppTimer);ppTimer=setInterval(()=>ppLoad(false),5000);setTimeout(watchThumbs,300)}
 function closePhone(){ppId=null;clearInterval(ppTimer);history.replaceState(null,"",location.pathname+location.search);
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("ppage").hidden=true;$("ppage").style.display="none";renderAll()}
-async function ppLoad(fill){if(!ppId)return;ppEvents();let r;try{r=await rpc("ugc_dash_logins",{p_phone:ppId})}catch(e){return}ppRows=r;
+// ppWas[k] = the saved account that was shown in row k ("" = none saved, undefined = not shown yet). Save only deletes an
+// account that was shown and then emptied: a row still empty because its account hasn't loaded is never a deletion
+async function ppLoad(fill){if(!ppId)return;ppEvents();const id=ppId;let r;try{r=await rpc("ugc_dash_logins",{p_phone:id})}catch(e){return}
+  if(id!==ppId)return;ppRows=r;   // (a late answer for a phone that was left: not this page's accounts)
   for(let k=1;k<=NT;k++){const x=r.find(y=>y.clone===k),row=$("ppList").querySelector(`.prow[data-k="${k}"]`);if(!row)continue;
-    if((fill||!ppDirty)&&!row.querySelector(".acc").contains(document.activeElement))setL(k,x?x.username+":"+x.password:"")}
+    const v=x?x.username+":"+x.password:"",late=ppWas[k]===undefined&&!getL(k);   // (late: typed or pasted elsewhere before the accounts came - this row still gets its own)
+    if((fill||!ppDirty||late)&&!row.querySelector(".acc").contains(document.activeElement)){setL(k,v);ppWas[k]=v}
+    else if(getL(k)===v)ppWas[k]=v}
   ppStatuses()}
 // each row: its status (what the phone saw last) and its on / off switch. A tab that is off shows "Off"
 function ppStatuses(){if(!ppId)return;const p=phones.get(ppId);let own=0;
@@ -2022,7 +2027,9 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
     s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
   else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=on?"Loading screen...":"Offline"}}
-async function ppSave(){if(!ppId)return;const list=[];for(let k=1;k<=NT;k++)list.push({clone:k,login:getL(k)});
+async function ppSave(){if(!ppId)return;
+  if(!ppRows){$("ppMsg").textContent="Not saved - this phone's accounts are still loading. Press Save again when they show";return}
+  const list=[];for(let k=1;k<=NT;k++){const l=getL(k);if(l||ppWas[k])list.push({clone:k,login:l})}   // (empty and nothing was shown there: left out, an empty login deletes)
   // the same account twice on this page: only the first one is saved
   for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
   const seenU={},here=[];for(const x of list){const u=x.login.split(":")[0].trim().toLowerCase();if(!u)continue;
