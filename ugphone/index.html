@@ -891,6 +891,7 @@ async function fmLoad(){if(!cfg.pass||!connected||document.hidden||ovOpen)return
 function farmOf(p){
   if(isUg(p.id))return["bad",p.ug&&p.ug.expired?"EXPIRED":"NOT SET UP",""];
   if(isExp(p.id))return["bad","EXPIRED",""];
+  if(isRepl(p))return["bad","NEW DEVICE","Replaced on UgPhone - its accounts and profile are kept"];
   if(!isOn(p.id))return["bad","OFFLINE","Phone offline - last seen "+ago(seen[p.id])];
   if(!fmRows)return["join","CHECKING","Reading the tabs..."];
   const rows=fmRows.get(p.id)||[];if(!rows.length)return["bad","NO ACCOUNTS","No tab has an account - nothing is farming"];
@@ -976,7 +977,7 @@ function renderPhones(){
     const s=c.querySelector(".screen"),f=frames.get(p.id),img=s.querySelector("img");
     if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;
       img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
-    else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=isExp(p.id)?"":ugBusy(p)?ugJob(p).step:!on?"Offline":inf.screen_tool===false?"Update this phone to see its screen":"Loading screen..."}
+    else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=isExp(p.id)?"":ugBusy(p)?ugJob(p).step:isRepl(p)?"New device - tick it and press Auto Set Up":!on?"Offline":inf.screen_tool===false?"Update this phone to see its screen":"Loading screen..."}
   });
 }
 function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector(".exp");
@@ -1114,6 +1115,7 @@ let ug={devices:[],now:0,helper_seen:null},ugKnown=store.get("ug_known",{});
 function notify(title,body){try{if("Notification" in window&&Notification.permission==="granted"){new Notification(title,{body,icon:document.querySelector('link[rel=icon]').href});return}}catch(e){}toast(title+" - "+body)}
 const ugOf=p=>p.info&&p.info.ug_id?ug.devices.find(d=>d.id===p.info.ug_id):null;
 const ugJob=p=>(ugOf(p)||{}).job;
+const isRepl=p=>!!(ugOf(p)||{}).repl;   // replaced on UgPhone (One Click New Device): waits for Auto Set Up on the new device
 const ugBusy=p=>{const j=ugJob(p);return !!(j&&(j.status==="running"||j.status==="pending"))};
 const helperOn=()=>ug.helper_seen&&ug.now-ug.helper_seen<180;
 let cjState={jobs:[],now:0},cjKnown={},cjHid={},cjLoc=Date.now()/1000,cjH=null,ugH=null;   // cjH / ugH: last answers' hashes (unchanged = tiny answer)
@@ -1136,7 +1138,7 @@ $("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick the new UgPhone cards (
   const ids=[...sel],full=[],rerun=[],skip=[];
   const expd=ids.filter(isExp);
   for(const id of ids){if(isUg(id)){full.push(id.slice(3));continue}
-    const p=phones.get(id);if(!p)continue;if(isOn(id))rerun.push(id);else if(p.info&&p.info.ug_id)full.push(p.info.ug_id);else skip.push(id)}
+    const p=phones.get(id);if(!p)continue;if(isOn(id)&&!isRepl(p))rerun.push(id);else if(p.info&&p.info.ug_id)full.push(p.info.ug_id);else skip.push(id)}
   if(!full.length&&!rerun.length){toast("Those phones are offline and not linked to a UgPhone");return}
   let msg=`Auto Set Up ${full.length+rerun.length} phone(s)?`;
   if(full.length)msg+=`\n- ${full.length} through the UgPhone website (root, Termux, One-Line Set Up Command)`;
