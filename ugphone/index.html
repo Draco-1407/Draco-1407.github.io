@@ -347,6 +347,19 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .toast.show{opacity:1}
 .banner{background:#2a1515;border:1px solid #ef444455;border-radius:14px;padding:10px 14px;display:none}
 .banner.show{display:block}
+/* EMERGENCY pop-up: phones that need a Delta key from you (the same block is in index.html and delta.html) */
+.emg{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:15;background:#2a0d0d;border:2px solid var(--red);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:emgin .25s ease-out,emgpulse 1.6s ease-in-out infinite}
+.emg[hidden]{display:none}
+.emg h2{margin:0;color:#ff5a5a;font:800 26px/1.2 Poppins,system-ui,sans-serif;letter-spacing:.06em}
+.emg p{margin:0;font-weight:700;font-size:16px}
+.emg ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:calc(38vh / var(--z,1));overflow:auto}
+.emg li{background:#ef444433;border-radius:10px;padding:6px 12px;font-weight:700;font-size:14px}
+.emg li small{font-weight:500;font-size:12px;color:#fca5a5}
+.emg .btn{text-decoration:none}
+.emg .foot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@keyframes emgin{from{opacity:0;transform:translate(-50%,-20px)}}
+@keyframes emgpulse{0%,100%{box-shadow:0 12px 40px #000a,0 0 0 0 #ef444488}50%{box-shadow:0 12px 40px #000a,0 0 0 10px #ef444400}}
+@media(prefers-reduced-motion:reduce){.emg{animation:none}}
 /* responsive */
 @media(max-width:1179px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stats cmds" "phones phones" "activity activity"}.log{max-height:320px}}
 @media(max-width:760px){
@@ -758,6 +771,10 @@ html{-webkit-text-size-adjust:100%}
 <div class="modal" id="live" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
   <div class="box live"><div class="ch"><span class="dot" id="lvDot"></span><h3 id="lvTitle">Phone</h3><span class="note" id="lvAge"></span><button class="btn ghost" id="lvClose">Close</button></div>
     <div class="lscreen"><img id="lvImg" alt="" hidden><div class="ns" id="lvMsg">Starting live view...</div></div></div>
+</div>
+<div class="emg" id="emg" role="alert" hidden>
+  <h2>🚨 EMERGENCY 🚨</h2><p id="emgTxt"></p><ul id="emgList"></ul>
+  <div class="foot"><a class="btn cy" id="emgOpen" href="delta.html">Open Delta Keys</a><button type="button" class="btn" id="emgClose" title="Comes back in 2 minutes if a phone still needs a key">Close</button></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -2159,10 +2176,42 @@ $("setForm").addEventListener("submit",async e=>{e.preventDefault();
 $("lvClose").onclick=closeLive;
 // Escape = the pop-up's own No/Close button, so whatever waits for its answer gets one (Update Apps stayed greyed out)
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;closeLive();for(const m of document.querySelectorAll(".modal.show")){const no={confirm:"cfNo",stopm:"stNo",lgm:"lgNo",rtm:"rtNo",bulk:"bkNo"}[m.id];if(no&&$(no).onclick&&!(m.id==="bulk"&&bk.busy))$(no).onclick();else m.classList.remove("show")}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();watchThumbs();ugLoad();fmLoad()}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();watchThumbs();ugLoad();fmLoad();emgLoad()}});
+
+// ---------- EMERGENCY pop-up: phones that need a Delta key from you ----------
+// Close hides it for 2 minutes (in every open dashboard page: the time is kept in this browser); it comes back while a
+// phone still needs its key, and at once for a phone that wasn't in it yet. It goes by itself when no phone needs one.
+// It never takes the cursor, so a key being pasted is safe.
+const EMG_AGAIN=2*60000;
+function emgDraw(list){const seenAt=store.get("emg_closed",{}),t=Date.now(),box=$("emg");
+  const show=list.some(p=>!(t-(seenAt[p.id]||0)<EMG_AGAIN));
+  box._ids=list.map(p=>p.id);
+  if(show){const n=list.length,cnt=p=>Object.values(p.tabs||{}).filter(v=>v==="need"||v==="bad").length,tabs=list.reduce((s,p)=>s+cnt(p),0);
+    const txt=`${n} phone${n===1?" needs":"s need"} a Delta key (${tabs} tab${tabs===1?"":"s"})`;
+    const li=list.map(p=>`<li>${esc(p.name||p.id)}${cnt(p)>1?` <small>${cnt(p)} tabs</small>`:""}</li>`).join("");
+    if(box._h!==txt+li){box._h=txt+li;$("emgTxt").textContent=txt;$("emgList").innerHTML=li}}
+  box.hidden=!show}
+function emgClose(){const t=Date.now(),o=Object.fromEntries(Object.entries(store.get("emg_closed",{})).filter(([,at])=>t-at<EMG_AGAIN));for(const id of $("emg")._ids||[])o[id]=t;store.set("emg_closed",o);$("emg").hidden=true}
+$("emgClose").onclick=emgClose;
+$("emgOpen").onclick=emgClose;
+// the same rule as the Delta Keys page (stateOf + needsYou in delta.html): one tab that runs with the saved key = the phone
+// needs no other; a saved key still to be typed, an offline phone or Start off = nothing for you to do
+function emgNeeds(p,now){const v=Object.values(p.tabs||{}),same=!!p.key&&p.used===p.key;
+  if(p.delta===false||now-(p.seen||0)>OFFLINE_AFTER||/^Start is off/.test(p.note||"")||(p.key&&!same))return false;
+  if(v.includes("bad"))return true;if(v.includes("join")||v.includes("typing"))return false;
+  return v.includes("need")&&!(same&&p.used_ok===true)}
+// asked every 30 s (the answer is big), every 5 s while the pop-up shows so it goes soon after the key is in
+let emgAt=0,emgPhones=[],emgBusy=false;
+async function emgLoad(){if(!cfg.pass||!connected||document.hidden||emgBusy)return;
+  if(!$("emg").hidden||Date.now()-emgAt>=30000){emgBusy=true;
+    try{const r=await rpc("ugc_dash_delta",{});emgAt=Date.now();
+      emgPhones=(r.phones||[]).filter(p=>emgNeeds(p,r.now)).sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),undefined,{numeric:true}))}
+    catch(e){}finally{emgBusy=false}}
+  emgDraw(emgPhones)}
+setInterval(emgLoad,5000);
 
 renderAll();
-if(cfg.pass){poll().then(()=>{fmLoad();watchThumbs()});loadProfiles();ugLoad()}else openSettings();   // all at once (fmLoad / watchThumbs need the first poll's "connected")
+if(cfg.pass){poll().then(()=>{fmLoad();watchThumbs();emgLoad()});loadProfiles();ugLoad()}else openSettings();   // all at once (fmLoad / watchThumbs need the first poll's "connected")
 setInterval(()=>{if(!document.hidden&&connected&&!prDirty)loadProfiles(1)},30000);
 setInterval(fmLoad,5000);setInterval(()=>{if(!document.hidden)poll()},5000)   // phones (online, CPU / RAM / TEMP / LOAD, tabs): asked every 5 s;
 setInterval(watchThumbs,5000);   // (only pictures newer than the last ask come back)
