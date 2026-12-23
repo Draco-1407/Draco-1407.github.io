@@ -252,7 +252,12 @@ function stateOf(p){const v=Object.values(p.tabs||{}).map(x=>String(x||""));
   if(v.includes("need"))return p.key&&p.used===p.key&&p.used_ok===true?(v.includes("ok")?"join":"typing"):"need";
   const known=v.filter(x=>x);return known.length&&known.every(x=>x==="ok")?"ok":"unknown"}
 const STATE={need:["❌ NEEDS KEY",0],typing:["⏳ TYPING KEY",1],join:["🔄 KEY OK - REJOINING TABS",1],unknown:["❔ NOT CHECKED YET",2],ok:["✅ KEY OK",3]};
-const linkOf=p=>/^https:\/\/\S+$/i.test(p.link||"")?p.link:"";
+// a link older than an hour counts as old and is not shown: a phone that needs a key copies a new one every 20 min, so an
+// old one is left from the last key and the new one is still on its way (Cloud Phone 2 SVIP, Dec 24: a day-old link was opened)
+const LINK_OLD=3600;
+const anyLink=p=>/^https:\/\/\S+$/i.test(p.link||"")?p.link:"";
+const linkOld=p=>!!anyLink(p)&&now-(p.link_at||0)>LINK_OLD;
+const linkOf=p=>linkOld(p)?"":anyLink(p);
 // the UgPhone plan: the "(SVIP)" / "(GVIP)" in the phone's name, else in its profile's name
 const planOf=p=>{const m=/\b(SVIP|GVIP)\b/i.exec(p.name||"")||/\b(SVIP|GVIP)\b/i.exec(p.profile||"");return m?m[1].toUpperCase():""};
 const inPlan=p=>!planF||planOf(p)===planF;
@@ -315,7 +320,10 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
   else if(keyBad(p)&&L&&(p.link_at||0)<=(p.used_at||0))why.push(["","Wait for the new link (it comes by itself in about a minute) - this one is old"]);
   if(p.note)why.push(["m","Phone says: "+p.note]);
   put(d.querySelector(".why"),why.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join(""));
-  d.querySelector(".nolink").hidden=!!L;d.querySelector(".lrow").hidden=!L;
+  const nl=d.querySelector(".nolink");nl.hidden=!!L;
+  put(nl,!linkOld(p)?"No link yet - the phone copies it when Delta asks for a key":`The old link (copied ${esc(ago(p.link_at))}) is hidden - `+
+    (s!=="need"||keyWaiting(p)?"no new one is needed right now":!on?"the phone copies a new one when it is back online":startOff(p)?"press Get a new link":"the phone is getting a new one, it shows here by itself"));
+d.querySelector(".lrow").hidden=!L;
   const lk=d.querySelector(".lk");if(lk.value!==L&&document.activeElement!==lk)lk.value=L;
   const a=d.querySelector("[data-act=open]");if(L){if(a.getAttribute("href")!==L)a.setAttribute("href",L)}else a.removeAttribute("href");
   put(d.querySelector(".lage"),L&&p.link_at?"copied "+esc(ago(p.link_at))+(opened.has(p.id)?` · <b>you opened it ${esc(agoMs(opened.get(p.id)))} - its key goes in this block</b>`:""):"");
