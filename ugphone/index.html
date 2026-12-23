@@ -409,8 +409,12 @@ html{-webkit-text-size-adjust:100%}
 .gst th,.gst td{text-align:center;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
 .gst th:first-child,.gst td:first-child{text-align:left}.gst th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
 .gst th.srt{cursor:pointer;user-select:none}.gst th.srt:hover,.gst th.on{color:var(--ink)}.ar{opacity:.55;font-weight:700}.on .ar{opacity:1}
-.gst td.nm b{font-weight:700}.gst td.nm .gsph{font-weight:400;color:var(--muted);font-size:11px;vertical-align:middle;position:relative;top:-1px;margin-left:2px}.gst th:nth-child(3),.gst td:nth-child(3){padding-left:34px}.gst td.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.gst td.nm b{font-weight:700}.gst td.nm .gsph{font-weight:400;color:var(--muted);font-size:11px;vertical-align:middle;position:relative;top:-1px;margin-left:2px}.gst td.nm small{display:block;color:var(--muted);font-size:11.5px;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 .gst .nmh{display:inline-block;min-width:var(--nmw,0);text-align:center}   /* "Account" centred over the names (widest name line, set in gsDraw) */
+/* Game Stats only: place number 1, 2, 3 ... in front of each account, and slightly smaller gaps between the columns */
+.gsr th,.gsr td{padding-left:11px;padding-right:11px}.gsr th:nth-child(4),.gsr td:nth-child(4){padding-left:26px}
+.gsr th:nth-child(2),.gsr td.nm{text-align:left;padding-left:14px}
+.gsr th.no,.gsr td.no{width:46px;box-sizing:border-box;padding-left:10px;padding-right:14px;text-align:center}.gsr td.no{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .gst td small.x{display:block;color:var(--muted);font-size:11px}
 .gsbp{display:flex;align-items:center;gap:8px;justify-content:center}.gsbar{width:90px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;flex:none}
 .gsbar i{display:block;height:100%;background:var(--cy);border-radius:9px}.gsbp.done .gsbar i{background:#22c55e}
@@ -420,7 +424,8 @@ html{-webkit-text-size-adjust:100%}
 @media(max-width:700px){.gst thead{display:none}.gst,.gst tbody,.gst tr,.gst td{display:block;width:auto}
  .gst tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 4px;border-bottom:1px solid var(--line)}
  .gst td{border:0;padding:0;text-align:center;white-space:normal}.gst td::before{content:attr(data-l);display:block;color:var(--muted);font-size:11px;font-weight:600}
- .gst th:nth-child(3),.gst td:nth-child(3){padding-left:0} .gst td.nm,.gst td[data-l="Server"]{grid-column:1/-1}.gst td.nm::before{display:none}
+ .gsr td,.gsr td:nth-child(4){padding-left:0;padding-right:0}.gsr tr{position:relative}.gsr td.no{position:absolute;left:4px;top:12px;width:auto;padding:0}.gsr td.no::before{display:none}.gsr td.nm{padding-left:38px}
+ .gst td.nm,.gst td[data-l="Server"]{grid-column:1/-1}.gst td.nm::before{display:none}
  .gst td.bp{grid-column:1/-1}.gsbp{justify-content:center}.gsbp .gsbar{flex:1;width:auto;max-width:none}.gst td.st .pst{justify-content:center;min-width:0;left:0}
  .gsch{display:flex}#gsSort{display:inline-flex;width:100%;flex-wrap:wrap;justify-content:center;border-radius:16px}#gsSort button{padding:4px 9px;font-size:12px;white-space:nowrap;min-height:30px}}
 @media(max-width:900px){.sttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.stplot{min-height:260px}.stchart .ch h2{flex-basis:100%}}
@@ -1544,13 +1549,14 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
     added:x=>x.added?gsNow()-x.added:-1,   // (highest first = farming the longest)
     st:x=>gsState(x)[1].startsWith("Farming")&&x.since?gsNow()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
+  rows.forEach((x,i)=>x.no=i+1);   // (the place in the order shown now: 1 = top row; a search keeps each account's place)
   if(!rows.length){$("gsList").innerHTML='<div class="stempty">No accounts online in MM2 right now. An account shows here within a minute of joining the game, and leaves the list 5 minutes after it goes offline.</div>';return}
   const q=$("gsQ").value.toLowerCase().split(/[\s,]+/).filter(Boolean),shown=q.length?rows.filter(x=>{const u=(x.user||"").toLowerCase();return q.some(w=>u.includes(w))}):rows;   // (the tiles keep counting every account)
   if(!shown.length){$("gsList").innerHTML='<div class="stempty">No account matches your search.</div>';return}
   const th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
-  $("gsList").innerHTML=`<table class="gst"><thead><tr><th><span class="nmh">Account</span></th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Session)")}${th("hour","Tokens (Per Hour)")}${th("added","Farming Since")}${th("st","Status")}<th title="The game server the account is in (first 6 characters) and how many players are in it. Shared = another of your accounts is in it too: one of them moves to another server by itself right away">Server</th></tr></thead><tbody>`+
+  $("gsList").innerHTML=`<table class="gst gsr"><thead><tr><th class="no" title="Place in the list, counted from the top in the order you sorted">#</th><th><span class="nmh">Account</span></th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Session)")}${th("hour","Tokens (Per Hour)")}${th("added","Farming Since")}${th("st","Status")}<th title="The game server the account is in (first 6 characters) and how many players are in it. Shared = another of your accounts is in it too: one of them moves to another server by itself right away">Server</th></tr></thead><tbody>`+
     shown.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
-      return`<tr><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
+      return`<tr><td class="no">${x.no}</td><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
         `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
         `<td class="tk" data-l="Snow Tokens">${gsN(x.tok)}</td>`+
         `<td class="bp" data-l="Battle Pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p>=99.95||p===0?p.toFixed(0):p.toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
@@ -1560,7 +1566,7 @@ function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
         `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span>${esc(sl)}</span></span></td>`+
         `<td data-l="Server">${x.srv?`<span class="gssv${x.dup?" dup":""}" title="${x.dup?"Another of your accounts is in this server too - one of them moves to another server by itself right away":"Only this account of yours is in this server"}">${esc(x.srv)}</span>${x.players!=null?` <span class="gsph" title="Players in this server">(${+x.players})</span>`:""}`:"-"}</td></tr>`}).join("")+"</tbody></table>";
   const gt=$("gsList").querySelector(".gst");let w=0;for(const e of gt.querySelectorAll("td.st .pst"))w=Math.max(w,e.scrollWidth);gt.style.setProperty("--stw",Math.ceil(w)+"px");   // (Status: every row as wide as the widest, so they line up)
-  let nw=0;for(const e of gt.querySelectorAll("td.nm")){const n=e.querySelector("b"),h=e.querySelector(".gsph");nw=Math.max(nw,h.offsetLeft+h.offsetWidth-n.offsetLeft)}gt.style.setProperty("--nmw",nw+"px");   // (offset sizes: not changed by the page's zoom)
+  let nw=0;for(const e of gt.querySelectorAll("td.nm")){const n=e.querySelector("b"),h=e.querySelector(".gsph");nw=Math.max(nw,h.offsetLeft-e.offsetLeft+h.offsetWidth-n.offsetLeft)}gt.style.setProperty("--nmw",nw+"px");   // (offset sizes: not changed by the page's zoom)
   for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsTap(h.dataset.s)}
 
 // ---------- Account Farm Overview: every tab that is on, on every phone - phone name, account, what it is doing now ----------
