@@ -161,7 +161,7 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
         <button type="button" class="btn" id="copyAll" title="Copy the key link of every phone that needs a key - one per line, &quot;Phone name: link&quot;">Copy all links</button>
         <button type="button" class="btn cy" id="openAll" title="Open the key link of every phone that needs a key, each in a new tab">Open all links</button>
       </div>
-      <p class="note">When Delta asks a phone for a key, the phone presses Delta's "Get Key" by itself and its link shows up here. Open the link, get the key, paste it in that phone's block and press Save key - the phone types it into all its tabs by itself. 1 key = 1 phone (Delta locks the key to the phone).</p>
+      <p class="note">When Delta asks a phone for a key, the phone presses Delta's "Get Key" by itself and its link shows up here. Open the link, get the key, paste it in that phone's block and press Save key - the phone types it into all its tabs by itself. 1 key = 1 phone (Delta locks the key to the phone). The blocks stay in place from the moment you open a link until you save its key.</p>
     </section>
 
     <div class="grid" id="grid"><div class="empty" id="empty">Loading...</div></div>
@@ -199,6 +199,7 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
 function banner(m){const b=$("banner");b.textContent=m||"";b.classList.toggle("show",!!m)}
 function setConn(ok,txt){$("connDot").className="dot"+(ok?" on":"");$("connTxt").textContent=txt}
 function ago(s){if(!s)return"never";const d=Math.max(0,(now||Date.now()/1000)-s);return d<60?Math.round(d)+"s ago":d<3600?Math.round(d/60)+"m ago":d<86400?Math.round(d/3600)+"h ago":Math.round(d/86400)+"d ago"}
+const agoMs=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?"just now":m+"m ago"};
 const byName=(a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),undefined,{numeric:true});
 
 // A wrong password is not sent again (the database locks a place out after 8 wrong ones in 15 minutes): nothing goes out
@@ -267,7 +268,7 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
   const tabs=Object.entries(p.tabs||{}).sort((a,b)=>(+a[0]||0)-(+b[0]||0));
   put(d.querySelector(".tabs"),tabs.map(([k,v])=>{v=String(v||"");return`<span class="${esc(v)}"><i></i>Tab ${esc(k)}: ${esc(TABW[v]||"not checked")}</span>`}).join(""));
   const why=[];
-  if(keyBad(p))why.push(["bad","This key didn't work (expired or wrong) - get a new one"]);
+  if(keyBad(p))why.push(["bad",now-(p.key_at||0)<3600?"This key didn't work here - it is probably another phone's key. Get this phone's key from its own link":"This key didn't work (expired or wrong) - get a new one"]);
   else if(keyWaiting(p)&&s!=="ok")why.push(["",on?"Key saved - the phone types it in by itself in a few seconds":"Key saved - the phone types it in when it is back online"]);
   if(s==="need"&&!L&&!keyWaiting(p))why.push(["","Waiting for the phone to copy the key link"]);
   if(s==="unknown")why.push(["m",p.dseen?"No tab shows Delta right now (not in a game yet?)":"No Delta info from this phone yet"]);
@@ -279,7 +280,7 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
   d.querySelector(".nolink").hidden=!!L;d.querySelector(".lrow").hidden=!L;
   const lk=d.querySelector(".lk");if(lk.value!==L&&document.activeElement!==lk)lk.value=L;
   const a=d.querySelector("[data-act=open]");if(L){if(a.getAttribute("href")!==L)a.setAttribute("href",L)}else a.removeAttribute("href");
-  put(d.querySelector(".lage"),L&&p.link_at?"copied "+esc(ago(p.link_at)):"");
+  put(d.querySelector(".lage"),L&&p.link_at?"copied "+esc(ago(p.link_at))+(opened.has(p.id)?` · <b>you opened it ${esc(agoMs(opened.get(p.id)))} - its key goes in this block</b>`:""):"");
   let sv;
   if(!p.key)sv="No key saved yet";
   else{const how=p.used===p.key?(p.used_ok===true?" · ✅ it worked":p.used_ok===false?" · ❌ refused":" · typed "+esc(ago(p.used_at))):" · not typed yet";
@@ -288,7 +289,15 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
 
 // the blocks keep their places while the mouse is over them or a key was saved in the last 10 s (a block that moved
 // under the cursor got a key meant for another phone - Cloud Phones 14 / 16, Dec 23 2026)
+// ... and from the moment a link is opened or copied until its key is saved (20 min at most): no block moves or leaves,
+// blocks that newly match go to the end. (Phones 21 and 26 popped in between while keys were being fetched, so every key
+// was pasted one block too early - Dec 23 2026)
 let overGrid=false,overT=null;
+const HOLD=20*60000,opened=new Map();let graceTill=0;   // phone id -> when its link was opened / copied
+const holding=()=>{const t=Date.now();for(const [id,at] of opened)if(t-at>HOLD)opened.delete(id);return opened.size>0||t<graceTill};
+function markOpen(p){opened.set(p.id,Date.now())}
+function doneWith(id){if(opened.delete(id)&&!opened.size)graceTill=Date.now()+10000}
+function unhold(){opened.clear();graceTill=0}   // (another filter was picked: sort again)
 function render(){
   const list=[...phones].sort((a,b)=>STATE[stateOf(a)][1]-STATE[stateOf(b)][1]||byName(a,b));
   const mine=list.filter(inPlan);   // the counters follow the SVIP / GVIP choice
@@ -297,14 +306,15 @@ function render(){
   $("nOk").textContent=mine.filter(p=>stateOf(p)==="ok").length;
   const grid=$("grid"),ids=new Set(list.map(p=>p.id));
   for(const [id,d] of blocks)if(!ids.has(id)){d.remove();blocks.delete(id)}
-  let shown=0;
+  let shown=0;const hold=holding();
   for(const p of list){let d=blocks.get(p.id);if(!d){d=mkBlock(p);blocks.set(p.id,d);grid.appendChild(d)}
     fill(d,p);const s=stateOf(p);
-    const hit=inPlan(p)&&(filter==="all"||s===filter)&&(!query||[p.name,p.id,p.profile].some(x=>String(x||"").toLowerCase().includes(query)));
-    d.hidden=!hit;if(hit)shown++}
+    const hit=inPlan(p)&&(filter==="all"||s===filter||(hold&&d._on))&&(!query||[p.name,p.id,p.profile].some(x=>String(x||"").toLowerCase().includes(query)));
+    if(hold&&hit&&!d._on)grid.appendChild(d);
+    d._on=hit;d.hidden=!hit;if(hit)shown++}
   // put the blocks in order - but never while you are in a box on the page (moving it would drop the cursor)
   const ae=document.activeElement,cur=[...grid.querySelectorAll(":scope>.blk")],want=list.map(p=>blocks.get(p.id));
-  if(!(ae&&ae!==document.body&&grid.contains(ae))&&!overGrid&&want.some((d,i)=>cur[i]!==d))for(const d of want)grid.appendChild(d);
+  if(!(ae&&ae!==document.body&&grid.contains(ae))&&!overGrid&&!hold&&want.some((d,i)=>cur[i]!==d))for(const d of want)grid.appendChild(d);
   const e=$("empty");e.hidden=shown>0;
   e.textContent=!loaded?(cfg.pass?"Loading...":"Open Settings (gear icon) and put in the dashboard password.")
     :!list.length?"No Delta phones yet. Put a phone on a profile that uses Delta (main dashboard > Profiles > Clone Set > Delta)."
@@ -338,15 +348,17 @@ async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
   if(/\s/.test(k)){toast("A key has no spaces - copy just the key");inp.focus();return}
   if(!/^[A-Za-z0-9_.:-]+$/.test(k)){toast("A key is only letters, numbers and _ . : - - copy just the key");inp.focus();return}
   if(k.length>200){toast("That is too long for a key");inp.focus();return}
-  const twin=phones.find(q=>q.id!==p.id&&q.key===k);
+  // (saved on another phone that refused it = it was pasted on the wrong block: it may be this phone's key, so it moves here)
+  const twins=phones.filter(q=>q.id!==p.id&&q.key===k),twin=twins.find(q=>!keyBad(q));
   if(twin){toast(`This key is already saved on ${twin.name||twin.id} - 1 key works on 1 phone only. Get this phone's key from its own link`);inp.focus();return}
   if(!/^FREE_[0-9a-f]{32}$/i.test(k)&&!confirm(`This doesn't look like a Delta key (FREE_ and 32 letters/numbers).\n\nSave it on ${p.name||p.id} anyway?`)){inp.focus();return}
   btn.disabled=true;
   try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:k},true);
-    inp.value="";p.key=k;p.key_at=now||Math.floor(Date.now()/1000);h=null;inp.blur();render();
+    inp.value="";p.key=k;p.key_at=now||Math.floor(Date.now()/1000);h=null;doneWith(p.id);inp.blur();render();
+    for(const q of twins)rpc("ugc_dash_delta_key",{p_id:q.id,p_key:""},true).then(()=>{q.key="";q.key_at=null;h=null;render()}).catch(()=>{});
     // (the phone is also told to type it now - and again if it is the same key it refused before: the key site can give it again)
     rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-key"},true).catch(()=>{});
-    toast(`Key saved on ${p.name||p.id} - the phone types it in by itself`);poll()}
+    toast(twins.length?`Key moved here from ${twins[0].name||twins[0].id} (it was refused there) - ${p.name||p.id} types it in by itself`:`Key saved on ${p.name||p.id} - the phone types it in by itself`);poll()}
   catch(e){toast(e.message==="setup"?"Put in the dashboard password first":e.message==="wrong password"?"Wrong dashboard password - fix it in Settings":
     e.message==="locked"?"Locked for a while (too many wrong passwords)":"Not saved: "+e.message)}
   finally{btn.disabled=false}}
@@ -357,6 +369,7 @@ async function clearKey(d){const p=findP(d.dataset.id);if(!p||!p.key)return;
 $("grid").addEventListener("click",async e=>{const b=e.target.closest("[data-act]"),d=e.target.closest(".blk");if(!d)return;
   if(e.target.classList.contains("lk")){e.target.select();return}
   if(!b)return;const act=b.dataset.act,p=findP(d.dataset.id);
+  if((act==="copy"||act==="open")&&p&&linkOf(p)){markOpen(p);render()}
   if(act==="copy"&&p&&linkOf(p))toast(await copy(linkOf(p))?`Link of ${p.name||p.id} copied`:"Couldn't copy - press and hold the link to copy it");
   else if(act==="open"&&!b.getAttribute("href"))e.preventDefault();
   else if(act==="save")saveKey(d);
@@ -369,20 +382,22 @@ $("grid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.
 const todo=()=>phones.filter(p=>inPlan(p)&&wantsKey(p)).sort(byName);
 $("copyAll").onclick=async()=>{const l=todo();
   if(!l.length){toast(`No ${planF?planF+" ":""}phone needs a key link right now`);return}
+  l.forEach(markOpen);render();
   toast(await copy(l.map(p=>`${p.name||p.id}: ${linkOf(p)}`).join("\n"))?`Copied ${l.length} ${planF?planF+" ":""}link${l.length>1?"s":""}`:"Couldn't copy")};
 $("openAll").onclick=()=>{const l=todo();
   if(!l.length){toast(`No ${planF?planF+" ":""}phone needs a key link right now`);return}
   if(l.length>1&&!confirm(`Open ${l.length} ${planF?planF+" ":""}key links, each in a new tab?\n\nYour browser may block pop-ups: if only one opens, allow pop-ups for this page (the icon in the address bar) and press again.`))return;
   let blocked=0;
-  for(const p of l){const w=window.open(linkOf(p),"_blank");if(w){try{w.opener=null}catch(e){}}else blocked++}
+  for(const p of l){const w=window.open(linkOf(p),"_blank");if(w){markOpen(p);try{w.opener=null}catch(e){}}else blocked++}
+  render();
   toast(blocked?`The browser blocked ${blocked} of ${l.length} - allow pop-ups for this page and press again`:`Opened ${l.length} link${l.length>1?"s":""}`)};
 
 // ---------- search, filter, settings ----------
-$("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();render()});
-$("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;
+$("q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();unhold();render()});
+$("filt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;unhold();
   for(const x of $("filt").children)x.classList.toggle("on",x===b);render()});
 function showPlan(){for(const x of $("planF").children){const on=x.dataset.p===planF;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)}}
-$("planF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;planF=planF===b.dataset.p?"":b.dataset.p;store.set("delta_plan_f",planF);showPlan();render()});
+$("planF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;planF=planF===b.dataset.p?"":b.dataset.p;store.set("delta_plan_f",planF);unhold();showPlan();render()});
 showPlan();
 function openSettings(){$("setUrl").value=cfg.url;$("setKey").value=cfg.key;$("setPass").value=cfg.pass;$("settings").classList.add("show");$(cfg.pass?"setUrl":"setPass").focus()}
 $("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
