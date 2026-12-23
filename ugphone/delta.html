@@ -240,7 +240,10 @@ const isOn=p=>now-(p.seen||0)<=OFFLINE_AFTER;
 const keyWaiting=p=>!!(p.key&&p.used!==p.key);          // a key is saved that the phone hasn't typed yet
 const keyBad=p=>!!(p.key&&p.used===p.key&&p.used_ok===false);
 // a phone you still have to get a key for: it needs one, has a link, and has no new key waiting to be typed
-const wantsKey=p=>stateOf(p)==="need"&&!!linkOf(p)&&!keyWaiting(p);
+const startOff=p=>/^Start is off/.test(p.note||"");
+// (not for a phone that is offline or has Start off - it types nothing; and after a refused key only a link newer than
+// that refusal: the old one gives the same key again)
+const wantsKey=p=>stateOf(p)==="need"&&!!linkOf(p)&&!keyWaiting(p)&&isOn(p)&&!startOff(p)&&(!keyBad(p)||(p.link_at||0)>(p.used_at||0));
 const mask=k=>k.length<=13?k:k.slice(0,9)+"•".repeat(Math.min(8,k.length-13))+k.slice(-4);
 
 // ---------- the blocks: made once per phone and then only changed in place, so a key being typed is never wiped ----------
@@ -269,6 +272,8 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
   if(s==="need"&&!L&&!keyWaiting(p))why.push(["","Waiting for the phone to copy the key link"]);
   if(s==="unknown")why.push(["m",p.dseen?"No tab shows Delta right now (not in a game yet?)":"No Delta info from this phone yet"]);
   if(!on&&tabs.length)why.push(["m","The phone is offline - this is what it showed last"]);
+  if(s==="need"&&startOff(p))why.push(["bad","Start is off on this phone - it types no key until you press Start"]);
+  else if(keyBad(p)&&L&&(p.link_at||0)<=(p.used_at||0))why.push(["","Wait for the new link (it comes by itself in about a minute) - this one is old"]);
   if(p.note)why.push(["m","Phone says: "+p.note]);
   put(d.querySelector(".why"),why.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join(""));
   d.querySelector(".nolink").hidden=!!L;d.querySelector(".lrow").hidden=!L;
@@ -281,6 +286,9 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
     sv=`Saved: <code>${esc(mask(p.key))}</code> <span>${esc(ago(p.key_at))}${how}</span><button type="button" class="btn sm ghost" data-act="clear">Clear</button>`}
   put(d.querySelector(".saved"),sv)}
 
+// the blocks keep their places while the mouse is over them or a key was saved in the last 10 s (a block that moved
+// under the cursor got a key meant for another phone - Cloud Phones 14 / 16, Dec 23 2026)
+let overGrid=false,overT=null;
 function render(){
   const list=[...phones].sort((a,b)=>STATE[stateOf(a)][1]-STATE[stateOf(b)][1]||byName(a,b));
   const mine=list.filter(inPlan);   // the counters follow the SVIP / GVIP choice
@@ -296,7 +304,7 @@ function render(){
     d.hidden=!hit;if(hit)shown++}
   // put the blocks in order - but never while you are in a box on the page (moving it would drop the cursor)
   const ae=document.activeElement,cur=[...grid.querySelectorAll(":scope>.blk")],want=list.map(p=>blocks.get(p.id));
-  if(!(ae&&ae!==document.body&&grid.contains(ae))&&want.some((d,i)=>cur[i]!==d))for(const d of want)grid.appendChild(d);
+  if(!(ae&&ae!==document.body&&grid.contains(ae))&&!overGrid&&want.some((d,i)=>cur[i]!==d))for(const d of want)grid.appendChild(d);
   const e=$("empty");e.hidden=shown>0;
   e.textContent=!loaded?(cfg.pass?"Loading...":"Open Settings (gear icon) and put in the dashboard password.")
     :!list.length?"No Delta phones yet. Put a phone on a profile that uses Delta (main dashboard > Profiles > Clone Set > Delta)."
@@ -330,10 +338,15 @@ async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
   if(/\s/.test(k)){toast("A key has no spaces - copy just the key");inp.focus();return}
   if(!/^[A-Za-z0-9_.:-]+$/.test(k)){toast("A key is only letters, numbers and _ . : - - copy just the key");inp.focus();return}
   if(k.length>200){toast("That is too long for a key");inp.focus();return}
+  const twin=phones.find(q=>q.id!==p.id&&q.key===k);
+  if(twin){toast(`This key is already saved on ${twin.name||twin.id} - 1 key works on 1 phone only. Get this phone's key from its own link`);inp.focus();return}
+  if(!/^FREE_[0-9a-f]{32}$/i.test(k)&&!confirm(`This doesn't look like a Delta key (FREE_ and 32 letters/numbers).\n\nSave it on ${p.name||p.id} anyway?`)){inp.focus();return}
   btn.disabled=true;
   try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:k},true);
     inp.value="";p.key=k;p.key_at=now||Math.floor(Date.now()/1000);h=null;inp.blur();render();
-    toast("Key saved - the phone types it in by itself");poll()}
+    // (the phone is also told to type it now - and again if it is the same key it refused before: the key site can give it again)
+    rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-key"},true).catch(()=>{});
+    toast(`Key saved on ${p.name||p.id} - the phone types it in by itself`);poll()}
   catch(e){toast(e.message==="setup"?"Put in the dashboard password first":e.message==="wrong password"?"Wrong dashboard password - fix it in Settings":
     e.message==="locked"?"Locked for a while (too many wrong passwords)":"Not saved: "+e.message)}
   finally{btn.disabled=false}}
@@ -350,6 +363,8 @@ $("grid").addEventListener("click",async e=>{const b=e.target.closest("[data-act
   else if(act==="clear")clearKey(d)
   else if(act==="relink"&&p){b.disabled=true;try{await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-link"},true);toast(`Asked ${p.name||p.id} for a new link - it shows here in about a minute`)}
     catch(err){toast("Not sent: "+(err.message||err))}finally{setTimeout(()=>{b.disabled=false},20000)}}});
+$("grid").addEventListener("pointerenter",()=>{overGrid=true;clearTimeout(overT)});
+$("grid").addEventListener("pointerleave",()=>{clearTimeout(overT);overT=setTimeout(()=>{overGrid=false;render()},1500)});
 $("grid").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("kin")){e.preventDefault();saveKey(e.target.closest(".blk"))}});
 const todo=()=>phones.filter(p=>inPlan(p)&&wantsKey(p)).sort(byName);
 $("copyAll").onclick=async()=>{const l=todo();
