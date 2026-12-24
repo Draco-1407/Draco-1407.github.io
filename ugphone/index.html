@@ -498,7 +498,7 @@ html{-webkit-text-size-adjust:100%}
 .prgrid input,.prgrid select,.acc,.pppaste,.tlta,.axed input,.axed textarea,.jglinks textarea,.box input,.box select{transition:border-color var(--t-fast)}.tlta:focus{outline:none;border-color:var(--cy)}
 .prow>b,.prow>.acc,.pst{transition:opacity var(--t)}
 /* a status dot turns into its new colour; a battle pass bar grows to its new length (alone in its own small box) */
-.pst i,.cstat i,.pe i,.prphones .d,.pkd,.ovchip i{transition:background-color var(--t-slow)}.gsbar{contain:strict}.gsbar i{transition:width .5s var(--ease),background-color .5s}
+.pst i,.cstat i,.pe i,.prphones .d,.pkd,.ovchip i{transition:background-color var(--t-slow)}.gsbar{contain:strict}.gsbar i{transition:background-color .5s}   /* (no width: a refresh moves a bar by less than a pixel, and it was painted 60 times a second for it) */
 .gst thead{position:relative;z-index:1}   /* (rows that glide to a new place stay under the column names) */
 /* "working on it": a small dot, only while something loads */
 .wk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cy);margin-right:8px;animation:wkdot .7s ease-in-out infinite alternate}@keyframes wkdot{from{opacity:.25;transform:scale(.7)}}
@@ -882,11 +882,13 @@ const $=id=>document.getElementById(id);
 // nothing while the page is in the background or the computer asks for reduced motion.
 const fx={T:{fast:120,base:200,slow:320},EASE:"cubic-bezier(.2,.8,.2,1)",_mq:matchMedia("(prefers-reduced-motion: reduce)"),
   on:()=>!document.hidden&&!fx._mq.matches,
-  run(el,frames,ms,delay){if(fx.on()&&el.animate)el.animate(frames,{duration:ms||fx.T.base,delay:delay||0,easing:fx.EASE,fill:"backwards"})},
+  run(el,frames,ms,delay,ease){if(fx.on()&&el.animate)el.animate(frames,{duration:ms||fx.T.base,delay:delay||0,easing:ease||fx.EASE,fill:"backwards"})},
   // something new came in; i = its place in a group that comes in together (each a little later, 12 at most)
   enter(el,i){fx.run(el,[{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],fx.T.base,Math.min(i||0,12)*20)},
   // a value that matters changed: it lights up in this colour and fades back (not for what changes at every check: ages, CPU, RAM)
-  flash(el,colour){fx.run(el,[{color:colour||"#ffa94d"},{}],900)},
+  // (it fades in 8 steps: a colour is painted by the processor, and 60 paints a second for every changed number was most of
+  // what Game Stats cost)
+  flash(el,colour){fx.run(el,[{color:colour||"#ffa94d"},{}],900,0,"steps(8)")},
   // el holds only text. flash: a colour (or true) = light up when it changes from one real value to another. Returns true when it changed
   text(el,v,flash){v=String(v??"");const old=el.textContent;if(old===v)return false;el.textContent=v;
     if(flash&&v&&old&&old!=="-")fx.flash(el,flash===true?"":flash);return true},
@@ -960,7 +962,7 @@ function patchLit(e,o,v){const f=e&&e.closest("[data-fl],[data-fw]");if(!f||!o.t
   if(f.hasAttribute("data-fl")||bare(o)!==bare(v))lit.add(f)}
 const byName=new Intl.Collator(undefined,{numeric:true}).compare;
 
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),Math.max(2600,m.length*50))}   // (a long one stays long enough to read)
 function banner(m){const b=$("banner");fx.text(b,m||"");b.classList.toggle("show",!!m)}
 // (while only the data of last time is on screen, the pill says so and how old it is)
 let snapAt=0,snapNow=0,snapProf=[],okAt=0;   // when that data was read (this computer's clock, ms / the database's, s), its profiles, the last good answer
@@ -994,7 +996,7 @@ const onMain=()=>!(ovOpen||ppId||prOpen||tlOpen||stOpen||gsOpen);   // (the phon
 const refreshAll=asleep=>{for(const L of LOOPS)if(!asleep||(!L.busy&&!L.t))L.go()};   // (asleep: only the ones that aren't running)
 // back on the tab, the network or the PC is back: a request from before that never got its answer is given up, then
 // everything is asked again right away
-const READS=/^ugc_(dash_(poll|overview|gstats|stats|summary|profiles|watch|events|delta|logins)|ug_list|clones_list)$/,asking=new Set();
+const READS=/^ugc_(dash_(poll|overview|gstats|stats|summary|profiles|scripts|watch|events|delta|logins)|ug_list|clones_list)$/,asking=new Set();
 function wakeUp(){shownAt=Date.now();for(const a of asking)if(Date.now()-a.at>300){a.woke=1;a.ctl.abort()};pollFails=0;refreshAll()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){wakeUp();watchThumbs();emgLoad()}});
 addEventListener("online",wakeUp);addEventListener("pageshow",e=>{if(e.persisted)wakeUp()});
@@ -1029,20 +1031,27 @@ const pname=id=>phones.get(id)?.name||id;
 let badPass=null,lockedTill=0;
 // One lost request is no reason to say "Offline" or show an error: a refresh (READS) says so from the 2nd one in a row on.
 // A refresh with no answer after 8 s is given up (the database itself stops at 3 s)
+// A press (everything that isn't in READS) with no answer after 20 s, or cut off on the way, may or may not have reached the
+// database: e.unsure. It is never sent again by itself; the page reads the real state again and says so (why())
 let netBad=0,errs={},banOf=null,banAt=0;
+function unsure(){const e=new Error("the database didn't answer. The page is reading the real state again - check it before you press again");e.unsure=true;
+  pollAll=true;refreshAll();if(ppId)ppLoad(false);return e}
+const why=(what,e)=>e.unsure?"Not sure if it went through: "+e.message:what+" - "+e.message;
 async function rpc(fn,args){
   if(!cfg.url||!cfg.key||!cfg.pass){openSettings();throw new Error("setup")}
   if(cfg.pass===badPass)throw new Error("wrong password");
   if(Date.now()<lockedTill)throw new Error("locked");
   const h={"apikey":cfg.key,"Content-Type":"application/json"};
   if(cfg.key.startsWith("eyJ"))h.Authorization="Bearer "+cfg.key;
-  let r,t;const rd=READS.test(fn),a={ctl:new AbortController(),at:Date.now()},stop=rd?setTimeout(()=>a.ctl.abort(),8000):0;if(rd)asking.add(a);
+  const rd=READS.test(fn);if(!rd&&!navigator.onLine)throw new Error("no internet, nothing was sent");
+  let r,t;const a={ctl:new AbortController(),at:Date.now()},stop=setTimeout(()=>a.ctl.abort(),rd?8000:20000);if(rd)asking.add(a);
   try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,signal:a.ctl.signal,body:JSON.stringify({p_secret:cfg.pass,...args})});
     if(r.ok)t=await r.text()}
-  catch(e){if(!a.woke&&(++netBad>1||!rd))setConn(false,"Offline - retrying");throw e}
+  catch(e){if(rd&&!a.woke&&++netBad>1)setConn(false,"Offline - retrying");throw rd?e:unsure()}
   finally{clearTimeout(stop);asking.delete(a)}
   netBad=0;
   if(r.ok){errs[fn]=0;if(!banOf||banOf===fn||Date.now()-banAt>10000){banOf=null;banner("")}return t?JSON.parse(t):null}
+  if(!rd&&[502,504,520,522,524].includes(r.status))throw unsure();   // (the line to the database broke, not the database saying no)
   let msg="";try{msg=(await r.json()).message||""}catch(e){}
   if(/wrong dash secret/.test(msg)){badPass=cfg.pass;snapDrop();store.set("pw_ok",false);setConn(false,"Wrong password");banner("Wrong dashboard password. Open Settings (gear icon) and paste the password from your UgPhone Control password file. (After 8 wrong passwords in 15 minutes the dashboard is locked for a while.)")}
   else if(/locked: too many wrong passwords/.test(msg)){const mm=+(/(\d+) min/.exec(msg)||[0,15])[1];lockedTill=Date.now()+mm*60000;setConn(false,"Locked");
@@ -1074,9 +1083,8 @@ const cmdWaits=()=>batches.some(b=>b.pend||(now-b.at<120&&!b.job&&Object.keys(b.
 // 5 s on pages that don't show them. No connection: again after 0.7, 1.5, 3, then every 5 s
 const pollL=loop(()=>pollP||poll(),()=>!document.hidden&&!!cfg.pass,()=>pollFails?[700,1500,3000][pollFails-1]||5000:cmdWaits()?1000:stOpen||gsOpen||tlOpen?5000:2000);
 async function pollRun(){
-  if(!cfg.pass)return;
+  if(!cfg.pass)return;const t0=performance.now(),all=pollAll||since===null;pollAll=false;
   try{
-    const t0=performance.now(),all=pollAll||since===null;pollAll=false;
     const r=await rpc("ugc_dash_poll",{p_since:all?null:iso(since-4),p_after_cmd:Math.floor(afterCmd),...(cur&&!all?{p_cur:cur}:{})});
     setNow(r.now);since=r.now;cur=r.cur||null;total=r.total;seen=r.seen||{};open=r.open||{};
     for(const p of r.changed)phones.set(p.id,p);
@@ -1090,7 +1098,7 @@ async function pollRun(){
     for(const b of batches){const ids=Object.keys(b.ids);if(!b.told&&ids.length&&ids.every(c=>b.res[c])){b.told=1;
       if(document.hidden){const bad=ids.filter(c=>!b.res[c].ok).length;notify(`"${labelOf(b)}" finished`,`${ids.length-bad} ok, ${bad} failed`)}}}
     pruneGone();pollFails=0;setConn(true,"Connected");save();renderAll();
-  }catch(e){pollFails++;if(!phones.size)renderPhones()}
+  }catch(e){pollFails++;if(all)pollAll=true;if(!phones.size)renderPhones()}
 }
 // Activity forgets a phone that is gone from the dashboard (removed after 5 min offline, replaced): its presses go too.
 // Only once both the phone list and the UgPhone list have loaded, so nothing is dropped while the page is starting
@@ -1098,7 +1106,7 @@ let ugLoaded=false;
 function pruneGone(){if(since===null||!ugLoaded)return;
   const alive=k=>phones.has(k)||ug.devices.some(d=>d.id===k||"ug:"+d.id===k);
   batches=batches.filter(b=>{
-    if(b.pend)return true;
+    if(b.pend||b.unsure)return true;
     if(b.job){for(const k of Object.keys(b.job.items))if(!alive(k))delete b.job.items[k];return Object.keys(b.job.items).length>0}
     for(const c of Object.keys(b.ids))if(!alive(b.ids[c])){delete b.ids[c];delete b.res[c]}
     return Object.keys(b.ids).length>0})}
@@ -1241,6 +1249,7 @@ function renderLog(){if(!onMain())return;
   const BW='<span class="badge proc">PROCESSING</span>',BB=ok=>'<span class="badge bad">'+(ok?"SOME FAILED":"FAILED")+'</span>',BO='<span class="badge">OK</span>';
   patch(el,batches.map((b,i)=>{
     const lab=`<span class="lb">(${esc(labelOf(b))})</span>`,ev=`<div class="ev" data-key="${b.k||(b.k=Date.now().toString(36)+"."+ ++logN)}">`;
+    if(b.unsure)return `${ev}<div class="h"><span class="badge warn">NOT SURE</span><b>${b.unsure.length===1?esc(pname(b.unsure[0])):b.unsure.length+" phones"} ${lab}</b><span class="step" title="The database didn't answer this press - look at the phone before you press it again">no answer - check the phone</span><span class="note">${esc(ago(b.at))}</span></div></div>`;
     if(b.pend)return `${ev}<div class="h">${BW}<b>${b.pend.length===1?esc(pname(b.pend[0])):b.pend.length+" phones"} ${lab}</b><span class="note">sending...</span></div></div>`;
     if(b.job){const res=jobRes(b),ks=Object.keys(res),wait=ks.filter(k=>res[k].st==="wait").length,bad=ks.filter(k=>res[k].st==="bad").length,ok=ks.length-wait-bad;
       const one=ks.length===1,step=b.job.text||(one?res[ks[0]].note:"");
@@ -1271,7 +1280,7 @@ async function send(cmd,ids,label,quiet){
     oh.end=performance.now();
     if(b){b.ids=map;delete b.pend;afterCmd=Math.min(afterCmd,Math.min(...r.map(x=>x.id))-1);save();renderLog()}
     toast(`Sent to ${r.length} phone${r.length>1?"s":""} - phones pick it up within a few seconds`);pollL.go();return b||true}
-  catch(e){drop();toast("Couldn't send - "+e.message)}
+  catch(e){drop();if(e.unsure&&b){delete b.pend;b.unsure=[...ids];batches.unshift(b);save();renderLog()}toast(why("Couldn't send",e))}
 }
 // a command's answers: waits until every phone answered (or ms passed); -> {cmdId: {ok, out}} (missing = no answer)
 async function sendWait(cmd,ids,label,ms){const b=await send(cmd,ids,label);if(!b||b===true)return null;const t0=Date.now();
@@ -1286,9 +1295,11 @@ function askStop(who){return new Promise(res=>{
 // flip the Start / Stop switch of phones. logIt = pressed on the main page: it shows in Activity and the phone answers
 // when it has really switched (farm-ack); leave = also make every tab leave the game
 async function setFarm(ids,on,leave,logIt){const done=new Set(),hs=new Map(ids.map(id=>[id,[hold(id,"farm",on),hold(id,"bg_off",!on)]]));renderAll();   // (shows at once)
-  await each(ids,6,async id=>{const [a,b]=hs.get(id);
+  let lost=false;   // (no answer for one phone: the others aren't tried any more - 20 s each)
+  await each(ids,6,async id=>{const [a,b]=hs.get(id);if(lost){a.undo();b.undo();return}
     try{await rpc("ugc_dash_farm",{p_phone:id,p_on:on});a.ok();b.ok();done.add(id)}
-    catch(e){a.undo();b.undo();renderAll();toast(`Couldn't change ${pname(id)} - `+e.message)}});
+    catch(e){a.undo();b.undo();renderAll();if(e.unsure)lost=true;toast(why(`Couldn't change ${pname(id)}`,e))}});
+  if(lost){renderAll();toast(`Not sure for every phone: the database didn't answer. ${done.size} of ${ids.length} changed for sure, the page is reading the rest again - check it before you press again`)}
   const ok=ids.filter(id=>done.has(id));fmL.go();
   if(!ok.length)return false;
   if(!on&&leave)await send("clones-leave",ok,"Stop (leave game)",!logIt);
@@ -1394,7 +1405,7 @@ $("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick the new UgPhone cards (
   if(!await ask(msg,"Yes, start"))return;
   if(rerun.length)send("setup",rerun,"Auto Set Up");
   if(full.length)try{const n=await rpc("ugc_ug_request",{p_ids:full});
-    if(n)addJob("Auto Set Up","ug",Object.fromEntries(full.map(u=>[u,(ug.devices.find(d=>d.id===u)||{}).name||"UgPhone"])));toast(n?`${n} phone(s) queued for Auto Set Up`:"Those phones are already in line");ugLoad()}catch(e){toast("Couldn't start - "+e.message)}
+    if(n)addJob("Auto Set Up","ug",Object.fromEntries(full.map(u=>[u,(ug.devices.find(d=>d.id===u)||{}).name||"UgPhone"])));toast(n?`${n} phone(s) queued for Auto Set Up`:"Those phones are already in line");ugLoad()}catch(e){toast(why("Couldn't start",e))}
   sel.clear();save();renderPhones()};
 const ugIdOf=id=>isUg(id)?id.slice(3):(phones.get(id)?.info?.ug_id||null);
 $("cancelBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone first");return}
@@ -1403,7 +1414,7 @@ $("cancelBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone fi
   try{const r=await rpc("ugc_dash_stop",{p_ids:ids,p_ug_ids:ugIds});const n=(r.auto||0)+(r.clones||0)+(r.commands||0);
     const txt=n?`cancelled ${r.auto} Auto Set Up, ${r.clones} Set Up Clones, ${r.commands} waiting command(s)`:"nothing was running";
     addJob("Cancel","note",Object.fromEntries(all.map(id=>[id,isUg(id)?(ugExtra().find(p=>p.id===id)||{}).name||"UgPhone":pname(id)])),txt);
-    toast(n?"Cancelled: "+txt.slice(10):"Nothing was running - sent a cancel to the phones anyway");ugLoad()}catch(e){toast("Couldn't cancel - "+e.message)}
+    toast(n?"Cancelled: "+txt.slice(10):"Nothing was running - sent a cancel to the phones anyway");ugLoad()}catch(e){toast(why("Couldn't cancel",e))}
   sel.clear();save();renderPhones()};
 $("startBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
@@ -1432,13 +1443,13 @@ async function cloneSwitch(ids,rel,pre=""){
   if(!await ask(msg,"Yes, change now")){toast(`Not changed - press Set Up Clones on those phones when you want the ${setName(rel)} clones`);return}
   try{const n=await rpc("ugc_clones_request",{p_ids:on});if(n)addJob(`Clone set ${setName(rel)}`,"cj",Object.fromEntries(on.map(id=>[id,pname(id)])));
     toast(n?`Changing the clone set on ${plural(n,"phone")} - the steps show on each card`:"Set Up Clones is already running on those phones - press it again when it is done");cjLoad().then(renderPhones)}
-  catch(e){toast("Couldn't start - "+e.message)}}
+  catch(e){toast(why("Couldn't start",e))}}
 $("clonesBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
   if(!profReady(ids))return;
   const msg=`Set Up Clones on ${ids.length} phone(s)?\n1. Check Downloads/Axiom.txt holds "huh" (the clones' runner key) - written if it is missing. No Axiom app is needed\n2. Go to the home screen\n3. Download + install the clone APKs of the phone's profile's clone set (ones already installed from the same file are skipped; each download is deleted after)\n4. Open the clones\n5. Arrange them (5 per row: 15 clones = 3 rows)\n6. Clones installed now: their accounts are logged in\n7. Another set was on the phone: its apps are removed once the new clones work\n8. Set up again: permissions, Termux:Boot, the orientation controller, the Autoexec scripts`;
   if(!await ask(msg,"Yes, start"))return;
-  try{const n=await rpc("ugc_clones_request",{p_ids:ids});if(n)addJob("Set Up Clones","cj",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");cjLoad().then(renderPhones)}catch(e){toast("Couldn't start - "+e.message)}
+  try{const n=await rpc("ugc_clones_request",{p_ids:ids});if(n)addJob("Set Up Clones","cj",Object.fromEntries(ids.map(id=>[id,pname(id)])));toast(n?`Set Up Clones started on ${n} phone(s) - steps show on each card`:"Set Up Clones is already running on those phones");cjLoad().then(renderPhones)}catch(e){toast(why("Couldn't start",e))}
   sel.clear();save();renderPhones()};
 // Update Apps: 1) every ticked phone checks GitHub (apps-check) 2) the list of what is newer is shown 3) Yes -> apps-update
 $("updBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
@@ -1705,11 +1716,13 @@ $("bkAll").onclick=()=>{for(const id of bk.order)if(bkTabs(phones.get(id)).lengt
 $("bkNone").onclick=()=>{bk.chosen.clear();bkPhones();bkRun()};
 $("bkYes").onclick=async()=>{const pl=bk.plan;if(!pl||bk.busy)return;const todo=pl.asg.filter(a=>!a.conflict);if(!todo.length)return;
   bk.busy=true;$("bkYes").disabled=true;$("bkYes").textContent="Saving...";
-  const res={},changed={},errs=[];   // res["id#k"] = {ok, why}
+  const res={},changed={},errs=[];let lost=0;   // res["id#k"] = {ok, why}; lost: saves in a row with no answer - after 3 the rest isn't sent
   const saveSome=async(list)=>{const by=new Map();for(const a of list){if(!by.has(a.id))by.set(a.id,[]);by.get(a.id).push(a)}
     const again=[];
-    for(const [id,l] of by){let r;try{r=await rpc("ugc_dash_logins_save",{p_phone:id,p_list:l.map(a=>({clone:a.k,login:a.u+":"+a.p}))})}
-      catch(e){for(const a of l)res[id+"#"+a.k]={ok:false,why:"couldn't save: "+e.message};errs.push(pname(id)+": "+e.message);continue}
+    for(const [id,l] of by){let r;if(lost>2){for(const a of l)res[id+"#"+a.k]={ok:false,why:"not sent - the database stopped answering"};continue}
+      try{r=await rpc("ugc_dash_logins_save",{p_phone:id,p_list:l.map(a=>({clone:a.k,login:a.u+":"+a.p}))})}
+      catch(e){if(e.unsure)lost++;for(const a of l)res[id+"#"+a.k]={ok:false,why:e.unsure?"not sure if it was saved (no answer) - look on the phone's page":"couldn't save: "+e.message};errs.push(pname(id)+": "+e.message);continue}
+      lost=0;
       const w={},er={};for(const x of r.warnings||[])w[x.clone]=x.where;for(const x of r.errors||[])er[x.clone]=x.error;
       for(const a of l){const key=id+"#"+a.k;if(er[a.k])res[key]={ok:false,why:er[a.k]};else if(w[a.k]){res[key]={ok:false,why:"already on "+w[a.k]};again.push(a)}else res[key]={ok:true}}
       (changed[id]=changed[id]||new Set());for(const k of r.changed||[])if(k>=1&&k<=NT)changed[id].add(+k)}
@@ -1718,7 +1731,7 @@ $("bkYes").onclick=async()=>{const pl=bk.plan;if(!pl||bk.busy)return;const todo=
   //    Accounts can wait on each other in a circle (A's tab wants B's account and B's tab wants A's), which no saving
   //    order can untangle. Tabs that keep the same account are not touched (they don't log in again for nothing)
   {const clr=new Map();for(const a of todo)if(!a.same&&a.old){if(!clr.has(a.id))clr.set(a.id,[]);clr.get(a.id).push({clone:a.k,login:""})}
-   for(const [id,l] of clr)try{await rpc("ugc_dash_logins_save",{p_phone:id,p_list:l})}catch(e){errs.push(pname(id)+": "+e.message)}}
+   for(const [id,l] of clr)try{await rpc("ugc_dash_logins_save",{p_phone:id,p_list:l})}catch(e){errs.push(pname(id)+": "+e.message);if(e.unsure)break}}
   // 2) everything saved; a chain that still waits is saved again until nothing more goes in - what is refused after
   //    that is really on another tab
   let pending=todo;for(let pass=0;pass<NT*4&&pending.length;pass++){const again=await saveSome(pending);if(again.length>=pending.length)break;pending=again}
@@ -1801,7 +1814,7 @@ function gsState(r){   // what the account is doing now (the same words as the O
 const gsLen=t=>t?` (${ovDur(t)})`:"";
 // how long ago the account was first added for farming: "45m", "5h 12m", "3d 4h"
 const gsAge=t=>ovDur(t);
-const gsDate=t=>new Date(t*1000).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const gsDates=new Map(),gsDate=t=>{let v=gsDates.get(t);if(!v)gsDates.set(t,v=new Date(t*1000).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}));return v};   // (the same dates again at every refresh: worked out once)
 const gsShort=n=>String(n||"").replace(/^cloud\s+/i,"");   // "Cloud Phone 1" -> "Phone 1"
 const gsBpPct=r=>r.bpt>0&&r.bpc!=null?Math.min(100,100*r.bpc/r.bpt):null;
 // big tile numbers: the first number is just there; later, digits that changed roll up (old one slides out the top, new one comes in from below)
@@ -2073,13 +2086,13 @@ $("prForm").addEventListener("submit",async e=>{e.preventDefault();
     toast(old?"Profile saved"+(ch.length?" - "+ch.join("; "):""):`Profile "${name}" made - add its scripts, then put phones on it`);
     // a new clone set: the phones of this profile that don't have it yet change to it (after asking)
     if(old&&(old.clone_release||"clones")!==rel){const ids=prPhonesOf(old).filter(p=>((p.info||{}).clone_set||"")!==rel).map(p=>p.id);if(ids.length)await cloneSwitch(ids,rel,"Profile saved - ")}}
-  catch(err){toast("Couldn't save - "+err.message)}});
+  catch(err){toast(why("Couldn't save",err))}});
 $("prCopy").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||!await prLeaveOk())return;
   let n=(p.name+" copy").slice(0,60),i=2;while(profiles.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=(p.name.slice(0,50)+" copy "+i++);
-  try{prCur=await rpc("ugc_dash_profile_copy",{p_id:p.id,p_name:n});prDirty=false;await loadProfiles();toast(`Copied to "${n}" with its scripts - rename it and change what is different`);$("prName").focus();$("prName").select()}catch(err){toast("Couldn't copy - "+err.message)}};
+  try{prCur=await rpc("ugc_dash_profile_copy",{p_id:p.id,p_name:n});prDirty=false;await loadProfiles();toast(`Copied to "${n}" with its scripts - rename it and change what is different`);$("prName").focus();$("prName").select()}catch(err){toast(why("Couldn't copy",err))}};
 $("prDel").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),d=defProf();if(!p||p.is_default)return;
   if(!await ask(`Delete the profile "${p.name}" and its ${plural(p.scripts,"script")}?`+(p.phones?`\nIts ${plural(p.phones,"phone")} ${p.phones===1?"has":"have"} no profile after this and ${p.phones===1?"stops":"stop"} until put on one.`:""),"Delete"))return;
-  try{await rpc("ugc_dash_profile_delete",{p_id:p.id});prCur=d.id;prDirty=false;for(const ph of phones.values())if(ph.profile===p.id)ph.profile=null;await loadProfiles();renderPhones();toast(`Deleted "${p.name}"`)}catch(err){toast("Couldn't delete - "+err.message)}};
+  try{await rpc("ugc_dash_profile_delete",{p_id:p.id});prCur=d.id;prDirty=false;for(const ph of phones.values())if(ph.profile===p.id)ph.profile=null;await loadProfiles();renderPhones();toast(`Deleted "${p.name}"`)}catch(err){toast(why("Couldn't delete",err))}};
 // phones -> a profile (returns the ones whose clone set is not the profile's: they are asked to change next)
 async function prMove(p,ids){if(!ids.length)return [];
   await rpc("ugc_dash_profile_assign",{p_ids:ids,p_profile:p?p.id:null});for(const id of ids){const ph=phones.get(id);if(ph)ph.profile=p?p.id:null}
@@ -2097,7 +2110,7 @@ $("prMkDef").onclick=async()=>{const p=profiles.find(x=>x.id===prCur);if(!p||p.i
   try{await rpc("ugc_dash_profile_default",{p_id:p.id});const oth=await prMove(p,mv);sel.clear();save();await loadProfiles();loadSummary();
     toast(`"${p.name}" is running now`+(mv.length?` - ${plural(mv.length,"phone")} moved to it`:""));
     if(oth.length)await cloneSwitch(oth,p.clone_release||"clones","Profile changed - ")}
-  catch(err){toast("Couldn't change the profile - "+err.message)}};
+  catch(err){toast(why("Couldn't change the profile",err))}};
 // Choose phones: tick the phones that run this profile
 let pkProf=null;
 $("prPick").onclick=()=>{const p=profiles.find(x=>x.id===prCur),d=defProf();if(!p)return;
@@ -2127,7 +2140,7 @@ $("pkYes").onclick=async()=>{const p=profiles.find(x=>x.id===pkProf),d=defProf()
     toast([add.length?`${plural(add.length,"phone")} on "${p.name}"`:"",rem.length?`${plural(rem.length,"phone")} with no profile now`:""].filter(Boolean).join(" - "));
     if(o1.length)await cloneSwitch(o1,p.clone_release||"clones","Phones saved - ");
 }
-  catch(err){toast("Couldn't move the phones - "+err.message)}};
+  catch(err){toast(why("Couldn't move the phones",err))}};
 $("prAssign").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),ids=prTicked();if(!p||!ids.length)return;
   if(prDirty){toast("Save the profile first");return}
   const mv=ids.filter(id=>(profOf(phones.get(id))||{}).id!==p.id);if(!mv.length){toast("Those phones are on this profile already");return}
@@ -2138,7 +2151,7 @@ $("prAssign").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),ids=prTic
     toast(`${plural(mv.length,"phone")} moved to "${p.name}"`);
     const othIds=mv.filter(id=>((phones.get(id)||{}).info||{}).clone_set!==undefined&&((phones.get(id)||{}).info||{}).clone_set!==(p.clone_release||"clones"));
     if(othIds.length)await cloneSwitch(othIds,p.clone_release||"clones",`${plural(mv.length,"phone")} moved - `)}
-  catch(err){toast("Couldn't move the phones - "+err.message)}};
+  catch(err){toast(why("Couldn't move the phones",err))}};
 document.addEventListener("keydown",async e=>{if(e.key==="Escape"&&prOpen&&!document.querySelector(".modal.show")){e.stopImmediatePropagation();if(await prLeaveOk())closeProfiles()}});
 
 // ---------- Autoexec scripts (of one profile) ----------
@@ -2158,15 +2171,15 @@ $("axNew").onclick=()=>{scOpen(null);$("axName").focus()};
 $("axFile").onchange=async e=>{const fs=[...e.target.files];e.target.value="";let n=0,last=null;
   for(const f of fs){let name=f.name.replace(/[^A-Za-z0-9 _.()+-]/g,"_").slice(0,80);if(!scOk(name)){toast(`Skipped ${f.name}: bad name`);continue}
     if(f.size>500000){toast(`Skipped ${f.name}: bigger than 500 KB`);continue}
-    try{await rpc("ugc_dash_script_save",{p_name:name,p_content:await f.text(),p_old:null,p_profile:scProf});n++;last=name}catch(err){toast(`Couldn't add ${f.name} - `+err.message)}}
+    try{await rpc("ugc_dash_script_save",{p_name:name,p_content:await f.text(),p_old:null,p_profile:scProf});n++;last=name}catch(err){toast(why(`Couldn't add ${f.name}`,err));if(err.unsure)break}}
   if(n){toast(`Added ${n} file(s) - the phones on this profile get them by themselves in 5 - 30 s. Tabs already in the game use them the next time they join`);scLoad(last)}};
 $("axSave").onclick=async()=>{const name=$("axName").value.trim();
   if(!name&&!scCur)return;
   if(!scOk(name)){toast("File name: letters, numbers, spaces, . _ - ( ) + only (max 80)");$("axName").focus();return}
   if(name!==scCur&&scFiles.some(f=>f.name===name)&&!await ask(`A file called ${name} already exists. Replace it?`,"Replace"))return;
-  try{await rpc("ugc_dash_script_save",{p_name:name,p_content:$("axText").value,p_old:scCur,p_profile:scProf});toast(`Saved ${name} - the phones on this profile get it by themselves in 5 - 30 s. Tabs already in the game use it the next time they join`);scLoad(name)}catch(e){toast("Couldn't save - "+e.message)}};
+  try{await rpc("ugc_dash_script_save",{p_name:name,p_content:$("axText").value,p_old:scCur,p_profile:scProf});toast(`Saved ${name} - the phones on this profile get it by themselves in 5 - 30 s. Tabs already in the game use it the next time they join`);scLoad(name)}catch(e){toast(why("Couldn't save",e))}};
 $("axDel").onclick=async()=>{if(!scCur||!await ask(`Delete ${scCur}?\nIt is removed from the folder of every phone on this profile too.`,"Delete"))return;
-  try{await rpc("ugc_dash_script_delete",{p_name:scCur,p_profile:scProf});toast(`Deleted ${scCur} - the phones remove it by themselves in 5 - 30 s`);scLoad()}catch(e){toast("Couldn't delete - "+e.message)}};
+  try{await rpc("ugc_dash_script_delete",{p_name:scCur,p_profile:scProf});toast(`Deleted ${scCur} - the phones remove it by themselves in 5 - 30 s`);scLoad()}catch(e){toast(why("Couldn't delete",e))}};
 // UgPhone list + set-up jobs: every 10 s, every 3 s while a set-up runs; tab in the background: every 30 s - still enough
 // for the set-up done / failed pop-ups
 const jobRuns=()=>ug.devices.some(d=>jobOn(d.job))||cjState.jobs.some(j=>CJ_ACTIVE.includes(j.status))||batches.some(b=>b.job&&now-b.at<60);
@@ -2295,7 +2308,7 @@ async function ppSave(){if(!ppId)return;
   const seenU={},here=[];for(const x of list){const u=x.login.split(":")[0].trim().toLowerCase();if(!u)continue;
     if(seenU[u]){here.push(`Clone ${x.clone}: ${x.login.split(":")[0].trim()} is already on clone ${seenU[u]} of this phone`);accEl(x.clone).classList.add("warn");x.skip=1}else seenU[u]=x.clone}
   const toSave=list.filter(x=>!x.skip).sort((a,b)=>(a.login.trim()?1:0)-(b.login.trim()?1:0));   // emptied clones first: an account moved to a lower clone isn't refused as "already on" its old clone and then deleted
-  let r;try{r=await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:toSave})}catch(e){$("ppMsg").textContent="Couldn't save: "+e.message;return}
+  let r;try{r=await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:toSave})}catch(e){$("ppMsg").textContent=why("Couldn't save",e);return}
   for(const e of r.errors||[])accEl(e.clone)?.classList.add("err");
   ppDirty=!!(r.errors||[]).length;for(const w of r.warnings||[])accEl(w.clone)?.classList.add("warn");
   $("ppMsg").textContent=`Saved ${r.saved} account${r.saved===1?"":"s"}`+(r.errors&&r.errors.length?" - not saved: "+r.errors.map(e=>`clone ${e.clone} (${e.error})`).join(", "):"");
@@ -2329,11 +2342,11 @@ $("ppList").addEventListener("click",async e=>{const b=e.target.closest("[data-t
   const on=!tabOn(p,k),h=hold(p.id,"tabs_over",{...p.tabs_over,[k]:on});b.disabled=true;ppStatuses();   // (flips at once)
   try{h.ok(await rpc("ugc_dash_tab_set",{p_phone:p.id,p_clone:k,p_on:on})||{});ppStatuses();fmL.go();
     toast(on?`Tab ${k} is on for this phone - `+(p.farm?"Start opens it and puts it in the game":"it opens when Start is on"):`Tab ${k} is off for this phone - it is closed and stays closed`)}
-  catch(err){h.undo();ppStatuses();toast("Couldn't switch the tab - "+err.message)}b.disabled=false});
+  catch(err){h.undo();ppStatuses();toast(why("Couldn't switch the tab",err))}b.disabled=false});
 $("ppBackProf").onclick=async()=>{const p=phones.get(ppId);if(!p)return;const ks=Object.keys(p.tabs_over||{}).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
   const pr=profOf(p);if(!pr){toast("This phone has no profile yet");return}const chg=ks.filter(k=>!!p.tabs_over[k]===(pr.tabs_off||[]).includes(k));
   if(!await ask(`Back to the profile "${pr.name}" on ${p.name}?\nThis phone's own switches (tab ${ks.join(", ")}) are cleared, so every tab follows the profile again.`+(chg.length?`\n\nThat changes tab ${chg.join(", ")}: `+chg.map(k=>`${k} goes ${(pr.tabs_off||[]).includes(k)?"off":"on"}`).join(", ")+".":"\n\nNo tab changes - they already are as the profile says."),"Back to profile"))return;
-  try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});hold(p.id,"tabs_over",{}).ok();ppStatuses();toast("This phone follows its profile's tabs again")}catch(err){toast("Couldn't do that - "+err.message)}};
+  try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});hold(p.id,"tabs_over",{}).ok();ppStatuses();toast("This phone follows its profile's tabs again")}catch(err){toast(why("Couldn't do that",err))}};
 $("ppBack").onclick=closePhone;$("ppProf").onclick=()=>{const id=+$("ppProf").dataset.pr;if(id)openProfiles(id)};$("ppSave").onclick=ppSave;$("ppScreen").onclick=()=>ppId&&openLive(ppId);
 $("ppShow").onchange=()=>{for(const i of $("ppList").querySelectorAll(".acc .p"))i.classList.toggle("masked",!$("ppShow").checked)};
 // Paste accounts in the box (one per line: username:password or username:password:cookie), then Confirm: clones 1-15 are
@@ -2352,7 +2365,7 @@ $("ppRemove").onclick=async()=>{if(!ppId)return;const n=(ppRows||[]).length;
   if(!n){$("ppMsg").textContent="No saved accounts to remove";return}
   if(!await ask(`Remove all ${n} saved account${n===1?"":"s"} of this phone?\n\nThey are deleted from the dashboard. The tabs stay as they are until you save new accounts.`,"Remove"))return;
   const list=[];for(let k=1;k<=NT;k++)list.push({clone:k,login:""});
-  try{await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:list})}catch(e){$("ppMsg").textContent="Couldn't remove: "+e.message;return}
+  try{await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:list})}catch(e){$("ppMsg").textContent=why("Couldn't remove",e);return}
   ppDirty=false;for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
   $("ppMsg").textContent=`Removed ${n} account${n===1?"":"s"}`;await ppLoad(true)};
 $("ppClear").onclick=()=>{$("ppPaste").value="";$("ppMsg").textContent="";$("ppPaste").focus()};
@@ -2381,13 +2394,13 @@ $("rnForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("rn
   const ugl=$("rnUgL").style.display==="none"?"":$("rnUg").value;
   if(ugl&&/^[0-9a-f-]{20,}$/.test(ugl))await send("ug-link "+ugl,[id],"Link to its UgPhone card");   // (the phone then takes the UgPhone name)
   if(v&&v!==ph.name){const h=hold(id,"name",v);renderAll();
-    try{await rpc("ugc_dash_rename",{p_id:id,p_name:v});h.ok();toast("Renamed")}catch(e){h.undo();renderAll();toast("Couldn't rename - "+e.message)}}
+    try{await rpc("ugc_dash_rename",{p_id:id,p_name:v});h.ok();toast("Renamed")}catch(e){h.undo();renderAll();toast(why("Couldn't rename",e))}}
 });
 $("rnForget").onclick=async()=>{const id=$("rename").dataset.n,u=isUg(id),nm=u?$("rnIn").value:pname(id);$("rename").classList.remove("show");
   if(!await ask(`Remove ${nm} from the dashboard?\nThis only clears it from this list - the cloud phone on UgPhone is not deleted or reset.\nIf it still exists on UgPhone (or is online), it comes back here by itself within a minute or two.`,"Yes, remove"))return;
   try{const ugId=ugIdOf(id);if(ugId)await rpc("ugc_ug_hide",{p_ids:[ugId]});
     if(!u){await rpc("ugc_dash_forget",{p_id:id});if(phones.delete(id))total=Math.max(0,total-1);delete seen[id]}
-    sel.delete(id);save();toast(`Removed ${nm}`);await ugLoad();renderAll()}catch(e){toast("Couldn't remove - "+e.message)}};
+    sel.delete(id);save();toast(`Removed ${nm}`);await ugLoad();renderAll()}catch(e){toast(why("Couldn't remove",e))}};
 $("rnNo").onclick=()=>$("rename").classList.remove("show");
 $("selAll").onclick=()=>{list().forEach(p=>sel.add(p.id));save();renderPhones();renderTarget()};
 $("selOn").onclick=()=>{sel.clear();[...phones.keys()].filter(isOn).forEach(id=>sel.add(id));save();renderPhones();renderTarget()};

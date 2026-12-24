@@ -235,11 +235,13 @@ const $=id=>document.getElementById(id);
 // nothing while the page is in the background or the computer asks for reduced motion.
 const fx={T:{fast:120,base:200,slow:320},EASE:"cubic-bezier(.2,.8,.2,1)",_mq:matchMedia("(prefers-reduced-motion: reduce)"),
   on:()=>!document.hidden&&!fx._mq.matches,
-  run(el,frames,ms,delay){if(fx.on()&&el.animate)el.animate(frames,{duration:ms||fx.T.base,delay:delay||0,easing:fx.EASE,fill:"backwards"})},
+  run(el,frames,ms,delay,ease){if(fx.on()&&el.animate)el.animate(frames,{duration:ms||fx.T.base,delay:delay||0,easing:ease||fx.EASE,fill:"backwards"})},
   // something new came in; i = its place in a group that comes in together (each a little later, 12 at most)
   enter(el,i){fx.run(el,[{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],fx.T.base,Math.min(i||0,12)*20)},
   // a value that matters changed: it lights up in this colour and fades back (not for what changes at every check: ages, CPU, RAM)
-  flash(el,colour){fx.run(el,[{color:colour||"#ffa94d"},{}],900)},
+  // (it fades in 8 steps: a colour is painted by the processor, and 60 paints a second for every changed number was most of
+  // what Game Stats cost)
+  flash(el,colour){fx.run(el,[{color:colour||"#ffa94d"},{}],900,0,"steps(8)")},
   // el holds only text. flash: a colour (or true) = light up when it changes from one real value to another. Returns true when it changed
   text(el,v,flash){v=String(v??"");const old=el.textContent;if(old===v)return false;el.textContent=v;
     if(flash&&v&&old&&old!=="-")fx.flash(el,flash===true?"":flash);return true},
