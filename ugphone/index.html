@@ -9,9 +9,18 @@
 <meta name="referrer" content="no-referrer">
 <title>UgPhone Control</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23140a05'/%3E%3Cg fill='none' stroke='%23ffa94d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' transform='translate%281.2 1.6%29 scale%28.9%29'%3E%3Cpath d='M7.2 6.5h9.6a4.6 4.6 0 0 1 4.5 3.8l1 5.7a2.8 2.8 0 0 1-4.8 2.4L15.6 16H8.4l-1.9 2.4a2.8 2.8 0 0 1-4.8-2.4l1-5.7a4.6 4.6 0 0 1 4.5-3.8z'/%3E%3Cpath d='M6.7 9.6v3.2M5.1 11.2h3.2M8 4.6h2.4M13.6 4.6h2.4'/%3E%3Ccircle cx='9.9' cy='14.1' r='1'/%3E%3Ccircle cx='14.1' cy='14.1' r='1'/%3E%3Cpath d='M10.9 14.1h2.2'/%3E%3Ccircle cx='16.6' cy='9.7' r='.45' fill='currentColor'/%3E%3Ccircle cx='18.2' cy='11.2' r='.45' fill='currentColor'/%3E%3Ccircle cx='16.6' cy='12.7' r='.45' fill='currentColor'/%3E%3Ccircle cx='15' cy='11.2' r='.45' fill='currentColor'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://ibdpdvrkjfzpjzjyrbzb.supabase.co" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2" crossorigin>
 <style>
+/* Poppins straight from Google's font files (what fonts.googleapis.com/css2 answers, latin only): that style sheet held the
+   whole page back until it had loaded. Until a font is in, the text shows in the computer's own font */
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrJJfecg.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:800;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLDD4Z1xlFQ.woff2) format('woff2')}
 /* VOICE: a calm control room for a fleet of cloud phones
    IDEA: one page: counters, commands and activity on top; every phone (with its screen) below
    PICTURE: phone cards showing each phone's screen; click one for the live view
@@ -30,6 +39,8 @@
 /* the computer's "reduce motion" setting: everything still works, nothing moves */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 /* ===== SHARED KIT css end ===== */
+/* no answer from the database for 20 s: these numbers may be old */
+.stale :is(#plist,.line b,.sttile b,#gsList,#ovList,#ovChips,#prSum,#prPhones,#ppBadge,#ppStat,#ppSys,#ppList .pst){opacity:.45}
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#323232 transparent}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -274,7 +285,6 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .adv summary:hover{color:var(--cy)}.adv[open] summary::before{transform:rotate(90deg)}.adv[open] summary{margin-bottom:8px}.adv .custom{margin-top:0}
 .stats .line{width:100%;text-align:left;padding:8px 10px;border-radius:12px;border-top:0;cursor:pointer}
 .stats .line:hover{background:var(--row)}.stats .line.on{background:var(--row);box-shadow:inset 3px 0 0 var(--cy)}
-.pst.stopd{opacity:.62}
 .pst.off i{background:#555}.pst.off{color:var(--muted)}
 .prow.toff>b,.prow.toff .acc{opacity:.45}
 .prow b small .ram{display:block}.prow b small.over .ram{color:var(--red)}
@@ -284,8 +294,8 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
  .prow b small{display:inline;margin-left:8px}.prow b small .ram{display:inline;margin-left:6px}
  .ppright>.ch{flex-wrap:wrap;row-gap:8px}.ppright>.ch h2{flex-basis:100%}}
 .tsw{width:38px;height:22px;border-radius:99px;background:#22c55e;position:relative;flex:none;justify-self:end;transition:background .15s;border:0;padding:0;cursor:pointer}
-.tsw::after{content:"";position:absolute;top:3px;left:19px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
-.tsw.off{background:#555}.tsw.off::after{left:3px}.tsw.own{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--cy)}.tsw:disabled{opacity:.5}
+.tsw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transform:translateX(16px);transition:transform var(--t) var(--ease)}
+.tsw.off{background:#555}.tsw.off::after{transform:none}.tsw.own{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--cy)}.tsw:disabled{opacity:.5}
 .tabsw{display:flex;gap:6px;flex-wrap:wrap;flex:none}.prrow>.tabsw{flex:none;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
 .tabsw button{width:34px;height:34px;border-radius:10px;font-weight:700;font-size:13px;background:var(--cy);color:var(--cy-ink);border:0}
 .tabsw button.off{background:var(--row2);color:var(--muted);text-decoration:line-through}
@@ -356,11 +366,18 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .lscreen img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--row2);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+/* the page just opened and shows what it knew last time: paler until the fresh numbers are in (snapLoad) */
+.stats .line b,.plist,.ppbody,.sttiles,.stchart,.gscard{transition:opacity var(--t) var(--ease)}
+.old .stats .line b,.old .plist,.old .ppbody,.old .sttiles,.old .stchart,.old .gscard{opacity:.6}
+/* rows and cards outside the screen are not laid out or drawn until they are scrolled to */
+.pe{content-visibility:auto;contain-intrinsic-size:auto 36px}
+@media(max-width:760px){.ph{content-visibility:auto;contain-intrinsic-size:auto 330px}}
 .banner{background:#2a1515;border:1px solid #ef444455;border-radius:14px;padding:10px 14px;display:none}
 .banner.show{display:block}
 /* EMERGENCY pop-up: phones that need a Delta key from you (the same block is in index.html and delta.html) */
-.emg{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:15;background:#2a0d0d;border:2px solid var(--red);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:emgin .25s ease-out,emgpulse 1.6s ease-in-out infinite}
-.emg[hidden]{display:none}
+.emg{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:15;background:#2a0d0d;border:2px solid var(--red);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 12px 40px #000a;animation:emgin .25s ease-out;transition:opacity .16s,transform .16s,display .16s allow-discrete}
+.emg::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 0 8px #ef444455;opacity:0;pointer-events:none;animation:emgpulse 1.6s ease-in-out infinite}
+.emg[hidden]{display:none;opacity:0;transform:translate(-50%,-14px);pointer-events:none}.emg[hidden]::after{animation:none}
 .emg h2{margin:0;color:#ff5a5a;font:800 26px/1.2 Poppins,system-ui,sans-serif;letter-spacing:.06em}
 .emg p{margin:0;font-weight:700;font-size:16px}
 .emg ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:calc(38vh / var(--z,1));overflow:auto}
@@ -369,8 +386,7 @@ input.chk.chk:checked:disabled:hover{border-color:var(--cy)}
 .emg .btn{text-decoration:none}
 .emg .foot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @keyframes emgin{from{opacity:0;transform:translate(-50%,-20px)}}
-@keyframes emgpulse{0%,100%{box-shadow:0 12px 40px #000a,0 0 0 0 #ef444488}50%{box-shadow:0 12px 40px #000a,0 0 0 10px #ef444400}}
-@media(prefers-reduced-motion:reduce){.emg{animation:none}}
+@keyframes emgpulse{50%{opacity:1}}
 /* responsive */
 @media(max-width:1179px){.bento{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"stats cmds" "phones phones" "activity activity"}.log{max-height:320px}}
 @media(max-width:760px){
@@ -458,8 +474,77 @@ html{-webkit-text-size-adjust:100%}
 /* Game Stats: soft neon glow (a filter on the whole number, because rolling digits clip a text-shadow) */
 .sttile .bn{display:inline-block;font-style:normal}#gsTok .bn,#gsToday .bn{filter:drop-shadow(0 0 5px #7fd0ff6b) drop-shadow(0 0 12px #7fd0ff4d)}#gsAcc .bn{filter:drop-shadow(0 0 5px #1fe8706b) drop-shadow(0 0 12px #1fe8704d)}
 .sttile .gsrate{color:#2bf57f;text-shadow:0 0 6px #2bf57f75,0 0 13px #2bf57f57}
-.sttile b .odc{color:inherit;font:inherit;display:inline-block;position:relative;clip-path:inset(0 -4px)}.odc>i{display:block;font-style:normal;animation:odup .7s cubic-bezier(.2,.9,.25,1) both}.odc>i>u{position:absolute;left:0;right:0;bottom:100%;text-align:center;text-decoration:none}
+.sttile b .odc{color:inherit;font:inherit;display:inline-block;position:relative;clip-path:inset(0 -4px)}.odc>i{display:block;font-style:normal;animation:odup .3s cubic-bezier(.2,.9,.25,1) both}.odc>i>u{position:absolute;left:0;right:0;bottom:100%;text-align:center;text-decoration:none}
 @keyframes odup{from{transform:translateY(100%)}to{transform:none}}
+/* ===== ANIMATIONS of the pages (Profiles, Stats, Game Stats, Overview, Tools, the phone page) and of what is inside the pop-ups.
+   They play when something opens or really changes, never again at a refresh; a click never waits for one ===== */
+.ppage>.pphead,.ppage>.card,.sttiles>.sttile,.tlwrap>.card,.prbody>.card,.ppbody>.card{animation:k-in var(--t) var(--ease) backwards}
+.sttiles>:nth-child(2),.tlwrap>:nth-child(2),.prbody>:nth-child(2){animation-delay:.02s}.sttiles>:nth-child(3),.ppbody>.ppright{animation-delay:.04s}
+.sttiles>:nth-child(4),.ppbody>.ppact{animation-delay:.06s}.ppage>.sttiles~.card{animation-delay:.05s}
+.pplist>.prow{animation:k-in var(--t) var(--ease) backwards}.pplist>:nth-child(n+4){animation-delay:.04s}.pplist>:nth-child(n+7){animation-delay:.08s}
+.pplist>:nth-child(n+10){animation-delay:.12s}.pplist>:nth-child(n+13){animation-delay:.16s}
+/* things that show up later: a button, a badge, a box, the phone's first picture, the answer of a search */
+#prSum:not([hidden]),#jgPriv:not([hidden]),#jgLinksL:not([hidden]),#bkStep2:not([hidden]),#stTbl:not([hidden]),#prExecL:not([hidden]),#prRelL:not([hidden]){animation:k-in var(--t) var(--ease) backwards}
+#ppBackProf:not([hidden]),#prDef:not([hidden]),#prAssign:not([hidden]){animation:k-pop var(--t) var(--ease-pop) backwards}
+.ppage .screen img:not([hidden]),.lscreen img:not([hidden]),.ppage .stempty:not([hidden]){animation:k-fade var(--t-slow) var(--ease) backwards}.sttip:not([hidden]){animation:k-fade var(--t-fast) backwards}
+.jgo.on i::after{animation:k-pop var(--t) var(--ease-pop) backwards}.jgo i{transition:border-color var(--t-fast)}
+/* presses and hovers */
+.prlist button,.prphones button,.tlopt,.ovchip,.prchip,.tabsw button,.axlist button,.pklist label,.bkph label{transition:background-color var(--t-fast),border-color var(--t-fast),color var(--t-fast),box-shadow var(--t-fast),transform var(--t-fast) var(--ease)}
+.jgo,.setpick{transition:background-color var(--t-fast),border-color var(--t-fast),transform var(--t-fast) var(--ease)}.setpick em{transition:background-color var(--t-fast)}.setpick:hover em{background:#ffa94d2b}
+.farm{transition:background-color .25s,transform var(--t-fast) var(--ease)}.tsw{transition:background-color var(--t),box-shadow var(--t),transform var(--t-fast) var(--ease)}
+.prlist button:active,.prphones button:active,.setpick:active,.jgo:active{transform:scale(.99)}.tlopt:active,.ovchip:active,.prchip:active,.farm:active:not(:disabled){transform:scale(.96)}.tabsw button:active,.tsw:active:not(:disabled){transform:scale(.9)}
+.box .pklist label:not(.lock):hover,.box .bkph label:not(.dis):hover{background:#333}
+.ovt tbody td{transition:background-color var(--t-fast)}.gst th.srt,.gst .ar{transition:color var(--t-fast),opacity var(--t-fast)}
+.prgrid input,.prgrid select,.acc,.pppaste,.tlta,.axed input,.axed textarea,.jglinks textarea,.box input,.box select{transition:border-color var(--t-fast)}.tlta:focus{outline:none;border-color:var(--cy)}
+.prow>b,.prow>.acc,.pst{transition:opacity var(--t)}
+/* a status dot turns into its new colour; a battle pass bar grows to its new length (alone in its own small box) */
+.pst i,.cstat i,.pe i,.prphones .d,.pkd,.ovchip i{transition:background-color var(--t-slow)}.gsbar{contain:strict}.gsbar i{transition:width .5s var(--ease),background-color .5s}
+.gst thead{position:relative;z-index:1}   /* (rows that glide to a new place stay under the column names) */
+/* "working on it": a small dot, only while something loads */
+.wk::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--cy);margin-right:8px;animation:wkdot .7s ease-in-out infinite alternate}@keyframes wkdot{from{opacity:.25;transform:scale(.7)}}
+.ns.wk::before{margin:0}
+/* Stats: a cover in the card's colour slides off the graph, so the line seems to draw itself from left to right */
+.stplot::after{content:"";position:absolute;inset:0 0 30px 46px;background:var(--card);transform-origin:right;transform:scaleX(0);pointer-events:none}
+.stplot.wipe::after{animation:stwipe .6s cubic-bezier(.4,0,.2,1)}@keyframes stwipe{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+/* MOTION, home screen + shared buttons / pop-ups / toast (timings: SHARED KIT). Only transform + opacity move, colours fade;
+   nothing is ever unclickable while it animates; nothing replays when a refresh brings the same value (see "motion" in the script) */
+@keyframes m-drop{from{opacity:0;transform:translateY(-6px)}}
+@keyframes m-side{from{opacity:0;transform:translateX(-10px)}}
+@keyframes m-box{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@keyframes m-ping{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(3.4)}}
+@keyframes m-busy{50%{opacity:.35}}
+@keyframes m-tick{from{opacity:0;transform:rotate(-45deg) translate(1px,-1px) scale(.2)}}
+/* the page comes in (also when you come back from another page) */
+.rail{animation:m-side var(--t-slow) var(--ease) backwards}.top{animation:m-drop var(--t-slow) var(--ease) backwards}
+.bento>.card{animation:k-in var(--t-slow) var(--ease) backwards}.bento>.cmds{animation-delay:.03s}.bento>.actC{animation-delay:.06s}.bento>.phonesC{animation-delay:.09s}
+/* press and hover */
+.btn,.act,.ico,.logo,.seg button,.pen,.chev{transition:transform var(--t-fast) var(--ease),background-color var(--t),border-color var(--t),color var(--t),opacity var(--t)}
+.btn:active:not(:disabled),.act:active:not(:disabled){transform:scale(.96)}.ico:active,.logo:active,.pen:active,.chev:active,.seg button:active{transform:scale(.9)}
+.ico svg,.logo svg,.act .ai,.bubble svg,.search svg{transition:transform var(--t) var(--ease),color var(--t)}
+.search{transition:box-shadow var(--t)}.search:focus-within{box-shadow:0 0 0 2px #ffa94d66}.search:focus-within svg{color:var(--cy);transform:scale(1.12)}
+.stats .line{transition:background-color var(--t),box-shadow var(--t),transform var(--t-fast) var(--ease);box-shadow:inset 0 0 0 var(--cy)}.stats .line:active{transform:scale(.985)}
+.stats .line .dot{transition:transform var(--t) var(--ease)}.stats .line.on .dot{transform:scale(1.2)}
+.dot,.badge,.cstat i,.csys .ld{transition:background-color var(--t),box-shadow var(--t),color var(--t)}
+@media(hover:hover){
+ .ico:hover svg{transform:scale(1.12)}#openSettings:hover svg,#openGstats:hover svg{transform:rotate(60deg) scale(1.08)}
+ .ico[href]:hover svg,#openTools:hover svg{transform:rotate(-14deg) scale(1.08)}.logo:hover svg{transform:rotate(-8deg) scale(1.08)}
+ .act:hover .ai{transform:scale(1.18)}#autoBtn:hover .ai{transform:rotate(72deg) scale(1.18)}#startBtn:hover .ai{transform:translateX(3px) scale(1.12)}#tabsBtn:hover .ai{transform:rotate(180deg)}#cancelBtn:hover .ai{transform:rotate(90deg)}
+ .stats .line:hover .dot{transform:scale(1.35)}.pen:hover{transform:rotate(-8deg) scale(1.1)}
+ .ph:hover{border-color:#3a3a3a}.ph.sel:hover{border-color:var(--cy)}.ph .screen:hover img{transform:scale(1.02)}}
+.adv[open]>.custom{animation:m-drop var(--t) var(--ease)}
+#connDot{position:relative}#connDot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;opacity:0}#connDot.on::after{animation:m-ping .8s ease-out}   /* one ring when it connects */
+.banner.show{animation:m-drop var(--t) var(--ease)}
+/* phone cards */
+.ph{transition:border-color var(--t)}.ph .screen{transition:border-color var(--t)}.ph .screen img{transition:transform var(--t-slow) var(--ease)}
+.ph.nopic .screen.has img{animation:k-fade var(--t-slow)}.ph .exp,.ph .cjcap{animation:k-fade var(--t)}   /* a picture that came after its card, not every new one */
+.ph .pt .dot.proc{animation:m-busy 1.4s ease-in-out infinite}   /* only a phone that is working on something */
+.chk:checked::after{animation:m-tick var(--t) var(--ease)}
+/* pop-up windows: the dimming is there at once and only the window itself moves (fading the whole screen drops frames on a
+   slow computer); a closing one can't be clicked or typed into */
+.modal:not(.show){background:none;pointer-events:none}.modal{transition:display var(--t-fast) allow-discrete}
+.modal .box{opacity:0;transform:scale(.98);transition:opacity var(--t-fast),transform var(--t-fast)}.modal.show .box{opacity:1;transform:none;animation:m-box var(--t) var(--ease)}
+#bulk,#bulk .box{transition:none}   /* its lists are emptied on close: no fade with an empty box */
+.toast{transform:translate(-50%,12px) scale(.96);transition:opacity var(--t),transform var(--t) var(--ease)}.toast.show{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -488,11 +573,11 @@ html{-webkit-text-size-adjust:100%}
       <section class="card stats" aria-label="Phones counters">
         <div class="ch"><h2>Phones</h2><div class="bubble" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18h3"/></svg></div></div>
         <div id="filter" aria-label="Show phones">
-          <button type="button" class="line total on" data-f="all" title="Show every phone"><span class="dot cy"></span><span>Total phones</span><b id="nTot">0</b></button>
-          <button type="button" class="line" data-f="farm" title="Every tab with an account is in the game and its farm script ran"><span class="dot on"></span><span>Farming</span><b id="nFarm">0</b></button>
-          <button type="button" class="line" data-f="join" title="A tab is logging in, joining, loading into the game or moving server (less than 10 min)"><span class="dot wait"></span><span>Joining / Loading</span><b id="nJoin">0</b></button>
-          <button type="button" class="line" data-f="bad" title="Offline, stopped, locked, logged out, frozen, no accounts, or a tab stuck joining/loading for 10+ min"><span class="dot"></span><span>Problems</span><b id="nBad">0</b></button>
-          <button type="button" class="line" data-f="proc" title="Show only the phones that are working on a set-up or a command"><span class="dot proc"></span><span>Processing</span><b id="nProc">0</b></button>
+          <button type="button" class="line total on" data-f="all" title="Show every phone"><span class="dot cy"></span><span>Total phones</span><b id="nTot">-</b></button>
+          <button type="button" class="line" data-f="farm" title="Every tab with an account is in the game and its farm script ran"><span class="dot on"></span><span>Farming</span><b id="nFarm">-</b></button>
+          <button type="button" class="line" data-f="join" title="A tab is logging in, joining, loading into the game or moving server (less than 10 min)"><span class="dot wait"></span><span>Joining / Loading</span><b id="nJoin">-</b></button>
+          <button type="button" class="line" data-f="bad" title="Offline, stopped, locked, logged out, frozen, no accounts, or a tab stuck joining/loading for 10+ min"><span class="dot"></span><span>Problems</span><b id="nBad">-</b></button>
+          <button type="button" class="line" data-f="proc" title="Show only the phones that are working on a set-up or a command"><span class="dot proc"></span><span>Processing</span><b id="nProc">-</b></button>
         </div>
       </section>
 
@@ -607,7 +692,7 @@ html{-webkit-text-size-adjust:100%}
       </div>
       <div class="sttiles">
         <div class="sttile" title="Accounts in the game whose script ran, on phones that are online - out of all saved accounts on tabs that are on"><span>Accounts farming now</span><b id="stFarm">-</b></div>
-        <div class="sttile" title="Phones that reported in during the last 2 minutes - out of all the phones on this page's list (every phone that has accounts or was counted before)"><span>Phones online</span><b id="stOnline">-</b></div>
+        <div class="sttile" title="Phones that reported in during the last 2 and a half minutes - out of all the phones on this page's list (every phone that has accounts or was counted before)"><span>Phones online</span><b id="stOnline">-</b></div>
         <div class="sttile" title="Times a tab fell out of the game (disconnected, kicked, back on the home page, or the script didn't run) and was put back in - since midnight on this computer's clock. The phones' Activity Logs keep 3 days"><span>Drops today</span><b id="stDrops">-</b></div>
         <div class="sttile" title="Of every account on a tab that is on, the share of the last 24 hours it was farming (checked every time a phone reports in)"><span>Farming, last 24 h</span><b id="stPct">-</b></div>
       </div>
@@ -616,7 +701,7 @@ html{-webkit-text-size-adjust:100%}
           <div class="seg" id="stRange" role="group" aria-label="How long to show"><button type="button" data-d="1">24h</button><button type="button" data-d="3">3d</button><button type="button" data-d="7" class="on">7d</button><button type="button" data-d="30">1m</button></div>
           <button type="button" class="btn sm ghost" id="stTblBtn" aria-pressed="false">Table</button></div>
         <div class="stleg" id="stLeg"></div>
-        <div class="stplot" id="stPlot"><div class="stempty" id="stEmpty">Loading...</div></div>
+        <div class="stplot" id="stPlot"><div class="stempty" id="stEmpty"><span class="wk">Loading...</span></div></div>
         <div class="sttable" id="stTbl" hidden></div>
         <p class="note" style="margin:0">Each point = the average number of accounts farming during that hour (in the game, script ran). Counted every time a phone reports in (every 5 - 30 s); kept for 100 days.</p>
       </div>
@@ -628,7 +713,7 @@ html{-webkit-text-size-adjust:100%}
           <label class="search gsq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="gsQ" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Search usernames..." title="One or more usernames, with spaces or commas between them. Part of a name works too" aria-label="Search usernames, separated by spaces or commas"></label></span>
       </div>
       <div class="sttiles">
-        <div class="sttile" title="How many Snow Tokens the accounts in the table have right now, added up (the farm script's CURRENT CANDIES number). This includes tokens they got before today, and goes down when tokens are spent. Underneath: Snow Tokens earned in the last 60 minutes"><span>Snow Tokens Owned</span><b id="gsTok">-</b><em class="gssub" id="gsHour"></em></div>
+        <div class="sttile" title="How many Snow Tokens the accounts in the table have right now, added up (the farm script's CURRENT CANDIES number). This includes tokens they got before today, and goes down when tokens are spent. Underneath: how many they earn per hour at the rate right now"><span>Snow Tokens Owned</span><b id="gsTok">-</b><em class="gssub" id="gsHour"></em></div>
         <div class="sttile" title="New Snow Tokens collected in the last 24 hours by the accounts running now (an account that goes offline, or is swapped off its tab, stops counting after 10 minutes; tokens spent don't count)"><span>Tokens Earned (Last 24 Hours)</span><b id="gsToday">-</b><em class="gssub">New Earned Tokens (Active Accounts)</em></div>
         <div class="sttile" title="Accounts whose battle pass progress has reached its total - out of the accounts whose battle pass is known"><span>Battle Pass Finished</span><b id="gsBp">-</b><em class="gssub">Accounts Finished Battle Pass</em></div>
         <div class="sttile" title="Accounts in the game right now (their game sent its numbers in the last 90 s) - out of the saved accounts on tabs that are on, on phones that are online. A saved account that is not signed in or not in the game yet counts only in the second number"><span>Accounts Online</span><b id="gsAcc">-</b><em class="gssub">Active Accounts / Total Accounts</em></div>
@@ -636,8 +721,8 @@ html{-webkit-text-size-adjust:100%}
       <div class="card gscard">
         <div class="ch gsch">
           <div class="seg" id="gsSort" role="group" aria-label="Sort"><button type="button" data-s="" class="on">Tab</button><button type="button" data-s="lvl">Level <span class="ar">&#8597;</span></button><button type="button" data-s="tok">Snow Tokens <span class="ar">&#8597;</span></button><button type="button" data-s="bp">Battle Pass <span class="ar">&#8597;</span></button><button type="button" data-s="sess">Tokens (Session) <span class="ar">&#8597;</span></button><button type="button" data-s="hour">Tokens (Per Hour) <span class="ar">&#8597;</span></button><button type="button" data-s="added">Farming Since <span class="ar">&#8597;</span></button><button type="button" data-s="st">Status <span class="ar">&#8597;</span></button></div></div>
-        <div class="gswrap" id="gsList"><div class="stempty">Loading...</div></div>
-        <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 5 s). Level changes at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Farming Since = how long ago the account was first added to a tab (offline time counts too; moving it or adding it again doesn't start it over). Sorting: highest first.</p>
+        <div class="gswrap" id="gsList"><div class="stempty"><span class="wk">Loading...</span></div></div>
+        <p class="note" style="margin:0">From each tab's game every 10 s, through the phone (this page refreshes every 2 s). Level changes at the end of a round. Snow Tokens and battle pass come from the farm script's window - "-" while it isn't open. Farming Since = how long ago the account was first added to a tab (offline time counts too; moving it or adding it again doesn't start it over). Sorting: highest first.</p>
       </div>
     </section>
     <section class="ppage" id="ovpage" hidden aria-label="Account Farm Overview">
@@ -648,8 +733,8 @@ html{-webkit-text-size-adjust:100%}
       <div class="card gscard">
         <div class="ovbar"><div class="ovchips" id="ovChips" role="group" aria-label="Show only"></div>
           <label class="search ovq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ovQ" type="search" autocomplete="off" data-lpignore="true" data-1p-ignore placeholder="Search phone or account..." aria-label="Search phone or account"></label></div>
-        <div class="gswrap" id="ovList"><div class="stempty">Loading...</div></div>
-        <p class="note" style="margin:0">Every tab that is on, on every phone. Status = what the phone saw on that tab last (checked every 5 s, sent when it changes; this page refreshes every 5 s). Click a row to open its phone.</p>
+        <div class="gswrap" id="ovList"><div class="stempty"><span class="wk">Loading...</span></div></div>
+        <p class="note" style="margin:0">Every tab that is on, on every phone. Status = what the phone saw on that tab last (checked every 5 s, sent when it changes; this page refreshes every 2 s). Click a row to open its phone.</p>
       </div>
     </section>
     <section class="ppage" id="ppage" hidden aria-label="Phone page">
@@ -821,7 +906,7 @@ const setOf=rel=>Object.keys(SETS).find(k=>SETS[k].rel===rel)||"custom";
 const setName=rel=>{const k=setOf(rel);return k==="custom"?`"${rel}"`:SETS[k].name};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem("ugc_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
-             set(k,v){try{localStorage.setItem("ugc_"+k,JSON.stringify(v))}catch(e){}}};
+             set(k,v){try{const s=JSON.stringify(v);if(localStorage.getItem("ugc_"+k)!==s)localStorage.setItem("ugc_"+k,s)}catch(e){}}};   // (unchanged = nothing is written)
 const gbs=mb=>(mb/1024).toFixed(mb<10240?1:0).replace(/\.0$/,"")+" GB";   // MB -> "1.5 GB"
 const DEF_URL="https://ibdpdvrkjfzpjzjyrbzb.supabase.co", DEF_KEY="sb_publishable_wqm7TCrsgiJswlFHU-9lPg_EdBAeQYm";
 const PAGE=10, OFFLINE_AFTER=150;
@@ -830,61 +915,173 @@ const phones=new Map(), frames=new Map();
 // the last small screen picture of each phone is kept in this browser too (~4 kB each, newest 150), so the cards show a
 // picture the moment the page opens - the fresh one replaces it a few seconds later
 try{for(const [k,f] of Object.entries(JSON.parse(localStorage.getItem("ugc_thumbs")||"{}")))if(f&&f.img)frames.set(k,f)}catch(e){}
-let thumbSaveT=null;function thumbSave(){clearTimeout(thumbSaveT);thumbSaveT=setTimeout(()=>{try{
+// (written once a minute and when the page is left - keepNow - not at every new picture)
+let thumbNew=false;function thumbSave(){thumbNew=true}
+function thumbKeep(){if(!thumbNew)return;thumbNew=false;try{
   const o={};for(const [k,f] of [...frames.entries()].filter(([k,f])=>f&&f.img&&f.img.length<60000).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,150))o[k]={img:f.img,w:f.w,h:f.h,at:f.at};
-  localStorage.setItem("ugc_thumbs",JSON.stringify(o))}catch(e){}},2000)}
+  localStorage.setItem("ugc_thumbs",JSON.stringify(o))}catch(e){}}
 let seen={}, open={}, total=0, now=0, since=null, afterCmd=store.get("after_cmd",9e15);
-let sel=new Set(store.get("sel2",[])), batches=store.get("batches",[]);
+let sel=new Set(store.get("sel2",[])), batches=store.get("batches",[]).filter(b=>!b.pend);
 let mode="sh", filter="all", planF=["SVIP","GVIP"].includes(store.get("plan_f",""))?store.get("plan_f",""):"", query="", page=Math.max(0,parseInt(store.get("page",0))||0), liveId=null, connected=false;
 const vis=new Set();
 
+// ---------- drawing: only what changed is touched, so scroll, hover, typing and running animations survive a refresh ----------
+// (single texts: fx.text / fx.cls / fx.attr; lists and tables: patch). In a patched list data-fl lights a value up when it
+// changes, data-fw only when its words change (not the minutes in "Farming (28m)")
+// patch(el, html): el.innerHTML = html, but nodes that stay the same are kept. List rows carry data-key: a row is found
+// again by its key when the order changes, and only a row that is really new is a new element
+function patch(el,html){if(el._h===html&&el.firstChild)return;el._h=html;
+  const t=document.createElement("template");t.innerHTML=html;patchKids(el,t.content);
+  if(!lit.size)return;const all=[...lit];lit.clear();if(!fx.on())return;   // (only the ones you can see: in the window and in the list's own scroll box)
+  const b=el.getBoundingClientRect(),top=Math.max(0,b.top),end=Math.min(innerHeight,b.bottom);
+  for(const f of all.filter(f=>{const q=f.getBoundingClientRect();return q.bottom>top&&q.top<end}))fx.flash(f,f.dataset.fl||f.dataset.fw)}
+const lit=new Set();
+const keyOf=n=>n.nodeType===1?n.getAttribute("data-key"):null;
+function patchKids(a,b){const want=new Set(),have=new Map();
+  for(const n of b.children){const k=keyOf(n);if(k!=null)want.add(k)}
+  for(const c of [...a.children]){const k=keyOf(c);if(k!=null){if(want.has(k)&&!have.has(k))have.set(k,c);else c.remove()}}
+  let cur=a.firstChild;
+  for(let n=b.firstChild,nx;n;n=nx){nx=n.nextSibling;const k=keyOf(n);let m;
+    if(k!=null){m=have.get(k);have.delete(k);if(m&&m.nodeName!==n.nodeName){if(m===cur)cur=cur.nextSibling;m.remove();m=null}}
+    else m=cur&&cur.nodeType===n.nodeType&&cur.nodeName===n.nodeName&&keyOf(cur)==null?cur:null;
+    if(!m){if(n.nodeType===1)for(const e of [n,...n.querySelectorAll("[class]")])e._c=e.getAttribute("class")||"";a.insertBefore(n,cur);continue}
+    if(m!==cur&&cur&&cur.nextSibling===m){a.appendChild(cur);cur=m}   // (one row went further down: it moves, not all the others)
+    if(m===cur)cur=cur.nextSibling;else a.insertBefore(m,cur);
+    patchNode(m,n)}
+  while(cur){const x=cur.nextSibling;cur.remove();cur=x}}
+function patchNode(m,n){if(m.nodeType!==1){if(m.data!==n.data){const o=m.data;m.data=n.data;if(m.nodeType===3)patchLit(m.parentElement,o,n.data)}return}
+  if(m.isEqualNode(n))return;
+  for(const x of n.attributes)if(x.name!=="class"&&m.getAttribute(x.name)!==x.value)m.setAttribute(x.name,x.value);
+  for(const x of [...m.attributes])if(!n.hasAttribute(x.name)&&x.name!=="style"&&x.name!=="class")m.removeAttribute(x.name);
+  const c=n.getAttribute("class")||"";if((m._c??m.getAttribute("class")??"")!==c){if(c)m.setAttribute("class",c);else m.removeAttribute("class")}m._c=c;   // (a class or style an animation put on it stays)
+  patchKids(m,n)}
+const bare=v=>v.replace(/\(.*?\)|\d+/g,"").trim();
+function patchLit(e,o,v){const f=e&&e.closest("[data-fl],[data-fw]");if(!f||!o.trim()||o==="-"||v==="-")return;
+  if(f.hasAttribute("data-fl")||bare(o)!==bare(v))lit.add(f)}
+const byName=new Intl.Collator(undefined,{numeric:true}).compare;
+
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600)}
-function banner(m){const b=$("banner");b.textContent=m||"";b.classList.toggle("show",!!m)}
-function setConn(ok,txt){connected=ok;$("connDot").className="dot"+(ok?" on":"");$("connTxt").textContent=txt}
-function ago(s){if(!s)return"never";const d=Math.max(0,(now||Date.now()/1000)-s);return d<60?Math.round(d)+"s ago":d<3600?Math.round(d/60)+"m ago":d<86400?Math.round(d/3600)+"h ago":Math.round(d/86400)+"d ago"}
+function banner(m){const b=$("banner");fx.text(b,m||"");b.classList.toggle("show",!!m)}
+// (while only the data of last time is on screen, the pill says so and how old it is)
+let snapAt=0,snapNow=0,snapProf=[],okAt=0;   // when that data was read (this computer's clock, ms / the database's, s), its profiles, the last good answer
+function setConn(ok,txt){const back=ok&&!connected,old=!ok&&snapAt>0&&since===null;connected=ok;
+  if(ok){if(!okAt)store.set("pw_ok",true);okAt=Date.now();document.body.classList.remove("stale")}
+  fx.cls($("connDot"),"dot"+(ok?" on":old?" wait":""));fx.text($("connTxt"),old&&/^(Connecting|Offline)/.test(txt)?"Old data \u00b7 "+dur((Date.now()-snapAt)/1000)+" ago":txt);
+  fx.attr($("connTxt"),"title",old?txt+" This is what the page knew last time - it changes to the live numbers by itself":"");document.body.classList.toggle("old",old);
+  if(back)refreshAll(true)}
+
+// No answer for 20 s: what is on the screen may be wrong by now, so the numbers are dimmed and the top says how old they are
+let shownAt=Date.now();
+setInterval(()=>{if(document.hidden||!cfg.pass||!okAt)return;const old=Date.now()-okAt,st=old>20000&&Date.now()-shownAt>3000;
+  if(st&&cfg.pass!==badPass&&Date.now()>=lockedTill){connected=false;fx.cls($("connDot"),"dot");fx.text($("connTxt"),`Offline - last update ${dur(old/1000)} ago`)}
+  document.body.classList.toggle("stale",st)},1000);
+
+// ---------- refreshing ----------
+// loop(run, on, ms): run() again and again while on() - ms() after the last start, never twice at the same time. A slow
+// answer makes it wait longer by itself (up to the old 5 s). It sleeps while on() is false; go() starts it right now.
+const LOOPS=[];
+function loop(run,on,ms){const L={t:null,busy:false,again:false,go:async()=>{clearTimeout(L.t);L.t=null;if(!on())return;
+    if(L.busy){L.again=true;return}L.busy=true;L.again=false;const t0=performance.now();
+    try{await run()}catch(e){}
+    L.busy=false;if(!on())return;const took=performance.now()-t0,w=ms();
+    L.t=setTimeout(L.go,L.again?0:Math.max(200,Math.max(w,Math.min(5000,took*3))-took))}};
+  LOOPS.push(L);return L}
+// (page just opened, with a password that worked before: everything is asked at once, not after the first answer. A password
+// that was never right goes out alone - 8 wrong ones lock the dashboard)
+const starting=()=>!okAt&&!pollFails&&store.get("pw_ok",false)&&!!cfg.pass&&cfg.pass!==badPass;
+const seenPage=()=>!document.hidden&&(connected||starting());
+const onMain=()=>!(ovOpen||ppId||prOpen||tlOpen||stOpen||gsOpen);   // (the phone list is on the screen)
+const refreshAll=asleep=>{for(const L of LOOPS)if(!asleep||(!L.busy&&!L.t))L.go()};   // (asleep: only the ones that aren't running)
+// back on the tab, the network or the PC is back: a request from before that never got its answer is given up, then
+// everything is asked again right away
+const READS=/^ugc_(dash_(poll|overview|gstats|stats|summary|profiles|watch|events|delta|logins)|ug_list|clones_list)$/,asking=new Set();
+function wakeUp(){shownAt=Date.now();for(const a of asking)if(Date.now()-a.at>300){a.woke=1;a.ctl.abort()};pollFails=0;refreshAll()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){wakeUp();watchThumbs();emgLoad()}});
+addEventListener("online",wakeUp);addEventListener("pageshow",e=>{if(e.persisted)wakeUp()});
+addEventListener("offline",()=>setConn(false,"Offline - retrying"));
+// hold(): a change you just made shows at once and stays, until an answer asked for after the database had it. undo() puts
+// the old value back and asks for everything again
+const holds=new Map(),openHold=new Map();
+function hold(id,f,v){const k=id+"|"+f,h={id,f,v,end:0},p=phones.get(id),was=p&&p[f];holds.set(k,h);if(p)p[f]=v;
+  return{ok(real){h.end=performance.now();if(real!==undefined&&holds.get(k)===h){h.v=real;const q=phones.get(id);if(q)q[f]=real}},
+         undo(){if(holds.get(k)===h){holds.delete(k);const q=phones.get(id);if(q)q[f]=was}pollAll=true;poll()}}}
+function holdsOver(t0){for(const [k,h] of holds){if(h.end&&h.end<t0){holds.delete(k);continue}const p=phones.get(h.id);if(p)p[h.f]=h.v}
+  for(const [id,h] of openHold)if(h.end&&h.end<t0)openHold.delete(id);else open[id]=open[id]||1}
+async function each(list,n,fn){const q=[...list];await Promise.all(Array.from({length:Math.min(n,q.length)},async()=>{while(q.length)await fn(q.shift())}))}   // (n at the same time)
+// the database's clock, kept moving between two answers
+let nowAt=0;const setNow=t=>{now=t;nowAt=Date.now()},clock=()=>now?now+(Date.now()-nowAt)/1000:snapNow?snapNow+(Date.now()-snapAt)/1000:Date.now()/1000;
+// a length of time, always rounded down: 45s, 12m, 1h 30m, 2d 4h (ago() reads the same as on the Delta Keys page)
+function dur(d){d=Math.max(0,Math.floor(d));const m=Math.floor(d/60),h=Math.floor(m/60),g=Math.floor(h/24);
+  return d<60?d+"s":m<60?m+"m":h<24?h+"h"+(m%60?" "+m%60+"m":""):g+"d"+(h%24?" "+h%24+"h":"")}
+function ago(t){return t?dur(clock()-t)+" ago":"never"}
 const iso=e=>new Date(e*1000).toISOString();
 function save(){store.set("sel2",[...sel]);store.set("batches",batches.slice(0,40));store.set("after_cmd",afterCmd)}
 // an offline phone's screen: since when (still on on ugphone.com = floatwin isn't running: restart it there)
 const offTxt=id=>seen[id]?"Offline - last seen "+ago(seen[id]):"Offline";
-const isOn=id=>!isExp(id)&&now-(seen[id]||0)<OFFLINE_AFTER;
+const isOn=id=>!isExp(id)&&(now||snapNow)-(seen[id]||0)<OFFLINE_AFTER;
 // a phone that is still reporting in is running, so it can't be expired (a wrong "Renew" read on the UgPhone page
 // must never hide a working phone)
-const isExp=id=>id.startsWith("ug:")?ug.devices.some(d=>"ug:"+d.id===id&&d.expired):ug.devices.some(d=>d.expired&&d.phone&&d.phone.id===id)&&!(now-(seen[id]||0)<OFFLINE_AFTER);
+const isExp=id=>id.startsWith("ug:")?ug.devices.some(d=>"ug:"+d.id===id&&d.expired):ug.devices.some(d=>d.expired&&d.phone&&d.phone.id===id)&&!((now||snapNow)-(seen[id]||0)<OFFLINE_AFTER);
 const pname=id=>phones.get(id)?.name||id;
 
 // A wrong password is not sent again (the database locks a place out after 8 wrong ones in 15 minutes): nothing goes out
 // until another password is saved in Settings; while locked out, nothing goes out until the lock is over
 let badPass=null,lockedTill=0;
+// One lost request is no reason to say "Offline" or show an error: a refresh (READS) says so from the 2nd one in a row on.
+// A refresh with no answer after 8 s is given up (the database itself stops at 3 s)
+let netBad=0,errs={},banOf=null,banAt=0;
 async function rpc(fn,args){
   if(!cfg.url||!cfg.key||!cfg.pass){openSettings();throw new Error("setup")}
   if(cfg.pass===badPass)throw new Error("wrong password");
   if(Date.now()<lockedTill)throw new Error("locked");
   const h={"apikey":cfg.key,"Content-Type":"application/json"};
   if(cfg.key.startsWith("eyJ"))h.Authorization="Bearer "+cfg.key;
-  let r;
-  try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify({p_secret:cfg.pass,...args})})}
-  catch(e){setConn(false,"Offline - retrying");throw e}
-  if(r.ok){banner("");const t=await r.text();return t?JSON.parse(t):null}
+  let r,t;const rd=READS.test(fn),a={ctl:new AbortController(),at:Date.now()},stop=rd?setTimeout(()=>a.ctl.abort(),8000):0;if(rd)asking.add(a);
+  try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,signal:a.ctl.signal,body:JSON.stringify({p_secret:cfg.pass,...args})});
+    if(r.ok)t=await r.text()}
+  catch(e){if(!a.woke&&(++netBad>1||!rd))setConn(false,"Offline - retrying");throw e}
+  finally{clearTimeout(stop);asking.delete(a)}
+  netBad=0;
+  if(r.ok){errs[fn]=0;if(!banOf||banOf===fn||Date.now()-banAt>10000){banOf=null;banner("")}return t?JSON.parse(t):null}
   let msg="";try{msg=(await r.json()).message||""}catch(e){}
-  if(/wrong dash secret/.test(msg)){badPass=cfg.pass;setConn(false,"Wrong password");banner("Wrong dashboard password. Open Settings (gear icon) and paste the password from your UgPhone Control password file. (After 8 wrong passwords in 15 minutes the dashboard is locked for a while.)")}
+  if(/wrong dash secret/.test(msg)){badPass=cfg.pass;snapDrop();store.set("pw_ok",false);setConn(false,"Wrong password");banner("Wrong dashboard password. Open Settings (gear icon) and paste the password from your UgPhone Control password file. (After 8 wrong passwords in 15 minutes the dashboard is locked for a while.)")}
   else if(/locked: too many wrong passwords/.test(msg)){const mm=+(/(\d+) min/.exec(msg)||[0,15])[1];lockedTill=Date.now()+mm*60000;setConn(false,"Locked");
     banner(`Too many wrong passwords from here - the dashboard is locked for ${mm} minute${mm===1?"":"s"}. It connects again by itself after that.`)}
   else if(r.status===401||r.status===403){setConn(false,"Key rejected");banner("Supabase rejected the publishable key. Check it in Settings.")}
+  else if(r.status===404&&args&&args.p_lite){}   // (rpcLite asks again without it)
   else if(r.status===404){setConn(false,"Not set up");banner("The database isn't set up yet: run setup.sql in Supabase > SQL Editor.")}
-  else banner("Supabase error "+r.status+": "+msg);
+  else{errs[fn]=(errs[fn]||0)+1;if(!rd||errs[fn]>1){banOf=rd?fn:null;banAt=Date.now();banner("Supabase error "+r.status+": "+msg)}}
   throw new Error(msg?r.status+" "+msg:String(r.status));
 }
+
+// p_lite: "nothing changed" is answered with just the phones' last-seen times (they move all the time, so with them in the
+// hash nearly every answer was the full list). A database that doesn't know p_lite yet: the call without it
+const noLite=new Set();
+async function rpcLite(fn,args){if(!noLite.has(fn))try{return await rpc(fn,{...args,p_lite:true})}catch(e){if(!/^404/.test(e.message))throw e;noLite.add(fn)}
+  return rpc(fn,args)}
 
 // Activity: every line goes 6 hours after its press (user asked). Checked by the line's age on every poll, so it also works
 // after a refresh or a closed / hidden page - a timer in the page started over each time. Nothing still runs after 6 hours
 // (a command fails after 20 min, a job after 3 hours)
 const LOG_KEEP=6*3600;
-async function poll(){
+// poll(): one at a time; asked for while one is on its way = another one right after it (that one started before your press)
+// cur: the database's mark of what this page has - sent back, so a phone's details come once, not again with every overlap
+let pollP=null,pollQ=null,pollFails=0,pollAll=false,cur=null;
+function poll(){if(!pollP)return pollP=pollRun().finally(()=>{pollP=null});
+  return pollQ||(pollQ=pollP.then(()=>{pollQ=null;return poll()}))}
+const cmdWaits=()=>batches.some(b=>b.pend||(now-b.at<120&&!b.job&&Object.keys(b.ids).some(c=>!b.res[c])));
+// phones (online, CPU / RAM / TEMP / LOAD, tabs): every 2 s, every second while a button you pressed waits for its phones,
+// 5 s on pages that don't show them. No connection: again after 0.7, 1.5, 3, then every 5 s
+const pollL=loop(()=>pollP||poll(),()=>!document.hidden&&!!cfg.pass,()=>pollFails?[700,1500,3000][pollFails-1]||5000:cmdWaits()?1000:stOpen||gsOpen||tlOpen?5000:2000);
+async function pollRun(){
+  if(!cfg.pass)return;
   try{
-    const r=await rpc("ugc_dash_poll",{p_since:since===null?null:iso(since-5),p_after_cmd:Math.floor(afterCmd)});
-    now=r.now;since=r.now;total=r.total;seen=r.seen||{};open=r.open||{};
+    const t0=performance.now(),all=pollAll||since===null;pollAll=false;
+    const r=await rpc("ugc_dash_poll",{p_since:all?null:iso(since-4),p_after_cmd:Math.floor(afterCmd),...(cur&&!all?{p_cur:cur}:{})});
+    setNow(r.now);since=r.now;cur=r.cur||null;total=r.total;seen=r.seen||{};open=r.open||{};
     for(const p of r.changed)phones.set(p.id,p);
     for(const id of [...phones.keys()]) if(!(id in seen)){phones.delete(id);sel.delete(id)}
+    holdsOver(t0);
     batches=batches.filter(b=>now-b.at<LOG_KEEP);
     const byId=new Map();for(const b of batches)for(const c in b.ids)byId.set(+c,b);
     for(const x of r.results){const b=byId.get(x.id);if(b&&!b.res[x.id])b.res[x.id]={ok:x.ok,out:x.out,at:x.at}}
@@ -892,8 +1089,8 @@ async function poll(){
     afterCmd=waiting.length?Math.min(...waiting)-1:r.last_cmd;
     for(const b of batches){const ids=Object.keys(b.ids);if(!b.told&&ids.length&&ids.every(c=>b.res[c])){b.told=1;
       if(document.hidden){const bad=ids.filter(c=>!b.res[c].ok).length;notify(`"${labelOf(b)}" finished`,`${ids.length-bad} ok, ${bad} failed`)}}}
-    pruneGone();setConn(true,"Connected");save();renderAll();
-  }catch(e){}
+    pruneGone();pollFails=0;setConn(true,"Connected");save();renderAll();
+  }catch(e){pollFails++;if(!phones.size)renderPhones()}
 }
 // Activity forgets a phone that is gone from the dashboard (removed after 5 min offline, replaced): its presses go too.
 // Only once both the phone list and the UgPhone list have loaded, so nothing is dropped while the page is starting
@@ -901,6 +1098,7 @@ let ugLoaded=false;
 function pruneGone(){if(since===null||!ugLoaded)return;
   const alive=k=>phones.has(k)||ug.devices.some(d=>d.id===k||"ug:"+d.id===k);
   batches=batches.filter(b=>{
+    if(b.pend)return true;
     if(b.job){for(const k of Object.keys(b.job.items))if(!alive(k))delete b.job.items[k];return Object.keys(b.job.items).length>0}
     for(const c of Object.keys(b.ids))if(!alive(b.ids[c])){delete b.ids[c];delete b.res[c]}
     return Object.keys(b.ids).length>0})}
@@ -908,17 +1106,23 @@ function pruneGone(){if(since===null||!ugLoaded)return;
 const isUg=id=>id.startsWith("ug:");
 function ugExtra(){return ug.devices.filter(d=>!d.phone).map(d=>({id:"ug:"+d.id,name:d.name||"UgPhone",ug:d,info:{}}))}
 const jobOn=j=>!!(j&&(j.status==="running"||j.status==="pending"));
-const isProc=p=>!!(open[p.id]||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||CJ_ACTIVE.includes((cjJob(p.id)||{}).status))));
+const cmdOn=p=>!!open[p.id]&&(isUg(p.id)||isOn(p.id));   // (an offline phone is OFFLINE, also while a command waits for it)
+const isProc=p=>!!(cmdOn(p)||(isUg(p.id)?jobOn(p.ug&&p.ug.job):(ugBusy(p)||CJ_ACTIVE.includes((cjJob(p.id)||{}).status))));
 // Farm colour of a phone (its tabs, from ugc_dash_overview every 5 s): green = every tab with an account is farming,
 // yellow = a tab is logging in / joining / loading / moving server, red = anything wrong (offline, stopped, locked,
 // logged out, frozen, no accounts) or a tab that hasn't been farming for 10+ min (however often it rejoined). Processing (a
 // set-up or a command running) is checked first and shows beige
-let fmRows=null,fmAt=0,fmNowS=0,fmH=null;const FM_STUCK=600;   // fmH: the answer's hash - sent back, so an unchanged answer is just {same, now}
-const fmNow=()=>fmNowS+(Date.now()-fmAt)/1000;
-function fmSet(d){const m=new Map();for(const x of d.rows||[]){if(!m.has(x.id))m.set(x.id,[]);m.get(x.id).push(x)}fmRows=m;fmAt=Date.now();fmNowS=d.now;fmH=d.h||null}
-async function fmLoad(){if(!cfg.pass||!connected||document.hidden||ovOpen)return;try{const d=await rpc("ugc_dash_overview",fmH?{p_hash:fmH}:{});
-  if(d.same){fmAt=Date.now();fmNowS=d.now;return}   // nothing changed: only the clock (poll redraws every 5 s anyway)
-  fmSet(d);renderPhones();renderSummary();renderPP()}catch(e){}}
+let fmRows=null,fmH=null;const FM_STUCK=600;   // fmH: the answer's hash - sent back, so an unchanged answer is just {same, now}
+let ovData=null,ovDrawn=0;   // (the same answer, as the Account Farm Overview page shows it)
+function fmSet(d){const m=new Map();for(const x of d.rows||[]){if(!m.has(x.id))m.set(x.id,[]);m.get(x.id).push(x)}fmRows=m;fmH=d.h||null;ovData=d}
+async function fmLoad(){const h=fmRows?fmH:null;let d;
+  try{d=await rpcLite("ugc_dash_overview",h?{p_hash:h}:{})}
+  catch(e){if(ovOpen&&!ovData)patch($("ovList"),`<div class="stempty">Couldn't load the overview - ${esc(e.message)}</div>`);return}
+  if(h!==(fmRows?fmH:null))return;   // (the connection was changed meanwhile)
+  if(d.same){ovData.now=d.now;if(d.seen)for(const x of ovData.rows||[])x.seen=d.seen[x.id]??x.seen;   // nothing changed: only the clock (the ages shown: redrawn every 5 s)
+    if(ovOpen){if(Date.now()-ovDrawn>=5000)ovDraw();else ovStamp()}return}
+  fmSet(d);if(ovOpen)ovDraw();else{renderPhones();renderSummary();renderPP()}}
+const fmL=loop(fmLoad,seenPage,()=>onMain()||ppId||ovOpen?2000:5000);
 function farmOf(p){
   if(isUg(p.id))return["bad",p.ug&&p.ug.expired?"EXPIRED":"NOT SET UP",""];
   if(isExp(p.id))return["bad","EXPIRED",""];
@@ -930,7 +1134,7 @@ function farmOf(p){
   //  30 min instead of 10: they join one at a time. A tab whose turn to get Delta's key hasn't come yet isn't stuck)
   let bad="",join=0,mv=0;const tip=[],st=rows.map(ovState),lim=st.filter(s=>s[0]==="farm").length*2>rows.length?FM_STUCK*3:FM_STUCK;
   for(const [i,x] of rows.entries()){const s=st[i];let g=s[0],l=s[2];
-    if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&fmNow()-t>lim&&!/^waiting for the script - Delta's key/.test(x.note||"")){g="stuck";l="Stuck - "+(s[0]==="move"?"moving server":"not farming")+" for "+Math.floor((fmNow()-t)/60)+" min ("+l+")";bad=bad||"STUCK"}else if(g==="move")mv++;else join++}
+    if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&clock()-t>lim&&!/^waiting for the script - Delta's key/.test(x.note||"")){g="stuck";l="Stuck - "+(s[0]==="move"?"moving server":"not farming")+" for "+Math.floor((clock()-t)/60)+" min ("+l+")";bad=bad||"STUCK"}else if(g==="move")mv++;else join++}
     else if(g!=="farm")bad=(bad!=="STUCK"&&bad)||(g==="locked"?"LOCKED":l==="Stopped"?"STOPPED":l==="No account"?"NO ACCOUNT":g==="off"?"OFFLINE":l.toUpperCase());
     tip.push("Tab "+x.tab+(x.user?" ("+x.user+")":"")+": "+l+(s[3]?" - "+s[3]:""))}
   return bad?["bad",bad,tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:mv?["join","MOVING SERVER",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
@@ -940,7 +1144,7 @@ function planOf(p){const d=isUg(p.id)?p.ug:ugOf(p),n=String((d&&d.plan)||"").toU
   const r=+p.plan_ram||0,c=+p.plan_cores||0;return r===16&&c===8?"SVIP":r===4&&c===3?"GVIP":r===3&&c===3?"UVIP":r===8&&c===8?"MVIP":""}
 function list(){return [...phones.values(),...ugExtra()].filter(p=>(!planF||planOf(p)===planF)&&(filter==="all"||phaseOf(p)===filter)&&
   (!query||String(p.name).toLowerCase().includes(query)||p.id.toLowerCase().includes(query)||String(p.info?.model||"").toLowerCase().includes(query)||(!isUg(p.id)&&String((profOf(p)||{}).name||"").toLowerCase().includes(query))))
-  .sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}))}
+  .sort((a,b)=>byName(String(a.name),String(b.name)))}
 
 function cardHTML(p){if(isUg(p.id))return `<div class="pt"><input type="checkbox" class="chk" data-sel="${esc(p.id)}" aria-label="Select ${esc(p.name)}">
   <span class="dot"></span><span class="nm"></span><button class="pen" data-edit="${esc(p.id)}" title="Remove from list" aria-label="Edit ${esc(p.name)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/><path d="M14.5 5.5l3 3"/></svg></button><span class="badge"></span></div>
@@ -954,18 +1158,18 @@ function cardHTML(p){if(isUg(p.id))return `<div class="pt"><input type="checkbox
 const io=new IntersectionObserver(es=>{let add=false;for(const e of es){const id=e.target.dataset.n;if(id.startsWith("ug:"))continue;if(e.isIntersecting){if(!vis.has(id))add=true;vis.add(id)}else vis.delete(id)}
   if(add){clearTimeout(visT);visT=setTimeout(watchThumbs,120)}},{root:null,threshold:.15});   // (a card that comes into view - first load, next page, scrolling - asks for its picture at once, not at the next 5 s round)
 let visT=null;
-function renderPhones(){
+function renderPhones(){if(!onMain())return;   // (another page is open: drawn when it closes)
   const el=$("plist"),all=list(),pages=Math.max(1,Math.ceil(all.length/PAGE));
   // the page you were on (1/3, 2/3...) is kept over a refresh: only moved back once both phone lists have loaded
   if(page>=pages&&ugLoaded&&since!==null)page=pages-1;
   if(ugLoaded&&since!==null)store.set("page",page);
   const show=all.slice(Math.min(page,pages-1)*PAGE,Math.min(page,pages-1)*PAGE+PAGE);
   const n=phones.size+ugExtra().length;   // phones shown up to this page, of the ones that match (page 1 of 11: "10 of 11")
-  $("shownTxt").textContent=n?`${Math.min(page,pages-1)*PAGE+show.length} of ${all.length}`+(all.length!==n?` (${n} in all)`:""):"";
-  $("pageTxt").textContent=`${Math.min(page,pages-1)+1} / ${pages}`;$("prev").disabled=page===0;$("next").disabled=page>=pages-1;
+  fx.text($("shownTxt"),n?`${Math.min(page,pages-1)*PAGE+show.length} of ${all.length}`+(all.length!==n?` (${n} in all)`:""):"");
+  fx.text($("pageTxt"),`${Math.min(page,pages-1)+1} / ${pages}`);$("prev").disabled=page===0;$("next").disabled=page>=pages-1;
   if(!show.length){for(const c of [...el.querySelectorAll(".ph")]){io.unobserve(c);c.remove()}vis.clear();
     if(!el.querySelector(".empty"))el.insertAdjacentHTML("beforeend",'<div class="empty"></div>');
-    el.querySelector(".empty").textContent=!cfg.pass?"Open Settings (gear icon) and enter your dashboard password to connect.":!connected?"Connecting...":!n?"No phones yet. New UgPhones appear here once the UgPhone helper is running.":"No phones match.";return}
+    fx.text(el.querySelector(".empty"),!cfg.pass?"Open Settings (gear icon) and enter your dashboard password to connect.":!connected?"Connecting...":!n?"No phones yet. New UgPhones appear here once the UgPhone helper is running.":"No phones match.");return}
   el.querySelector(".empty")?.remove();
   const keep=new Set(show.map(p=>p.id));
   for(const c of [...el.children]) if(!keep.has(c.dataset.n)){io.unobserve(c);vis.delete(c.dataset.n);c.remove()}
@@ -975,40 +1179,37 @@ function renderPhones(){
     if(el.children[i]!==c)el.insertBefore(c,el.children[i]||null);
     c.classList.toggle("sel",sel.has(p.id));c.querySelector(".chk").checked=sel.has(p.id);
     expTag(c,isExp(p.id));
-    if(isUg(p.id)&&p.ug.expired){c.querySelector(".pt .dot").className="dot";c.querySelector(".nm").textContent=p.name;
-      const b=c.querySelector(".pt .badge");b.className="badge off";b.textContent="OFFLINE";
-      c.querySelector(".ns").textContent="";c.querySelector(".ns").classList.remove("cap");c.querySelector(".screen img").hidden=true;
-      c.querySelector(".meta").textContent="UgPhone · expired - renew it on UgPhone";return}
+    if(isUg(p.id)&&p.ug.expired){fx.cls(c.querySelector(".pt .dot"),"dot");fx.text(c.querySelector(".nm"),p.name);
+      const b=c.querySelector(".pt .badge");fx.cls(b,"badge off");fx.text(b,"OFFLINE");
+      fx.text(c.querySelector(".ns"),"");c.querySelector(".ns").classList.remove("cap");c.querySelector(".screen img").hidden=true;
+      fx.text(c.querySelector(".meta"),"UgPhone · expired - renew it on UgPhone");return}
     if(isUg(p.id)){const j=p.ug.job,st=j&&(j.status==="running"||j.status==="pending")?"busy":j&&j.status==="fail"?"fail":"new";
-      c.querySelector(".pt .dot").className="dot"+(st==="busy"?" proc":"");c.querySelector(".nm").textContent=p.name;
-      const b=c.querySelector(".pt .badge");b.className="badge"+(st==="busy"?" proc":st==="fail"?" bad":" off");b.textContent=st==="busy"?(j.status==="pending"?"WAITING":"SETTING UP"):st==="fail"?"FAILED":"NEW";
-      c.querySelector(".ns").textContent=st==="new"?"Not set up yet - tick it and press Auto Set Up":(j.step||"Waiting for the UgPhone helper");
+      fx.cls(c.querySelector(".pt .dot"),"dot"+(st==="busy"?" proc":""));fx.text(c.querySelector(".nm"),p.name);
+      const b=c.querySelector(".pt .badge");fx.cls(b,"badge"+(st==="busy"?" proc":st==="fail"?" bad":" off"));fx.text(b,st==="busy"?(j.status==="pending"?"WAITING":"SETTING UP"):st==="fail"?"FAILED":"NEW");
+      fx.text(c.querySelector(".ns"),st==="new"?"Not set up yet - tick it and press Auto Set Up":(j.step||"Waiting for the UgPhone helper"));
       const im=c.querySelector(".screen img"),sh=st==="fail"&&j.shot;c.querySelector(".ns").classList.toggle("cap",!!sh);im.hidden=!sh;if(sh&&im.src!==sh)im.src=sh;
       im.title=sh?j.step:"";
-      c.querySelector(".meta").textContent="UgPhone · not set up"+(j?" · "+ago(j.at):"");return}
-    const on=isOn(p.id),inf=p.info||{},busy=open[p.id]||ugBusy(p);
+      fx.text(c.querySelector(".meta"),"UgPhone · not set up"+(j?" · "+ago(j.at):""));return}
+    const on=isOn(p.id),inf=p.info||{},busy=cmdOn(p)||ugBusy(p);
     const cj=cjJob(p.id),cjOn=cj&&CJ_ACTIVE.includes(cj.status);
     const fs=farmOf(p),cjBad=cj&&cj.status==="fail"&&cj.at>cjNow()-600,FC={farm:" on",join:" wait",bad:""},FB={farm:" ok",join:" warn",bad:" bad"};
-    c.querySelector(".pt .dot").className="dot"+(busy||cjOn?" proc":cjBad?"":FC[fs[0]]);
-    c.querySelector(".nm").textContent=p.name||p.id;
-    const b=c.querySelector(".pt .badge");b.className="badge"+(busy||cjOn?" proc":cjBad?" bad":FB[fs[0]]);
-    b.textContent=ugBusy(p)?"SETTING UP":cjOn?"SETTING UP CLONES":busy?"PROCESSING":cjBad?"CLONES FAILED":fs[1];b.title=busy||cjOn||cjBad?"":fs[2];
-    c.querySelector(".nm").title=`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`;
+    fx.cls(c.querySelector(".pt .dot"),"dot"+(busy||cjOn?" proc":cjBad?"":FC[fs[0]]));
+    fx.text(c.querySelector(".nm"),p.name||p.id);
+    const b=c.querySelector(".pt .badge");fx.cls(b,"badge"+(busy||cjOn?" proc":cjBad?" bad":FB[fs[0]]));
+    fx.text(b,ugBusy(p)?"SETTING UP":cjOn?"SETTING UP CLONES":busy?"PROCESSING":cjBad?"CLONES FAILED":fs[1]);fx.attr(b,"title",busy||cjOn||cjBad?"":fs[2]);
+    fx.attr(c.querySelector(".nm"),"title",`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`);
     {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
-     {const pr=profOf(p),cm=c.querySelector(".cmodel");cm.textContent=pr?pr.name:"No profile";cm.title=(pr?"Profile: "+pr.name:"No profile yet - put it on one in Profiles -> CHOOSE PHONES")+"\n"+(inf.model||"")}
-     cs.querySelector("span").textContent=isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones";
-     cs.querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad"
-     const sy=c.querySelector(".csys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
-     {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
-     sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-     {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?esc(inf.temp_c)+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null)}
+     {const pr=profOf(p),cm=c.querySelector(".cmodel");fx.text(cm,pr?pr.name:"No profile");fx.attr(cm,"title",(pr?"Profile: "+pr.name:"No profile yet - put it on one in Profiles -> CHOOSE PHONES")+"\n"+(inf.model||""))}
+     fx.text(cs.querySelector("span"),isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones");
+     fx.cls(cs.querySelector("i"),!tot||!on?"":act>=tot?"ok":act>0?"part":"bad");
+     renderSys(c.querySelector(".csys"),p,on)}
     {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&!cjHid[cj.phone+":"+cj.at]&&(cjOn||cj.at>cjNow()-(cj.status==="done"?20:600));
      if(showCap&&!cap){cap=document.createElement("div");cap.className="ns cap cjcap";cap.title="Click to hide";cap.style.cursor="pointer";cap.onclick=e=>{e.stopPropagation();const j=cjJob(p.id);if(j&&!CJ_ACTIVE.includes(j.status))cjHid[j.phone+":"+j.at]=1;cap.hidden=true};sc.appendChild(cap)}
-     if(cap){cap.hidden=!showCap;if(showCap)cap.textContent=(cj.status==="done"?"Clones done - ":cj.status==="fail"?"Clones failed - ":"")+cj.note}}
+     if(cap){cap.hidden=!showCap;if(showCap)fx.text(cap,(cj.status==="done"?"Clones done - ":cj.status==="fail"?"Clones failed - ":"")+cj.note)}}
     const s=c.querySelector(".screen"),f=frames.get(p.id),img=s.querySelector("img");
     if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;
-      img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
-    else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=isExp(p.id)?"":ugBusy(p)?ugJob(p).step:isRepl(p)?"New device - tick it and press Auto Set Up":!on?offTxt(p.id):inf.screen_tool===false?"Update this phone to see its screen":"Loading screen..."}
+      img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}s.classList.add("has");fx.text(s.querySelector(".age"),ago(f.at))}
+    else{s.classList.remove("has");img.hidden=true;fx.text(s.querySelector(".ns"),isExp(p.id)?"":ugBusy(p)?ugJob(p).step:isRepl(p)?"New device - tick it and press Auto Set Up":!on?offTxt(p.id):inf.screen_tool===false?"Update this phone to see its screen":"Loading screen...")}
   });
 }
 function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector(".exp");
@@ -1016,8 +1217,9 @@ function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector
 function renderTarget(){}
 // the numbers count the same cards the filter buttons show: a phone that is linked to a UgPhone card is one phone (its
 // UgPhone set-up job and its commands are not counted twice), a NEW UgPhone card counts as offline
-function renderSummary(){const all=[...phones.values(),...ugExtra()],n={farm:0,join:0,bad:0,proc:0};for(const p of all)n[phaseOf(p)]++;
-  $("nTot").textContent=all.length;$("nFarm").textContent=n.farm;$("nJoin").textContent=n.join;$("nBad").textContent=n.bad;$("nProc").textContent=n.proc}
+function renderSummary(){if(!onMain())return;const all=[...phones.values(),...ugExtra()].filter(p=>!planF||planOf(p)===planF),n={farm:0,join:0,bad:0,proc:0};for(const p of all)n[phaseOf(p)]++;
+  if(!fmRows){for(const id of ["nFarm","nJoin","nBad","nProc"])fx.text($(id),"-");fx.text($("nTot"),since===null&&!snapAt?"-":all.length);return}   // (not known yet: no guess)
+  fx.text($("nTot"),all.length);fx.text($("nFarm"),n.farm);fx.text($("nJoin"),n.join);fx.text($("nBad"),n.bad);fx.text($("nProc"),n.proc)}
 const CMD_LABEL={"reboot":"Restart phone","setup":"Auto Set Up","clones-signin":"Log In Accounts","clones-logout":"Log Out Accounts","clones-restart":"Restart Tabs","clones-rejoin":"Restart Tabs (rejoin only)","clones-leave":"Stop (leave game)","farm-ack on":"Start","farm-ack off":"Stop (stay in game)"};
 const labelOf=b=>b.label||CMD_LABEL[b.cmd]||(/^clones-signin \d+$/.test(b.cmd||"")?"Log In (clone "+b.cmd.split(" ")[1]+")":"Custom command");
 // a button that starts a set-up job (Auto Set Up through the UgPhone website, Set Up Clones) or just reports (Cancel): its
@@ -1032,15 +1234,17 @@ function jobRes(b){const out={},age=Math.floor(now||Date.now()/1000)-b.at;for(co
     else if(st==="wait"&&age>10800){st="bad";note="Stuck - still not done after 3 hours"}
     out[k]={st,note}}return out}
 function addJob(label,type,items,text){batches.unshift({cmd:"",label,at:Math.floor(now||Date.now()/1000),ids:{},res:{},job:{type,items,text:text||""}});save();renderLog()}
-function renderLog(){
+let logN=0;
+function renderLog(){if(!onMain())return;
   const el=$("log");
-  if(!batches.length){el.innerHTML='<div class="empty">The buttons you press on this page show up here with their result.</div>';return}
+  if(!batches.length){patch(el,'<div class="empty">The buttons you press on this page show up here with their result.</div>');return}
   const BW='<span class="badge proc">PROCESSING</span>',BB=ok=>'<span class="badge bad">'+(ok?"SOME FAILED":"FAILED")+'</span>',BO='<span class="badge">OK</span>';
-  el.innerHTML=batches.map((b,i)=>{
-    const lab=`<span class="lb">(${esc(labelOf(b))})</span>`;
+  patch(el,batches.map((b,i)=>{
+    const lab=`<span class="lb">(${esc(labelOf(b))})</span>`,ev=`<div class="ev" data-key="${b.k||(b.k=Date.now().toString(36)+"."+ ++logN)}">`;
+    if(b.pend)return `${ev}<div class="h">${BW}<b>${b.pend.length===1?esc(pname(b.pend[0])):b.pend.length+" phones"} ${lab}</b><span class="note">sending...</span></div></div>`;
     if(b.job){const res=jobRes(b),ks=Object.keys(res),wait=ks.filter(k=>res[k].st==="wait").length,bad=ks.filter(k=>res[k].st==="bad").length,ok=ks.length-wait-bad;
       const one=ks.length===1,step=b.job.text||(one?res[ks[0]].note:"");
-      return `<div class="ev"><div class="h">${wait?BW:bad?BB(ok):BO}<b>${one?esc(b.job.items[ks[0]]):ks.length+" phones"} ${lab}</b><span class="step" title="${esc(step)}">${esc(step)}</span><span class="note">${esc(ago(b.at))}</span>
+      return `${ev}<div class="h">${wait?BW:bad?BB(ok):BO}<b>${one?esc(b.job.items[ks[0]]):ks.length+" phones"} ${lab}</b><span class="step" title="${esc(step)}">${esc(step)}</span><span class="note">${esc(ago(b.at))}</span>
       ${one?"":`<span class="cnt">${ok} ok · ${bad} failed · ${wait} working</span>`}</div></div>`}
     const ids=Object.keys(b.ids),done=ids.filter(c=>b.res[c]),bad=done.filter(c=>!b.res[c].ok).length,ok=done.length-bad,wait=ids.length-done.length;
     const st=wait?BW:bad?BB(ok):BO;
@@ -1049,24 +1253,29 @@ function renderLog(){
     if(b.open&&one){body=r&&r.out?`<pre>${esc(r.out)}</pre>`:'<p class="note" style="margin:8px 0 0">'+(r?"No output.":"Waiting for the phone...")+"</p>"}
     else if(b.open){const rows=[...ids].sort((x,y)=>(b.res[x]?(b.res[x].ok?2:0):1)-(b.res[y]?(b.res[y].ok?2:0):1)).slice(0,100);
       body='<div class="res">'+rows.map(c=>{const x=b.res[c];return `<div><div class="rn">${x?(x.ok?BO:'<span class="badge bad">FAILED</span>'):'<span class="badge warn">WAITING</span>'}${esc(pname(b.ids[c]))}</div>${x&&x.out?`<pre>${esc(x.out)}</pre>`:""}</div>`}).join("")+(ids.length>100?`<p class="note">...and ${ids.length-100} more</p>`:"")+"</div>"}
-    return `<div class="ev"><div class="h">${st}<b>${one?esc(pname(b.ids[ids[0]])):ids.length+" phones"} ${lab}</b><span class="c" title="${esc(b.cmd)}">${custom?esc(b.cmd):""}</span><span class="note">${esc(ago(b.at))}</span>
+    return `${ev}<div class="h">${st}<b>${one?esc(pname(b.ids[ids[0]])):ids.length+" phones"} ${lab}</b><span class="c" title="${esc(b.cmd)}">${custom?esc(b.cmd):""}</span><span class="note">${esc(ago(b.at))}</span>
       <button class="chev${b.open?" open":""}" data-b="${i}" aria-expanded="${!!b.open}" aria-label="${b.open?"Hide":"Show"} the output"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
-      ${one?"":`<span class="cnt">${ok} ok · ${bad} failed · ${wait} waiting</span>`}</div>${body}</div>`}).join("");
+      ${one?"":`<span class="cnt">${ok} ok · ${bad} failed · ${wait} waiting</span>`}</div>${body}</div>`}).join(""));
 }
-function renderAll(){renderPhones();renderTarget();renderSummary();renderLog();renderPP()}
+function renderAll(){renderPhones();renderTarget();renderSummary();renderLog();renderPP();if(prOpen)prSum()}
 
 async function send(cmd,ids,label,quiet){
   if(!ids.length){toast("Tick at least one phone first");return}
+  // (the press shows at once: its Activity line and PROCESSING on the cards. If the database says no, both go again)
+  const b=quiet?null:{cmd,label:label||"",at:Math.floor(now||Date.now()/1000),ids:{},res:{},open:false,pend:[...ids]},oh={end:0};
+  if(b)batches.unshift(b);for(const id of ids){openHold.set(id,oh);open[id]=open[id]||1}
+  renderAll();
+  const drop=()=>{if(b)batches=batches.filter(x=>x!==b);for(const id of ids)if(openHold.get(id)===oh){openHold.delete(id);delete open[id]}renderAll();poll()};
   try{const r=await rpc("ugc_dash_send",{p_ids:ids,p_cmd:cmd});const map={};for(const x of r)map[x.id]=x.phone;
-    if(!r.length){toast("Those phones are gone");return}
-    let b=null;if(!quiet){b={cmd,label:label||"",at:Math.floor(now||Date.now()/1000),ids:map,res:{},open:false};batches.unshift(b);
-      afterCmd=Math.min(afterCmd,Math.min(...r.map(x=>x.id))-1);save();renderLog()}
-    toast(`Sent to ${r.length} phone${r.length>1?"s":""} - phones pick it up within a few seconds`);setTimeout(poll,1500);return b||true}
-  catch(e){toast("Couldn't send - "+e.message)}
+    if(!r.length){drop();toast("Those phones are gone");return}
+    oh.end=performance.now();
+    if(b){b.ids=map;delete b.pend;afterCmd=Math.min(afterCmd,Math.min(...r.map(x=>x.id))-1);save();renderLog()}
+    toast(`Sent to ${r.length} phone${r.length>1?"s":""} - phones pick it up within a few seconds`);pollL.go();return b||true}
+  catch(e){drop();toast("Couldn't send - "+e.message)}
 }
 // a command's answers: waits until every phone answered (or ms passed); -> {cmdId: {ok, out}} (missing = no answer)
 async function sendWait(cmd,ids,label,ms){const b=await send(cmd,ids,label);if(!b||b===true)return null;const t0=Date.now();
-  while(Date.now()-t0<ms){await new Promise(r=>setTimeout(r,2000));await poll();if(Object.keys(b.ids).every(c=>b.res[c]))break}
+  while(Date.now()-t0<ms){await new Promise(r=>setTimeout(r,1000));await poll();if(Object.keys(b.ids).every(c=>b.res[c]))break}
   return b}
 // Stop asks first: stay in the game or leave it (null = backed out)
 function askStop(who){return new Promise(res=>{
@@ -1076,9 +1285,11 @@ function askStop(who){return new Promise(res=>{
   $("stNo").onclick=()=>done(null);$("stStay").onclick=()=>done("stay");$("stLeave").onclick=()=>done("leave");$("stStay").focus()})}
 // flip the Start / Stop switch of phones. logIt = pressed on the main page: it shows in Activity and the phone answers
 // when it has really switched (farm-ack); leave = also make every tab leave the game
-async function setFarm(ids,on,leave,logIt){const ok=[];
-  for(const id of ids){try{await rpc("ugc_dash_farm",{p_phone:id,p_on:on});const p=phones.get(id);if(p){p.farm=on;p.bg_off=!on}ok.push(id)}
-    catch(e){toast(`Couldn't change ${pname(id)} - `+e.message)}}
+async function setFarm(ids,on,leave,logIt){const done=new Set(),hs=new Map(ids.map(id=>[id,[hold(id,"farm",on),hold(id,"bg_off",!on)]]));renderAll();   // (shows at once)
+  await each(ids,6,async id=>{const [a,b]=hs.get(id);
+    try{await rpc("ugc_dash_farm",{p_phone:id,p_on:on});a.ok();b.ok();done.add(id)}
+    catch(e){a.undo();b.undo();renderAll();toast(`Couldn't change ${pname(id)} - `+e.message)}});
+  const ok=ids.filter(id=>done.has(id));fmL.go();
   if(!ok.length)return false;
   if(!on&&leave)await send("clones-leave",ok,"Stop (leave game)",!logIt);
   else if(logIt)await send("farm-ack "+(on?"on":"off"),ok,on?"Start":"Stop (stay in game)");
@@ -1087,31 +1298,32 @@ function ask(text,yes="Yes"){return new Promise(res=>{$("cfTxt").textContent=tex
   const done=v=>{$("confirm").classList.remove("show");$("cfYes").onclick=$("cfNo").onclick=null;res(v)};
   $("cfYes").onclick=()=>done(true);$("cfNo").onclick=()=>done(false);$("cfYes").focus()})}
 // profiles: the game link, CPU per tab, executor folder and scripts live in a profile; every phone is on one
-let profiles=[];
+let profiles=[],profLoaded=false;
 const NT=15;   // tabs (clones) per phone
 const defProf=()=>profiles.find(x=>x.is_default)||profiles[0]||null;
 // tabs on / off: the profile says which tabs are off; a phone's own switch (tabs_over) wins over it
 const tabOwn=(p,k)=>!!(p&&p.tabs_over&&Object.prototype.hasOwnProperty.call(p.tabs_over,k));
 const tabOn=(p,k)=>{if(tabOwn(p,k))return !!p.tabs_over[k];const pr=profOf(p);return !(pr&&(pr.tabs_off||[]).includes(k))};
 const tabsOnN=p=>{let n=0;for(let k=1;k<=NT;k++)if(tabOn(p,k))n++;return n};
-const profOf=p=>(p&&p.profile!=null&&profiles.find(x=>x.id===p.profile))||null;   // null = no profile yet (new phones start without one)
+const profOf=p=>(p&&p.profile!=null&&(profiles.length?profiles:snapProf).find(x=>x.id===p.profile))||null;   // null = no profile yet (new phones start without one)
 const noProf=ids=>ids.filter(id=>phones.has(id)&&!profOf(phones.get(id)));
 // t = the 30 s timer: it sends the hash of the list it has and gets {same:true} when nothing changed (every other call: the full list)
 let prHash="";   // (null = the database has no p_hash yet - full lists only)
 async function loadProfiles(t){const h=t&&profiles.length&&prHash!=null?prHash:null;
   try{let r=await rpc("ugc_dash_profiles",h==null?{}:{p_hash:h});if(h!=null){if(r&&r.same)return;prHash=r&&r.h||"";r=r&&r.data}
-    profiles=r||[];renderProfiles();renderPhones();renderPP()}catch(e){if(h!=null&&/^404/.test(e.message))prHash=null}}
+    profiles=r||[];profLoaded=true;renderProfiles();renderPhones();renderPP()}catch(e){if(h!=null&&/^404/.test(e.message))prHash=null}}
+const profL=loop(async()=>{if(!prDirty)await loadProfiles(1)},seenPage,()=>prOpen?10000:30000);
 // a phone with no profile yet can't Start or Set Up Clones: it is pointed to Profiles -> CHOOSE PHONES (false = stop)
 function profReady(ids){const np=noProf(ids);if(!np.length)return true;
   toast(`${np.length===1?pname(np[0])+" has":plural(np.length,"phone")+" have"} no profile yet - put ${np.length===1?"it":"them"} on a profile first (Profiles -> CHOOSE PHONES)`);return false}
 // Start needs a game link in the phone's profile: the first profile without one is opened (false = don't start)
-async function gameReady(ids){try{await loadProfiles()}catch(e){}   // (fresh: the link may have been changed on another computer)
+async function gameReady(ids,fresh){try{await(fresh||loadProfiles())}catch(e){}   // (fresh: the link may have been changed on another computer)
   if(!profReady(ids))return false;
   const bad=ids.map(id=>profOf(phones.get(id))).find(pr=>pr&&!pr.game_url);if(!bad)return true;
   await loadProfiles();const b2=profiles.find(x=>x.id===bad.id);if(b2&&b2.game_url)return true;
   toast(`Profile "${bad.name}" has no game link yet - paste it there first`);openProfiles(bad.id);setTimeout(()=>$("prGame").focus(),80);return false}
 const placeOf=u=>{const m=/(?:games\/|placeId=)(\d{3,})/i.exec(u||"");return m?m[1]:""};
-function openSettings(){$("setUrl").value=cfg.url;$("setKey").value=cfg.key;$("setPass").value=cfg.pass;$("settings").classList.add("show");$(cfg.pass?"setUrl":"setPass").focus()}
+function openSettings(){if($("settings").classList.contains("show"))return;$("setUrl").value=cfg.url;$("setKey").value=cfg.key;$("setPass").value=cfg.pass;$("settings").classList.add("show");$(cfg.pass?"setUrl":"setPass").focus()}
 
 /* screens: small previews for phones on screen, fast frames for the one opened in the live view */
 let thumbSince=null,lastVis="";
@@ -1121,7 +1333,7 @@ async function watchThumbs(){
   const ids=[...new Set([...vis,...(ppId?[ppId]:[])])].filter(isOn);if(!ids.length)return;
   const key=ids.sort().join(",");const fresh=key!==lastVis;lastVis=key;
   thumbBusy=true;
-  try{const r=await rpc("ugc_dash_watch",{p_thumbs:ids,p_since:fresh||!thumbSince?null:iso(thumbSince-3)});
+  try{const r=await rpc("ugc_dash_watch",{p_thumbs:ids,p_since:!fresh&&thumbSince?iso(thumbSince-3):ids.every(id=>frames.get(id)?.at)?iso(Math.min(...ids.map(id=>frames.get(id).at))):null});
     thumbSince=r.now;let ch=false;for(const f of r.frames){const o=frames.get(f.id);if(!o||o.img!==f.img||o.at!==f.at){frames.set(f.id,f);ch=true}}
     if(ch){renderPhones();renderPP();thumbSave()}
     // a phone on screen has no picture yet (it sends one at its next report, 5 - 30 s): look again in 3 s, not 10
@@ -1132,7 +1344,7 @@ let liveSince=null,liveT=null;
 async function watchLive(){
   clearTimeout(liveT);if(!liveId)return;
   try{const r=await rpc("ugc_dash_watch",{p_thumbs:[],p_live:liveId,p_since:liveSince?iso(liveSince-1):null});
-    now=r.now;const f=r.frames.find(x=>x.id===liveId);
+    setNow(r.now);const f=r.frames.find(x=>x.id===liveId);
     if(f&&(!liveSince||f.at>=liveSince-1)){frames.set(f.id,f);$("lvImg").src="data:image/jpeg;base64,"+f.img;$("lvImg").hidden=false;$("lvMsg").hidden=true;
       if(f.w&&f.h)document.querySelector(".lscreen").style.aspectRatio=f.w+"/"+f.h}
     liveSince=liveSince||r.now;const lf=frames.get(liveId);
@@ -1158,11 +1370,12 @@ async function cjLoad(){let r;try{r=await rpc("ugc_clones_list",cjH?{p_hash:cjH}
   for(const j of cjState.jobs){const k=j.phone,prev=cjKnown[k];
     if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail")){const p=phones.get(k);notify(j.status==="done"?"Set Up Clones done":"Set Up Clones failed",(p?p.name:k)+": "+j.note)}
     cjKnown[k]=j.status}return true}
-async function ugLoad(){if(!cfg.pass)return;const cjc=await cjLoad();let r;try{r=await rpc("ugc_ug_list",ugH?{p_hash:ugH}:{})}catch(e){return}
-  if(r.same){ug.now=r.now;if(!cjc)return}else{ug=r;ugH=r.h||null;ugLoaded=true}   // both unchanged: nothing to redraw
+async function ugLoad(){if(!cfg.pass)return;const cjc=await cjLoad();let r;try{r=await rpcLite("ugc_ug_list",ugH?{p_hash:ugH}:{})}catch(e){return}
+  if(r.same){ug.now=r.now;if(r.helper_seen)ug.helper_seen=r.helper_seen;if(!cjc)return}else{ug=r;ugH=r.h||null;ugLoaded=true}   // both unchanged: nothing to redraw
   for(const d of ug.devices){const j=d.job;if(!j)continue;const prev=ugKnown[j.id];
     if(prev&&prev!==j.status&&(j.status==="done"||j.status==="fail"))notify(j.status==="done"?"Auto Set Up done":"Auto Set Up failed",(d.name||d.id)+": "+(j.step||j.status));
     ugKnown[j.id]=j.status}
+  {const ks=Object.keys(ugKnown);for(const k of ks.slice(0,Math.max(0,ks.length-300)))delete ugKnown[k]}   // (the newest 300 jobs: it was kept forever)
   for(const id of [...sel]) if(isUg(id)&&!ugExtra().some(p=>p.id===id)) sel.delete(id);
   pruneGone();save();store.set("ug_known",ugKnown);renderPhones();renderSummary();renderLog()}
 $("autoBtn").onclick=async()=>{if(!sel.size){toast("Tick the new UgPhone cards (they say NEW) first");return}
@@ -1194,8 +1407,10 @@ $("cancelBtn").onclick=async()=>{if(!sel.size){toast("Tick at least one phone fi
   sel.clear();save();renderPhones()};
 $("startBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
-  if(!await gameReady(ids))return;
+  // (the profiles this page knows have their game link: ask right away, and check with the database meanwhile)
+  const known=ids.every(id=>(profOf(phones.get(id))||{}).game_url);if(!known&&!await gameReady(ids))return;const fresh=known&&loadProfiles();
   if(!await ask(`Start on ${ids.length} phone(s)?\nEvery logged-in clone joins the game and is kept in it.`,"Start"))return;
+  if(known&&!await gameReady(ids,fresh))return;
   if(await setFarm(ids,true,false,true)){sel.clear();save();renderAll()}};
 $("stopBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   if(!ids.length){toast(sel.size?"Those phones aren't set up yet":"Tick at least one phone first");return}
@@ -1266,7 +1481,7 @@ $("signBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
 
 // ---------- Profiles page ----------
 let prCur=null,prDirty=false,prOpen=false,prOff=new Set();   // prCur: a profile's id, or "new"; prOff: the tabs switched off in the editor
-function prTabsDraw(){$("prTabs").innerHTML=Array.from({length:NT},(_,i)=>i+1).map(k=>`<button type="button" data-pt="${k}" class="${prOff.has(k)?"off":""}" title="Tab ${k}: ${prOff.has(k)?"off":"on"}" aria-pressed="${!prOff.has(k)}">${k}</button>`).join("");
+function prTabsDraw(){patch($("prTabs"),Array.from({length:NT},(_,i)=>i+1).map(k=>`<button type="button" data-pt="${k}" class="${prOff.has(k)?"off":""}" title="Tab ${k}: ${prOff.has(k)?"off":"on"}" aria-pressed="${!prOff.has(k)}">${k}</button>`).join(""));
   $("prTabN").textContent=`${NT-prOff.size} of ${NT} on`+(prOff.size?` - off: ${[...prOff].sort((a,b)=>a-b).join(", ")}`:"")+". A tab that is off is closed and stays closed. A phone's own switch (on its page) wins over this."}
 const prTicked=()=>[...sel].filter(id=>!isUg(id));
 const gameName=u=>{const m=/\/games\/\d+\/([^/?#]+)/i.exec(u||"");let n="";if(m)try{n=decodeURIComponent(m[1]).replace(/-/g," ")}catch(e){n=m[1]}return n||(placeOf(u)?"game "+placeOf(u):"")};
@@ -1339,7 +1554,7 @@ function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id==
   $("prMkDef").disabled=!p||p.is_default;$("prCopy").disabled=!p;prSum()}
 // ---- the profile's summary: its phones and their accounts (counted by the database; only tabs that are on) ----
 let sumData={};   // { phone id: [accounts, farming, in the game - script not confirmed, need you, not in the game] }
-const prPhonesOf=pr=>[...phones.values()].filter(p=>!isUg(p.id)&&(profOf(p)||{}).id===pr.id).sort((a,b)=>String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+const prPhonesOf=pr=>[...phones.values()].filter(p=>!isUg(p.id)&&(profOf(p)||{}).id===pr.id).sort((a,b)=>byName(String(a.name),String(b.name)));
 // a phone that is offline can't be farming: its accounts count as "not in the game" (the ones that need you stay)
 const phSum=p=>{const c=sumData[p.id]||[0,0,0,0,0];return isOn(p.id)?c:[c[0],0,0,c[3],c[0]-c[3]]};
 let sumHash="";   // the hash of sumData: {same:true} back when nothing changed (null = the database has no p_hash yet)
@@ -1347,38 +1562,39 @@ async function loadSummary(){if(!prOpen)return;const h=sumHash;
   try{let r=await rpc("ugc_dash_summary",h==null?{}:{p_hash:h});if(h!=null){if(r&&r.same)return;sumHash=r&&r.h||"";r=r&&r.data}sumData=r||{}}
   catch(e){if(h!=null&&/^404/.test(e.message))sumHash=null;return}prSum()}
 function prSum(){const box=$("prSum"),list=$("prPhones");if(!prOpen)return;const pr=prCur==="new"?null:profiles.find(x=>x.id===prCur);
-  if(!pr){box.hidden=true;list.innerHTML="";return}
+  if(!pr){box.hidden=true;patch(list,"");return}
   const ps=prPhonesOf(pr),on=ps.filter(p=>isOn(p.id)).length,t=[0,0,0,0,0];for(const p of ps)phSum(p).forEach((v,i)=>t[i]+=v);
   box.hidden=false;
-  box.innerHTML=`<span class="sl">Phones</span><div class="sumt"><span><b>${ps.length}</b>total</span><span class="g"><b>${on}</b>online</span><span class="m"><b>${ps.length-on}</b>offline</span></div>
-    <span class="sl">Accounts</span><div class="sumt"><span><b>${t[0]}</b>total</span><span class="g" title="In the game and the script ran"><b>${t[1]}</b>farming</span>
-    <span class="y" title="In the game, but the script's signal is not there (yet)"><b>${t[2]}</b>in game, not confirmed</span>
-    <span class="m" title="Logged in or logged out, not in the game - also every account of a phone that is offline"><b>${t[4]}</b>not in game</span>
-    <span class="r" title="Log in failed, a pop-up, an account locked or banned by Roblox, or the script did not run after 3 rejoins"><b>${t[3]}</b>need you</span></div>
-    <span class="sn">Accounts on tabs that are on. A phone that is offline counts as not in the game.</span>`;
-  list.innerHTML=ps.map(p=>{const o=isOn(p.id),c=phSum(p),cs=(p.info||{}).clone_set;
+  if(box._pr!==pr.id){box._pr=pr.id;box.textContent="";box._h=null}   // (another profile: its numbers are not a change)
+  patch(box,`<span class="sl">Phones</span><div class="sumt"><span><b data-fl>${ps.length}</b>total</span><span class="g"><b data-fl>${on}</b>online</span><span class="m"><b data-fl>${ps.length-on}</b>offline</span></div>
+    <span class="sl">Accounts</span><div class="sumt"><span><b data-fl>${t[0]}</b>total</span><span class="g" title="In the game and the script ran"><b data-fl>${t[1]}</b>farming</span>
+    <span class="y" title="In the game, but the script's signal is not there (yet)"><b data-fl>${t[2]}</b>in game, not confirmed</span>
+    <span class="m" title="Logged in or logged out, not in the game - also every account of a phone that is offline"><b data-fl>${t[4]}</b>not in game</span>
+    <span class="r" title="Log in failed, a pop-up, an account locked or banned by Roblox, or the script did not run after 3 rejoins"><b data-fl>${t[3]}</b>need you</span></div>
+    <span class="sn">Accounts on tabs that are on. A phone that is offline counts as not in the game.</span>`);
+  patch(list,ps.map(p=>{const o=isOn(p.id),c=phSum(p),cs=(p.info||{}).clone_set;
     const warn=cs===undefined?"":!cs?"no clones yet - run Set Up Clones":cs!==pr.clone_release?`has the ${setName(cs)} clones - run Set Up Clones for ${setName(pr.clone_release)}`:"";
     const info=(o?(c[0]?`${c[1]} / ${c[0]} farming`+(c[2]?` · ${c[2]} not confirmed`:"")+(c[3]?` · ${c[3]} need you`:""):"no accounts saved"):"offline"+(c[0]?` · ${plural(c[0],"account")}`+(c[3]?` · ${c[3]} need you`:""):""))+(warn?` · <span class="w">${esc(warn)}</span>`:"");
-    return `<button type="button" data-ph="${esc(p.id)}" title="Open ${esc(p.name)}"><i class="d ${o?"on":""}"></i><span class="pn2">${esc(p.name)}</span><span class="pi">${info}</span><span class="badge ${p.farm?"":"off"}">${p.farm?"START":"STOP"}</span></button>`}).join("")}
+    return `<button type="button" data-key="${esc(p.id)}" data-ph="${esc(p.id)}" title="Open ${esc(p.name)}"><i class="d ${o?"on":""}"></i><span class="pn2">${esc(p.name)}</span><span class="pi">${info}</span><span class="badge ${p.farm?"":"off"}">${p.farm?"START":"STOP"}</span></button>`}).join(""))}
 // the profile the page opens on: the main one, unless no phone runs it - then the one most phones run
 const prStart=()=>{const d=defProf();return d&&d.phones>0?d:profiles.slice().sort((a,b)=>(b.phones||0)-(a.phones||0))[0]||d};
-function renderProfiles(){if(!prOpen)return;
+function renderProfiles(){if(!prOpen||!profLoaded)return;
   if(prCur!=="new"&&!profiles.some(x=>x.id===prCur))prCur=profiles.length?prStart().id:"new";
-  $("prList").innerHTML=profiles.map(p=>`<button type="button" data-pr="${p.id}" class="${p.id===prCur?"on":""}"><span class="pn"><span>${esc(p.name)}</span>${p.phones>0?'<span class="badge" title="'+plural(p.phones,"phone")+' run'+(p.phones===1?"s":"")+' this profile">RUNNING</span>':""}</span>
+  patch($("prList"),profiles.map(p=>`<button type="button" data-key="${p.id}" data-pr="${p.id}" class="${p.id===prCur?"on":""}"><span class="pn"><span>${esc(p.name)}</span>${p.phones>0?'<span class="badge" title="'+plural(p.phones,"phone")+' run'+(p.phones===1?"s":"")+' this profile">RUNNING</span>':""}</span>
     <span class="ps">${esc(gameName(p.game_url)||"no game link yet")}</span><span class="ps">${plural(p.phones,"phone")} · CPU ${p.cpu_pct?p.cpu_pct+"%":"no limit"}${p.ram_mb?" · RAM "+gbs(p.ram_mb):""} · ${plural(p.scripts,"script")} · ${NT-(p.tabs_off||[]).length}/${NT} tabs${" · "+psShort(p)}</span></button>`).join("")
-    +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':"");
+    +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':""));
   if(!prDirty)prFill();prSide()}
 async function prLeaveOk(){return !prDirty||await ask("This profile has changes that are not saved. Leave them?","Leave")}
 function openProfiles(id){if(ovOpen)closeOverview();if(ppId)closePhone();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();prOpen=true;if(id!=null)prCur=id;prDirty=false;
   history.replaceState(null,"","#profiles");document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
-  $("prpage").hidden=false;$("prpage").style.display="";window.scrollTo(0,0);renderProfiles();loadProfiles();loadSummary()}
+  $("prpage").hidden=false;$("prpage").style.display="";window.scrollTo(0,0);renderProfiles();profL.go();sumL.go()}
 function closeProfiles(){prOpen=false;prDirty=false;history.replaceState(null,"",location.pathname+location.search);
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("prpage").hidden=true;$("prpage").style.display="none";renderAll()}
 $("profBtn").onclick=$("openProfiles").onclick=()=>{if(!prOpen)openProfiles()};
-setInterval(()=>{if(prOpen&&!document.hidden&&connected)loadSummary()},5000);setInterval(()=>{if(prOpen)prSum()},5000);
+const sumL=loop(async()=>{await loadSummary();prSum()},()=>prOpen&&seenPage(),()=>2000);
 $("prPhones").addEventListener("click",async e=>{const b=e.target.closest("[data-ph]");if(!b||!await prLeaveOk())return;openPhone(b.dataset.ph)});
 $("prBack").onclick=async()=>{if(await prLeaveOk())closeProfiles()};
 // ---------- Tools page: account formatter + private servers -> username:link. Everything stays in this page only
@@ -1430,7 +1646,6 @@ $("tfCopy").onclick=()=>tlCopy("tfOut");$("tmCopy").onclick=()=>tlCopy("tmOut");
 $("tfClear").onclick=()=>{for(const id of ["tfIn","tfOut"])$(id).value="";tfRun()};
 $("tmClear").onclick=()=>{for(const id of ["tmLinks","tmAcc","tmOut"])$(id).value="";$("tmPer").value="";tmRun()};
 tlClear();window.addEventListener("pagehide",tlClear);   // (never kept by the browser: emptied on leave / refresh)
-if(location.hash==="#tools")setTimeout(()=>openTools(),700);
 // ---------- Bulk Accounts: many user:pass(:cookie) lines spread over the ticked phones' tabs that are on, in order (phone 1's
 // tabs that are on, then phone 2's ...). Only username:password is saved (the cookie is cut off here); passwords are never
 // shown, and everything is dropped when the window closes. Saving: per phone, then once more for accounts that were moving
@@ -1528,12 +1743,13 @@ $("bkYes").onclick=async()=>{const pl=bk.plan;if(!pl||bk.busy)return;const todo=
 // Phone lines use the categorical slots in a fixed order (dark-surface steps of the validated default palette); the total is
 // the text ink, thicker. Colour follows the phone (sorted by name), so a range change never repaints a phone
 const ST_COL=["#338ced","#e76624","#00a888","#d28e05","#e24d8b","#0aac23","#9887ef","#eb6263"];
-let stOpen=false,stDays=[1,3,7,30].includes(+store.get("st_days",7))?+store.get("st_days",7):7,stData=null,stTimer=null,stHover=null,stHash=null,stBusy=false;
+let stOpen=false,stDays=[1,3,7,30].includes(+store.get("st_days",7))?+store.get("st_days",7):7,stData=null,stHover=null,stHash=null,stBusy=false;
 function openStats(){if(ovOpen)closeOverview();if(ppId)closePhone();if(gsOpen)closeGstats();if(prOpen)closeProfiles();if(tlOpen)closeTools();stOpen=true;history.replaceState(null,"","#stats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
-  $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stHash=null;if(stData)stDraw();stLoad();clearInterval(stTimer);stTimer=setInterval(()=>{if(stOpen&&!document.hidden&&connected)stLoad()},5000)}
-function closeStats(){stOpen=false;clearInterval(stTimer);history.replaceState(null,"",location.pathname+location.search);
+  $("stpage").hidden=false;$("stpage").style.display="";window.scrollTo(0,0);stHash=null;if(stData)stDraw();stL.go()}
+const stL=loop(()=>stLoad(),()=>stOpen&&seenPage(),()=>2000);
+function closeStats(){stOpen=false;history.replaceState(null,"",location.pathname+location.search);
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("stpage").hidden=true;$("stpage").style.display="none";renderAll()}
@@ -1541,20 +1757,20 @@ $("openStats").onclick=()=>{if(!stOpen)openStats()};
 // the logo: back to the main dashboard page from any page
 function goHome(){if(ovOpen)closeOverview();if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();if(gsOpen)closeGstats();window.scrollTo(0,0)}
 $("goHome").onclick=goHome;$("goHome").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}};$("stBack").onclick=closeStats;
-// ---------- Game Stats (MM2): one row per account, refreshed every 5 s ----------
-let gsOpen=false,gsData=null,gsTimer=null,gsSortBy="",gsDir=-1,gsAt=0,gsHash=null,gsBusy=false;
+// ---------- Game Stats (MM2): one row per account, refreshed every 2 s ----------
+let gsOpen=false,gsData=null,gsSortBy="",gsDir=-1,gsHash=null,gsBusy=false;
 function openGstats(){if(ovOpen)closeOverview();if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();gsOpen=true;history.replaceState(null,"","#gstats");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
-  $("gspage").hidden=false;$("gspage").style.display="";window.scrollTo(0,0);gsHash=null;if(gsData)gsDraw();gsLoad();clearInterval(gsTimer);
-  gsTimer=setInterval(()=>{if(gsOpen&&!document.hidden&&connected)gsLoad()},5000)}
-function closeGstats(){gsOpen=false;clearInterval(gsTimer);history.replaceState(null,"",location.pathname+location.search);
+  $("gspage").hidden=false;$("gspage").style.display="";window.scrollTo(0,0);gsHash=null;if(gsData)gsDraw();gsL.go()}
+const gsL=loop(()=>gsLoad(),()=>gsOpen&&seenPage(),()=>2000);
+function closeGstats(){gsOpen=false;history.replaceState(null,"",location.pathname+location.search);
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("gspage").hidden=true;$("gspage").style.display="none";renderAll()}
 $("openGstats").onclick=()=>{if(!gsOpen)openGstats()};$("gsBack").onclick=closeGstats;
-document.addEventListener("visibilitychange",()=>{if(document.hidden||!connected)return;if(gsOpen)gsLoad();if(stOpen)stLoad()});   // (back on the tab: fresh numbers now, not in up to 5 s)
 $("gsQ").oninput=()=>gsDraw();
+$("gsList").addEventListener("click",e=>{const h=e.target.closest("th.srt");if(h)gsTap(h.dataset.s)});
 $("gsQ").addEventListener("paste",e=>{const t=e.clipboardData.getData("text");if(!/[\r\n]/.test(t))return;   // a pasted list, one name per line: the box would glue the names together
   e.preventDefault();const q=$("gsQ");q.setRangeText(t.trim().replace(/\s+/g," "),q.selectionStart,q.selectionEnd,"end");gsDraw()});
 $("gsSort").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)gsTap(b.dataset.s)});
@@ -1567,73 +1783,73 @@ async function gsLoad(){   // ("today" = the last 24 hours, rolling - not since 
   if(gsBusy)return;gsBusy=true;   // (the hash of the answer goes back: nothing changed = a tiny {same} answer, no redraw)
   try{const a={p_today:Math.floor(Date.now()/1000)-86400};if(gsHash)a.p_hash=gsHash;
     const r=await rpc("ugc_dash_gstats",a);if(!gsOpen)return;
-    if(r&&r.same){if(gsData){gsData.now=r.now;gsAt=Date.now();$("gsAt").textContent=gsAtTxt(r.now)}return}
-    gsData=r;gsHash=r&&r.h||null;gsAt=Date.now();gsDraw()}
-  catch(e){if(!gsData)$("gsList").innerHTML=`<div class="stempty">Couldn't load the game stats - ${esc(e.message)}</div>`}
+    if(r&&r.same){if(gsData){gsData.now=r.now;$("gsAt").textContent=gsAtTxt(r.now)}return}
+    gsData=r;gsHash=r&&r.h||null;gsDraw()}
+  catch(e){if(!gsData)patch($("gsList"),`<div class="stempty">Couldn't load the game stats - ${esc(e.message)}</div>`)}
   finally{gsBusy=false}}
-const gsAtTxt=t=>"Updated "+new Date(t*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 5 s";
+const gsAtTxt=t=>"Updated "+new Date(t*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 2 s";
 const gsN=v=>v==null?"-":(+v).toLocaleString();
-const gsNow=()=>gsData?gsData.now+(Date.now()-gsAt)/1000:Date.now()/1000;
 function gsState(r){   // what the account is doing now (the same words as the Overview page and the phone page)
+  if(r.farm!==undefined){const s=ovState(r);return[s[1],s[2]]}   // (a database from before Dec 24 doesn't send Start / Stop here: below)
   const v=liveState(r.status,r.note);if(v&&v[0]==="locked")return[v[1],v[2]];
   if(!r.online)return["off","Phone offline"];
   if(/^farming/i.test(r.note||"")&&r.status==="in_game")return["ok","Farming"+gsLen(r.since)];
   if(v)return[v[1],v[2]];if(r.status==="failed"&&/^kicked/i.test(r.note||""))return["bad","Kicked"];
   const m=ST[r.status]||["",r.status||"-"];return[m[0],m[1]]}
 // how long this session has run (since the tab joined its game - a rejoin or restart starts again): " (28m)", " (1h 30m)"
-function gsLen(since){if(!since)return"";const m=Math.max(0,Math.floor((gsNow()-since)/60));return` (${m<60?m+"m":Math.floor(m/60)+"h "+(m%60)+"m"})`}
+const gsLen=t=>t?` (${ovDur(t)})`:"";
 // how long ago the account was first added for farming: "45m", "5h 12m", "3d 4h"
-function gsAge(t){const m=Math.max(0,Math.floor((gsNow()-t)/60)),h=Math.floor(m/60);return m<60?m+"m":h<24?h+"h "+(m%60)+"m":Math.floor(h/24)+"d "+(h%24)+"h"}
+const gsAge=t=>ovDur(t);
 const gsDate=t=>new Date(t*1000).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const gsShort=n=>String(n||"").replace(/^cloud\s+/i,"");   // "Cloud Phone 1" -> "Phone 1"
 const gsBpPct=r=>r.bpt>0&&r.bpc!=null?Math.min(100,100*r.bpc/r.bpt):null;
-// big tile numbers: digits that changed roll up (old one slides out the top, new one comes in from below)
+// big tile numbers: the first number is just there; later, digits that changed roll up (old one slides out the top, new one comes in from below)
 function bigNum(id,txt,small){const el=$(id);txt=String(txt);small=small==null?"":String(small);
   if(el.dataset.v===txt&&el.dataset.s===small)return;const prev=el.dataset.v??"";el.dataset.v=txt;el.dataset.s=small;
   const esc=c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]||c),n=txt.length,m=prev.length;let h="",k=0;
   for(let i=0;i<n;i++){const c=txt[i],o=prev[m-(n-i)]??"";
-    h+=/[0-9]/.test(c)&&c!==o?`<span class="odc"><i style="animation-delay:${(k++)*45}ms"><u>${/[0-9]/.test(o)?o:""}</u>${c}</i></span>`:esc(c)}
-  el.innerHTML=`<i class="bn">${h}</i>`+(small?`<small>/ ${esc(small)}</small>`:"")}
+    h+=/[0-9]/.test(c)&&c!==o?`<span class="odc"><i style="animation-delay:${(k++)*20}ms"><u>${/[0-9]/.test(o)?o:""}</u>${c}</i></span>`:esc(c)}
+  el.innerHTML=`<i class="bn">${/\d/.test(prev)&&fx.on()?h:txt.replace(/[&<>]/g,esc)}</i>`+(small?`<small>/ ${small.replace(/[&<>]/g,esc)}</small>`:"")}
 function gsDraw(){const r=gsData;if(!r)return;const rows=(r.rows||[]).slice();
   let tok=0,hour=0,today=0,bpk=0,bpd=0,anyTok=false;
   for(const x of rows){if(x.tok!=null){tok+=+x.tok;anyTok=true}hour+=+x.hour||0;today+=+x.today||0;if(x.bpt>0&&x.bpc!=null){bpk++;if(+x.bpc>=+x.bpt)bpd++}}
   if(r.tot_hour!=null)hour=+r.tot_hour;if(r.tot_today!=null)today=+r.tot_today;   // (the accounts running now, plus the ones offline for under 10 minutes)
-  bigNum("gsTok",anyTok?tok.toLocaleString():"-");$("gsHour").innerHTML=`Total Snow Tokens (All Accounts) · <span class="gsrate">+${hour.toLocaleString()} Tokens Per Hour</span>`;
+  bigNum("gsTok",anyTok?tok.toLocaleString():"-");patch($("gsHour"),`Total Snow Tokens (All Accounts) · <span class="gsrate">+${hour.toLocaleString()} Tokens Per Hour</span>`);
   bigNum("gsToday",today.toLocaleString());bigNum("gsBp",bpk?bpd:"-",bpk?bpk:null);
   bigNum("gsAcc",r.online??0,r.accounts??0);
   $("gsAt").textContent=gsAtTxt(r.now);
   const key={lvl:x=>x.lvl==null?-1:(+x.lvl)*1e12+(+x.xp||0),tok:x=>x.tok==null?-1:+x.tok,bp:x=>{const p=gsBpPct(x);return p==null?-1:p},hour:x=>+x.hour||0,sess:x=>(+x.rounds||0)*1e9+(x.sess==null?0:+x.sess),
-    added:x=>x.added?gsNow()-x.added:-1,   // (highest first = farming the longest)
-    st:x=>gsState(x)[1].startsWith("Farming")&&x.since?gsNow()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
+    added:x=>x.added?clock()-x.added:-1,   // (highest first = farming the longest)
+    st:x=>gsState(x)[1].startsWith("Farming")&&x.since?clock()-x.since:-1}[gsSortBy];   // (Status: how long it has been farming)
   if(key)rows.sort((a,b)=>{const ka=key(a),kb=key(b);if((ka<0)!==(kb<0))return ka<0?1:-1;return gsDir*(ka-kb)||a.clone-b.clone});   // (unknown "-" always last)
   rows.forEach((x,i)=>x.no=i+1);   // (the place in the order shown now: 1 = top row; a search keeps each account's place)
-  if(!rows.length){$("gsList").innerHTML='<div class="stempty">No accounts online in MM2 right now. An account shows here within a minute of joining the game, and leaves the list 5 minutes after it goes offline.</div>';return}
+  if(!rows.length){patch($("gsList"),'<div class="stempty">No accounts online in MM2 right now. An account shows here within a minute of joining the game, and leaves the list 5 minutes after it goes offline.</div>');return}
   const q=$("gsQ").value.toLowerCase().split(/[\s,]+/).filter(Boolean),shown=q.length?rows.filter(x=>{const u=(x.user||"").toLowerCase();return q.some(w=>u.includes(w))}):rows;   // (the tiles keep counting every account)
-  if(!shown.length){$("gsList").innerHTML='<div class="stempty">No account matches your search.</div>';return}
+  if(!shown.length){patch($("gsList"),'<div class="stempty">No account matches your search.</div>');return}
   const th=(k,t)=>`<th class="srt${gsSortBy===k?" on":""}" data-s="${k}">${t} <span class="ar">${gsSortBy===k?(gsDir===-1?"\u2193":"\u2191"):"\u2195"}</span></th>`;
-  $("gsList").innerHTML=`<table class="gst gsr"><thead><tr><th class="no" title="Place in the list, counted from the top in the order you sorted">#</th><th><span class="nmh">Account</span></th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Session)")}${th("hour","Tokens (Per Hour)")}${th("added","Farming Since")}${th("st","Status")}<th title="The game server the account is in (first 6 characters) and how many players are in it. Shared = another of your accounts is in it too: one of them moves to another server by itself right away">Server</th></tr></thead><tbody>`+
+  const was=$("gsList")._h;patch($("gsList"),`<table class="gst gsr"><thead><tr><th class="no" title="Place in the list, counted from the top in the order you sorted">#</th><th><span class="nmh">Account</span></th>${th("lvl","Level")}${th("tok","Snow Tokens")}${th("bp","Battle Pass")}${th("sess","Tokens (Session)")}${th("hour","Tokens (Per Hour)")}${th("added","Farming Since")}${th("st","Status")}<th title="The game server the account is in (first 6 characters) and how many players are in it. Shared = another of your accounts is in it too: one of them moves to another server by itself right away">Server</th></tr></thead><tbody>`+
     shown.map(x=>{const p=gsBpPct(x),[sc,sl]=gsState(x),done=p!=null&&p>=100;
-      return`<tr><td class="no">${x.no}</td><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
-        `<td data-l="Level">${x.lvl==null?"-":esc(x.lvl)}</td>`+
-        `<td class="tk" data-l="Snow Tokens">${gsN(x.tok)}</td>`+
-        `<td class="bp" data-l="Battle Pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p>=99.95||p===0?p.toFixed(0):p.toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
+      return`<tr data-key="${esc(x.phone)}#${+x.clone}"><td class="no">${x.no}</td><td class="nm"><b>Clone ${x.clone}</b> <span class="gsph">(${esc(gsShort(x.phone))})</span><small>${esc(x.user||"no account")}</small></td>`+
+        `<td data-l="Level" data-fl>${x.lvl==null?"-":esc(x.lvl)}</td>`+
+        `<td class="tk" data-l="Snow Tokens" data-fl>${gsN(x.tok)}</td>`+
+        `<td class="bp" data-l="Battle Pass">${p==null?"-":`<span class="gsbp${done?" done":""}"><span>${gsN(x.bpc)} / ${gsN(x.bpt)} · ${p===0||p>=100?p.toFixed(0):(Math.floor(p*10)/10).toFixed(1)}%</span><span class="gsbar"><i style="width:${p.toFixed(1)}%"></i></span></span>`}</td>`+
         `<td data-l="Tokens (Session)">${gsN(x.sess)} (${x.rounds??0} round${x.rounds===1?"":"s"})</td>`+
         `<td data-l="Tokens (Per Hour)">${gsN(x.hour)}</td>`+
         `<td data-l="Farming Since">${x.added?`${gsAge(x.added)}<small class="x">${esc(gsDate(x.added))}</small>`:"-"}</td>`+
-        `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span>${esc(sl)}</span></span></td>`+
-        `<td data-l="Server">${x.srv?`<span class="gssv${x.dup?" dup":""}" title="${x.dup?"Another of your accounts is in this server too - one of them moves to another server by itself right away":"Only this account of yours is in this server"}">${esc(x.srv)}</span>${x.players!=null?` <span class="gsph" title="Players in this server">(${+x.players})</span>`:""}`:"-"}</td></tr>`}).join("")+"</tbody></table>";
-  const gt=$("gsList").querySelector(".gst");let w=0;for(const e of gt.querySelectorAll("td.st .pst"))w=Math.max(w,e.scrollWidth);gt.style.setProperty("--stw",Math.ceil(w)+"px");   // (Status: every row as wide as the widest, so they line up)
-  let nw=0;for(const e of gt.querySelectorAll("td.nm")){const n=e.querySelector("b"),h=e.querySelector(".gsph");nw=Math.max(nw,h.offsetLeft-e.offsetLeft+h.offsetWidth-n.offsetLeft)}gt.style.setProperty("--nmw",nw+"px");   // (offset sizes: not changed by the page's zoom)
-  for(const h of $("gsList").querySelectorAll("th.srt"))h.onclick=()=>gsTap(h.dataset.s)}
+        `<td class="st" data-l="Status"><span class="pst ${sc}"><i></i><span data-fw>${esc(sl)}</span></span></td>`+
+        `<td data-l="Server">${x.srv?`<span class="gssv${x.dup?" dup":""}" title="${x.dup?"Another of your accounts is in this server too - one of them moves to another server by itself right away":"Only this account of yours is in this server"}">${esc(x.srv)}</span>${x.players!=null?` <span class="gsph" title="Players in this server">(${+x.players})</span>`:""}`:"-"}</td></tr>`}).join("")+"</tbody></table>");if($("gsList")._h===was)return;
+  const gt=$("gsList").querySelector(".gst"),wk=shown.map(x=>gsState(x)[1].replace(/\d/g,"0")+x.phone+x.clone).sort().join();
+  if(gt._wk===wk)return;gt._wk=wk;   // (the widths below are only measured again when a name or a status is another one)
+  gt.style.removeProperty("--stw");gt.style.removeProperty("--nmw");let w=0;for(const e of gt.querySelectorAll("td.st .pst"))w=Math.max(w,e.scrollWidth);gt.style.setProperty("--stw",Math.ceil(w)+"px");   // (Status: every row as wide as the widest, so they line up)
+  let nw=0;for(const e of gt.querySelectorAll("td.nm")){const n=e.querySelector("b"),h=e.querySelector(".gsph");nw=Math.max(nw,h.offsetLeft-e.offsetLeft+h.offsetWidth-n.offsetLeft)}gt.style.setProperty("--nmw",nw+"px")}   // (offset sizes: not changed by the page's zoom)
 
 // ---------- Account Farm Overview: every tab that is on, on every phone - phone name, account, what it is doing now ----------
-let ovData=null,ovTimer=null,ovAt=0,ovF="",ovHash=null,ovDrawn=0;   // ovHash: the hash of ovData - {same:true} back when nothing changed
+let ovF="";
 function openOverview(){if(ppId)closePhone();if(prOpen)closeProfiles();if(tlOpen)closeTools();if(stOpen)closeStats();if(gsOpen)closeGstats();ovOpen=true;history.replaceState(null,"","#overview");
   document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="none";document.querySelector(".top .search").style.visibility="hidden";
-  $("ovpage").hidden=false;$("ovpage").style.display="";window.scrollTo(0,0);if(ovData)ovDraw();ovLoad();clearInterval(ovTimer);
-  ovTimer=setInterval(()=>{if(ovOpen&&!document.hidden&&connected)ovLoad()},5000)}
-function closeOverview(){ovOpen=false;clearInterval(ovTimer);history.replaceState(null,"",location.pathname+location.search);
+  $("ovpage").hidden=false;$("ovpage").style.display="";window.scrollTo(0,0);if(ovData)ovDraw();fmL.go()}   // (its numbers come from fmLoad)
+function closeOverview(){ovOpen=false;history.replaceState(null,"",location.pathname+location.search);
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("ovpage").hidden=true;$("ovpage").style.display="none";renderAll()}
@@ -1641,14 +1857,7 @@ $("openOverview").onclick=()=>{if(!ovOpen)openOverview()};$("ovBack").onclick=cl
 $("ovQ").oninput=()=>ovDraw();
 $("ovChips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;ovF=ovF===b.dataset.f?"":b.dataset.f;ovDraw()});
 $("ovList").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr&&phones.has(tr.dataset.id))openPhone(tr.dataset.id)});
-async function ovLoad(){try{const r=await rpc("ugc_dash_overview",ovHash&&ovData?{p_hash:ovHash}:{});
-    if(r&&r.same===true){if(!ovData){ovHash=null;return}if(r.now)ovData.now=r.now;ovAt=Date.now();if(!ovOpen)return;   // nothing changed: only the clock moves
-      if(ovAt-ovDrawn>=15000)ovDraw();else ovStamp();return}   // (the ages shown: a full redraw every 15 s is enough)
-    fmSet(r);if(!ovOpen)return;ovData=r;ovHash=r&&r.h||null;ovAt=Date.now();ovDraw()}
-  catch(e){ovHash=null;if(!ovData)$("ovList").innerHTML=`<div class="stempty">Couldn't load the overview - ${esc(e.message)}</div>`}}
-const ovNow=()=>ovData?ovData.now+(Date.now()-ovAt)/1000:Date.now()/1000;
-const ovDur=t=>{const m=Math.max(0,Math.floor((ovNow()-t)/60));return m<60?m+"m":Math.floor(m/60)+"h "+(m%60)+"m"};
-const ovAgo=t=>{const s=Math.max(0,Math.floor(ovNow()-t));return s<60?s+"s ago":ovDur(t)+" ago"};
+const ovDur=t=>{const d=clock()-t;return d<60?"0m":dur(d)};
 const OV_MV={full:"its server got full (5+ players)",alone:"it was alone in its server",shared:"another of your accounts is in the same server"};
 // a tab's saved status + note (the phone corrects it at every check-in) -> [group, colour, label, detail]; null = something
 // else (logged out, failed ...). One place for the Overview, Game Stats and the phone page, so they always say the same
@@ -1669,41 +1878,39 @@ function liveState(st,n){n=n||"";if(st!=="in_game"&&/^Account locked/i.test(n))r
   if(st==="needs_you"&&/^in the game as /.test(n))return["problem","bad","Wrong account",n];
   return null}
 // what the account is doing now -> [group, colour, label, detail]. group = the filter chip it counts under
-function ovState(x){const n=x.note||"",at=x.at?" · "+ovAgo(x.at):"";
+function ovState(x){const n=x.note||"",at=x.at?" · "+ago(x.at):"";
   const v=liveState(x.status,n);if(x.user&&v&&v[0]==="locked")return[...v.slice(0,3),v[3]+at];   // (first: also while its phone is offline or Stop is on)
-  if(!x.online)return["off","bad","Phone offline","last seen "+ovAgo(x.seen)];
+  if(!x.online)return["off","bad","Phone offline","last seen "+ago(x.seen)];
   if(!x.user)return["empty","","No account","tab is on but has no account saved"];
   if(!x.farm)return["off","off","Stopped",(x.status==="in_game"?"still in the game":x.open===false?"the tab is closed":x.status==="signed_in"?"not in the game":(ST[x.status]||["",x.status||"-"])[1])+" - Stop is on"+at];
   // (a move is asked for, then waits for a break between rounds: most land within 70 s. A tab that is still farming 90 s
   //  later didn't move - it was shown as "Transferring" for up to 6 minutes; a frozen one is frozen, not moving)
-  if(x.move&&(x.status==="in_game"||x.status==="signed_in")&&!/frozen|quiet/i.test(n)&&!(/^farming/i.test(n)&&ovNow()-x.move_at>90))return["move","mv","Transferring Server",(OV_MV[x.move]||x.move)+" · moving for "+ovDur(x.move_at)];
+  if(x.move&&(x.status==="in_game"||x.status==="signed_in")&&!/frozen|quiet/i.test(n)&&!(/^farming/i.test(n)&&clock()-x.move_at>90))return["move","mv","Transferring Server",(OV_MV[x.move]||x.move)+" · moving for "+ovDur(x.move_at)];
   if(x.open===false&&["in_game","signed_in"].includes(x.status))return["join","wait","Tab closed","closed, crashed or restarting - Start opens it again"+at];
   if(v){if(v[0]==="farm")return["farm","ok","Farming"+(x.since?" ("+ovDur(x.since)+")":""),v[3]+(x.players!=null?" · "+x.players+" players in server":"")];
     return[v[0],v[1],v[2],v[3]+at]}
   if(x.status==="signing_in")return["join","wait","Logging in",n&&n!=="checked by the phone"?n+at:at.slice(3)];
-  if(x.status==="signed_out")return["problem","bad","Logged out",(n&&n!=="checked by the phone"?n:"on the log-in page - it logs in again by itself")+at];
+  if(x.status==="signed_out")return["problem","bad","Logged out",(n&&n!=="checked by the phone"?n:x.chg&&clock()-x.chg>1800?"still on the log-in page - press Log In Accounts to try again":"on the log-in page - it logs in again by itself")+at];   // (30 min: its own tries are over)
   if(x.status==="needs_you")return["problem","wait","Needs you",(n&&n!=="checked by the phone"?n:"a pop-up is on the screen")+at];
   if(x.status==="failed")return["problem","bad",/^kicked/i.test(n)?"Kicked":"Failed",n+at];
   if(x.status==="new")return["join","","Not logged in yet","logs in by itself when Start is on"];
   return["join","",x.status||"-",n+at]}
 const OV_CH=[["farm","ok","Farming"],["join","wait","Joining / Loading"],["move","mv","Transferring Server"],["locked","bad","Locked"],["problem","bad","Problems"],["off","","Offline / Stopped"],["empty","","No account"]];
-const ovStamp=()=>{$("ovAt").textContent="Updated "+new Date(ovData.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 5 s"};
+const ovStamp=()=>{$("ovAt").textContent="Updated "+new Date(ovData.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 2 s"};
 function ovDraw(){const d=ovData;if(!d)return;ovDrawn=Date.now();ovStamp();
   const all=(d.rows||[]).map(x=>({...x,s:ovState(x)})),cnt={};for(const x of all)cnt[x.s[0]]=(cnt[x.s[0]]||0)+1;
   const per={};for(const x of all)per[x.id]=(per[x.id]||0)+1;
-  $("ovChips").innerHTML=`<button type="button" class="ovchip${ovF?"":" on"}" data-f="">All <b>${all.length}</b></button>`+
-    OV_CH.map(([k,c,t])=>`<button type="button" class="ovchip ${c}${ovF===k?" on":""}" data-f="${k}"><i></i>${t} <b>${cnt[k]||0}</b></button>`).join("");
+  patch($("ovChips"),`<button type="button" class="ovchip${ovF?"":" on"}" data-f="">All <b data-fl>${all.length}</b></button>`+
+    OV_CH.map(([k,c,t])=>`<button type="button" class="ovchip ${c}${ovF===k?" on":""}" data-f="${k}"><i></i>${t} <b data-fl>${cnt[k]||0}</b></button>`).join(""));
   const q=$("ovQ").value.trim().toLowerCase();
   const rows=all.filter(x=>(!ovF||x.s[0]===ovF)&&(!q||(x.phone||"").toLowerCase().includes(q)||(x.user||"").toLowerCase().includes(q)))
-    .sort((a,b)=>String(a.phone||a.id).localeCompare(String(b.phone||b.id),undefined,{numeric:true})||a.tab-b.tab);
-  if(!rows.length){$("ovList").innerHTML=`<div class="stempty">${all.length?"Nothing matches.":"No tabs with accounts yet."}</div>`;return}
-  const sc=$("ovList").scrollTop;
-  $("ovList").innerHTML=`<table class="gst ovt"><thead><tr><th>Phone</th><th>Account</th><th>Status</th></tr></thead><tbody>`+
+    .sort((a,b)=>byName(String(a.phone||a.id),String(b.phone||b.id))||a.tab-b.tab);
+  if(!rows.length){patch($("ovList"),`<div class="stempty">${all.length?"Nothing matches.":"No tabs with accounts yet."}</div>`);return}
+  patch($("ovList"),`<table class="gst ovt"><thead><tr><th>Phone</th><th>Account</th><th>Status</th></tr></thead><tbody>`+
     rows.map(x=>{const [,c,l,dt]=x.s;
-      return`<tr data-id="${esc(x.id)}" title="Open ${esc(x.phone||x.id)}"><td class="ovp" data-l="Phone"><b>${esc(x.phone||x.id)}</b>${per[x.id]>1?`<small>Tab ${+x.tab}</small>`:""}</td>`+
+      return`<tr data-key="${esc(x.id)}#${+x.tab}" data-id="${esc(x.id)}" title="Open ${esc(x.phone||x.id)}"><td class="ovp" data-l="Phone"><b>${esc(x.phone||x.id)}</b>${per[x.id]>1?`<small>Tab ${+x.tab}</small>`:""}</td>`+
         `<td class="ac" data-l="Account">${esc(x.user||"-")}</td>`+
-        `<td class="st" data-l="Status"><span class="pst ${c}"><i></i><span>${esc(l)}</span></span>${dt?`<small>${esc(dt)}</small>`:""}</td></tr>`}).join("")+"</tbody></table>";
-  $("ovList").scrollTop=sc}
+        `<td class="st" data-l="Status"><span class="pst ${c}"><i></i><span data-fw>${esc(l)}</span></span>${dt?`<small>${esc(dt)}</small>`:""}</td></tr>`}).join("")+"</tbody></table>")}
 
 for(const x of $("stRange").querySelectorAll("button"))x.classList.toggle("on",+x.dataset.d===stDays);   // (the range picked last time)
 $("stRange").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b)return;stDays=+b.dataset.d;store.set("st_days",stDays);
@@ -1718,7 +1925,7 @@ async function stLoad(){const d0=new Date();d0.setHours(0,0,0,0);const days=stDa
     stData=r;stHash=r&&r.h?{k:key,h:r.h}:null;stDraw()}
   catch(e){if(!stData){$("stEmpty").hidden=false;$("stEmpty").textContent="Couldn't load the stats - "+e.message}}
   finally{if(stBusy===key)stBusy=false}}
-const stAtTxt=t=>"Updated "+new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every 5 s";
+const stAtTxt=t=>"Updated "+new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every 2 s";
 // the hourly points: per phone [hour, avg x10, lowest, highest] -> { hours, lines: [{id,name,col,v:Map(hour -> avg)}], total: Map }
 function stSeries(r){const ph=(r.phones||[]).filter(p=>r.series&&r.series[p.id]),lines=[];
   const named=ph.map(p=>({id:p.id,name:p.name||p.id})).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
@@ -1830,9 +2037,6 @@ function stTable(lines,total){const t=$("stTbl");if(t.hidden)return;const hs=[..
   t.innerHTML=!hs.length?"":`<table><thead><tr><th>Hour</th><th>Accounts farming (all phones)</th>${multi?lines.map(l=>`<th>${esc(l.name)}</th>`).join(""):""}</tr></thead><tbody>`+
     hs.map(h=>{const d=new Date(h*1000);return `<tr><td>${d.toLocaleDateString([], {month:"short",day:"numeric"})} ${d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</td><td>${(+total.get(h).toFixed(1))}</td>${multi?lines.map(l=>`<td>${l.v.get(h)==null?"-":+l.v.get(h).toFixed(1)}</td>`).join(""):""}</tr>`}).join("")+"</tbody></table>"}
 window.addEventListener("resize",()=>{if(stOpen&&stPrev){cancelAnimationFrame(stAnim);stRender(stPrev,true)}});
-if(location.hash==="#stats")setTimeout(()=>openStats(),700);
-if(location.hash==="#gstats")setTimeout(()=>openGstats(),700);
-if(location.hash==="#overview")setTimeout(()=>openOverview(),700);
 
 $("prNew").onclick=async()=>{if(!await prLeaveOk())return;prCur="new";prDirty=false;renderProfiles();$("prName").focus()};
 $("prList").addEventListener("click",async e=>{const b=e.target.closest("[data-pr]");if(!b||+b.dataset.pr===prCur)return;if(!await prLeaveOk())return;prCur=+b.dataset.pr;prDirty=false;renderProfiles()});
@@ -1935,12 +2139,11 @@ $("prAssign").onclick=async()=>{const p=profiles.find(x=>x.id===prCur),ids=prTic
     if(othIds.length)await cloneSwitch(othIds,p.clone_release||"clones",`${plural(mv.length,"phone")} moved - `)}
   catch(err){toast("Couldn't move the phones - "+err.message)}};
 document.addEventListener("keydown",async e=>{if(e.key==="Escape"&&prOpen&&!document.querySelector(".modal.show")){e.stopImmediatePropagation();if(await prLeaveOk())closeProfiles()}});
-if(location.hash==="#profiles")setTimeout(()=>openProfiles(),700);
 
 // ---------- Autoexec scripts (of one profile) ----------
 let scFiles=[],scCur=null,scProf=null;
 const scOk=n=>/^[A-Za-z0-9 _.()+-]{1,80}$/.test(n)&&!n.startsWith(".");
-function scRender(){$("axList").innerHTML=scFiles.length?scFiles.map(f=>`<button type="button" data-ax="${esc(f.name)}" class="${f.name===scCur?"on":""}" title="${esc(f.name)}">${esc(f.name)}</button>`).join(""):`<div class="none">No files yet - New or Add .txt file</div>`;
+function scRender(){patch($("axList"),scFiles.length?scFiles.map(f=>`<button type="button" data-key="${esc(f.name)}" data-ax="${esc(f.name)}" class="${f.name===scCur?"on":""}" title="${esc(f.name)}">${esc(f.name)}</button>`).join(""):`<div class="none">No files yet - New or Add .txt file</div>`);
   $("axDel").disabled=!scCur}
 function scOpen(name){const f=scFiles.find(x=>x.name===name);scCur=f?f.name:null;$("axName").value=f?f.name:"";$("axText").value=f?f.content:"";$("axMsg").textContent=f?`Saved ${ago(f.at)}`:"New file - type a name, paste, Save";scRender()}
 async function scLoad(pick){try{scFiles=await rpc("ugc_dash_scripts",{p_profile:scProf})||[]}catch(e){toast("Couldn't load the scripts - "+e.message);return}
@@ -1963,7 +2166,10 @@ $("axSave").onclick=async()=>{const name=$("axName").value.trim();
   try{await rpc("ugc_dash_script_save",{p_name:name,p_content:$("axText").value,p_old:scCur,p_profile:scProf});toast(`Saved ${name} - the phones on this profile get it by themselves in 5 - 30 s. Tabs already in the game use it the next time they join`);scLoad(name)}catch(e){toast("Couldn't save - "+e.message)}};
 $("axDel").onclick=async()=>{if(!scCur||!await ask(`Delete ${scCur}?\nIt is removed from the folder of every phone on this profile too.`,"Delete"))return;
   try{await rpc("ugc_dash_script_delete",{p_name:scCur,p_profile:scProf});toast(`Deleted ${scCur} - the phones remove it by themselves in 5 - 30 s`);scLoad()}catch(e){toast("Couldn't delete - "+e.message)}};
-let ugTick=0;setInterval(()=>{if(!document.hidden||++ugTick%3===0)ugLoad()},10000);   // (tab in the background: every 30 s - still enough for the set-up done / failed pop-ups; first load: at start-up)
+// UgPhone list + set-up jobs: every 10 s, every 3 s while a set-up runs; tab in the background: every 30 s - still enough
+// for the set-up done / failed pop-ups
+const jobRuns=()=>ug.devices.some(d=>jobOn(d.job))||cjState.jobs.some(j=>CJ_ACTIVE.includes(j.status))||batches.some(b=>b.job&&now-b.at<60);
+loop(ugLoad,()=>!!cfg.pass&&(connected||starting()),()=>document.hidden?30000:jobRuns()?3000:10000);
 
 // phone activity
 const EVK={mode:"info",closed:"bad",reopened:"warn",restart:"info",signed_in:"ok",signed_out:"bad",failed:"bad",agreed:"info",needs_you:"warn",popup:"info",farm:"ok",farm_out:"warn",front:"warn"};
@@ -1975,10 +2181,10 @@ async function ppEvents(){if(!ppId)return;const id=ppId;if(ppEvFor!==id){ppEv=[]
   const last=ppEv.length?ppEv[0].id:0;let n;try{n=await rpc("ugc_dash_events",{p_phone:id,p_after:last})}catch(e){return}
   if(id!==ppId||ppEvFor!==id)return;const top=ppEv.length?ppEv[0].id:0,old=Date.now()/1000-259200;   // (72 h, as the database keeps them)
   const r=ppEv=(n||[]).filter(e=>e.id>top).concat(ppEv).filter(e=>e.at>old).slice(0,500);
-  $("ppLog").innerHTML=r.length?r.map(e=>`<div class="pe ${EVK[e.kind]||""}" title="${esc(e.text)}"><i></i><span>${esc(e.text)}</span><time title="${esc(new Date(e.at*1000).toLocaleString())}">${evTime(e.at)} · ${ago(e.at)}</time></div>`).join(""):"";
+  patch($("ppLog"),r.length?r.map(e=>`<div data-key="${e.id}" class="pe ${EVK[e.kind]||""}" title="${esc(e.text)}"><i></i><span>${esc(e.text)}</span><time title="${esc(new Date(e.at*1000).toLocaleString())}">${evTime(e.at)} · ${ago(e.at)}</time></div>`).join(""):"");
   $("ppActN").textContent=r.length?`last ${r.length}`:""}
 // ---------- phone page: clone accounts ----------
-let ppId=null,ppRows=[],ppWas={},ppDirty=false,ppTimer=null;
+let ppId=null,ppRows=[],ppWas={},ppDirty=false;
 const ST={new:["","Not logged in yet"],signing_in:["wait","Logging in..."],signed_in:["ok","Logged in"],signed_out:["bad","Logged out"],failed:["bad","Failed"],needs_you:["wait","Needs you"],in_game:["ok","In game"]};
 const accEl=k=>$("ppList").querySelector(`.acc[data-k="${k}"]`);
 function getL(k){const a=accEl(k);if(!a)return"";const u=a.querySelector(".u").value.trim(),p=cutCookie(a.querySelector(".p").value).trim();return u||p?u+":"+p:""}   // (a cookie can never be part of what is saved)
@@ -1997,14 +2203,15 @@ function openPhone(id){if(ovOpen)closeOverview();if(prOpen)closeProfiles();if(gs
     a.oninput=()=>{ppDirty=true;a.classList.remove("err","warn");$("ppMsg").textContent="Not saved yet";
       if(u.value.includes(":")){const [nu,np]=splitAcc(u.value);u.value=nu;if(np)pw.value=np;pw.focus()}   // typed ":" in the name box -> on to the password; pasted "user:pass" there -> split (its password replaces the old one)
       if(/_\|WARNING/i.test(pw.value))pw.value=cutCookie(pw.value)}}   // (a cookie pasted along with it is left out)
-  $("ppMsg").textContent="";renderPP();ppLoad(false);clearInterval(ppTimer);ppTimer=setInterval(()=>ppLoad(false),5000);setTimeout(watchThumbs,300)}
-function closePhone(){ppId=null;clearInterval(ppTimer);history.replaceState(null,"",location.pathname+location.search);
+  $("ppMsg").textContent="";renderPP();ppL.go();ppEvL.go();setTimeout(watchThumbs,300)}
+const ppL=loop(()=>ppLoad(false),()=>!!ppId&&seenPage(),()=>2000),ppEvL=loop(()=>ppEvents(),()=>!!ppId&&seenPage(),()=>5000);   // (accounts + status every 2 s, its activity every 5 s)
+function closePhone(){ppId=null;history.replaceState(null,"",location.pathname+location.search);
   document.querySelector(".main").classList.remove("phone-open");document.body.classList.remove("phone-open");
   for(const el of document.querySelectorAll(".bento,#banner"))el.style.display="";document.querySelector(".top .search").style.visibility="";
   $("ppage").hidden=true;$("ppage").style.display="none";renderAll()}
 // ppWas[k] = the saved account that was shown in row k ("" = none saved, undefined = not shown yet). Save only deletes an
 // account that was shown and then emptied: a row still empty because its account hasn't loaded is never a deletion
-async function ppLoad(fill){if(!ppId)return;ppEvents();const id=ppId;let r;try{r=await rpc("ugc_dash_logins",{p_phone:id})}catch(e){return}
+async function ppLoad(fill){if(!ppId)return;const id=ppId;let r;try{r=await rpc("ugc_dash_logins",{p_phone:id})}catch(e){return}
   if(id!==ppId)return;ppRows=r;   // (a late answer for a phone that was left: not this page's accounts)
   for(let k=1;k<=NT;k++){const x=r.find(y=>y.clone===k),row=$("ppList").querySelector(`.prow[data-k="${k}"]`);if(!row)continue;
     const v=x?x.username+":"+x.password:"",late=ppWas[k]===undefined&&!getL(k);   // (late: typed or pasted elsewhere before the accounts came - this row still gets its own)
@@ -2022,17 +2229,16 @@ function ppStatuses(){if(!ppId)return;const p=phones.get(ppId);let own=0;
     row.classList.toggle("toff",!on);sw.classList.toggle("off",!on);sw.classList.toggle("own",mine);sw.setAttribute("aria-checked",on);
     sw.title=(on?`Tab ${k} is on. Click: switch it off on this phone - it is closed and stays closed`:`Tab ${k} is off. Click: switch it on on this phone - Start opens it`)+(mine?"\nThis phone's own switch (it wins over the profile)":"\nFollows the profile");
     const st=row.querySelector(".pst"),sp=st.querySelector("span");
-    if(!on){st.className="pst off";sp.textContent="Off"+(mine?" (this phone's switch)":" (in the profile)");st.title=sp.textContent+" - the tab is closed and nothing opens it until it is switched on";continue}
-    if(!ppRows){st.className="pst";sp.textContent="-";st.title="";continue}   // (the accounts are still loading)
+    if(!on){fx.cls(st,"pst off");fx.text(sp,"Off"+(mine?" (this phone's switch)":" (in the profile)"));st.title=sp.textContent+" - the tab is closed and nothing opens it until it is switched on";continue}
+    if(!ppRows){fx.cls(st,"pst");fx.text(sp,"-");st.title="";continue}   // (the accounts are still loading)
     if(x&&x.status==="signed_out"&&/^Account locked.*tab closed/.test(x.note||"")){   // Roblox locked it: the phone logged it out and closed the tab
-      row.classList.add("toff");st.className="pst bad";sp.textContent="Locked – closed"+(x.at?" · "+ago(x.at):"");
+      row.classList.add("toff");fx.cls(st,"pst bad");fx.text(sp,"Locked – closed"+(x.at?" · "+ago(x.at):""));
       st.title=`Roblox locked ${x.username}. The phone logged it out and closed this tab.\nSave a new account for clone ${k}: the tab opens and logs in by itself`;continue}
-    if(x&&live&&!live.has(k)&&["in_game","signed_in","signing_in"].includes(x.status)){const m0=(ST[x.status]||["",x.status])[1];
-      st.className="pst wait";sp.textContent="Not open right now"+((p||{}).farm?" - Start opens it again":"");
-      st.title=`Tab ${k} isn't open on the phone right now (closed, crashed or being restarted).\nLast seen while open: ${m0}${x.at?" · "+ago(x.at):""}`;continue}
-    const lvs=x&&liveState(x.status,x.note),m=x?lvs?[lvs[1],lvs[2]]:ST[x.status]||["",x.status]:["","No account"],stopd=x&&!(p||{}).farm;st.className="pst "+m[0]+(stopd?" stopd":"");
-    sp.textContent=x?(isOn(ppId)?"":"Phone offline - last seen: ")+m[1]+(lvs?lvs[3]?": "+lvs[3]:"":x.note&&!/^checked by the phone$/.test(x.note)?": "+x.note:"")+(x.at?" · "+ago(x.at):""):"No account";
-    st.title=sp.textContent+(x?"":" - this tab is on but has no account: it waits. Save one here and it logs in by itself")+(stopd?"\nStop is on: nothing opens or rejoins this tab":"")}
+    // (the words of the Account Farm Overview: its row for this tab, with what this page knows newer)
+    const s=ovState({...(fmRows&&fmRows.get(ppId)||[]).find(y=>y.tab===k),user:x&&x.username,status:x&&x.status,note:x&&x.note,at:x&&x.at,
+      online:isOn(ppId),seen:seen[ppId],farm:!!(p||{}).farm,open:live?live.has(k):undefined});
+    fx.cls(st,"pst "+(isOn(ppId)?s[1]:"off"));fx.text(sp,s[2]+(s[3]?": "+s[3]:""));
+    st.title=sp.textContent+(x?"":" - it waits. Save one here and it logs in by itself")+(x&&!(p||{}).farm?"\nStop is on: nothing opens or rejoins this tab":"")}
   const bp=$("ppBackProf");bp.hidden=!own;bp.textContent=own?`Back to profile (${own})`:"Back to profile"}
 // LOAD = about how many of this phone's threads want a CPU core at the same moment, averaged over 1 minute (counted by the
 // phone itself from 25.77: Android's own load average on a UgPhone is the whole server's, ~30 even on an idle phone). Threads of a tab that is paused by its CPU cap count as waiting too, so a high load alone doesn't mean the phone
@@ -2040,17 +2246,17 @@ function ppStatuses(){if(!ppId)return;const p=phones.get(ppId);let own=0;
 // amber = load above the cores AND CPU 70%+, else green
 function setLoad(el,inf){if(!el)return;const l=inf&&inf.load!=null?+inf.load:null,n=(inf&&+inf.cores)||8,c=inf&&inf.cpu!=null?+inf.cpu:0;
   const k=l==null?"":l>2*n&&c>=85?"hi":l>n&&c>=70?"mid":"ok";
-  el.className="ld"+(k?" "+k:"");
-  el.innerHTML=`<em>LOAD:</em>${l==null||inf.load_own!==true?"-":l.toFixed(l<10?1:0)}`;if(l!=null&&inf.load_own!==true){el.className="ld";el.title="This phone's script is older than 25.77: its load number was the whole UgPhone server's, not the phone's - it shows after the phone updates (within a few minutes)";return}
+  fx.cls(el,"ld"+(k&&inf.load_own===true?" "+k:""));
+  patch(el,`<em>LOAD:</em>${l==null||inf.load_own!==true?"-":l.toFixed(l<10?1:0)}`);if(l!=null&&inf.load_own!==true){el.title="This phone's script is older than 25.77: its load number was the whole UgPhone server's, not the phone's - it shows after the phone updates (within a few minutes)";return}
   el.title=l==null?"":`Load ${l}: about ${Math.round(l)} threads want a CPU core at the same moment (this phone has ${n} cores). `+
     (k==="ok"&&l>n?`The CPU is only ${c}% busy, so the waiting ones are threads of tabs paused by their CPU cap - the phone has room.`:
      k==="ok"?"The phone has room.":k==="mid"?`The CPU is ${c}% busy: getting full.`:`The CPU is ${c}% busy: overloaded - lower "CPU per tab" in Settings.`)}
 // per tab, under its name: CPU it uses now (% of one core) and its FPS - from the phone, every few seconds
 function renderTabs(inf){const m=new Map(((inf&&inf.tabs)||[]).map(t=>[+t[0],t]));
   for(const row of $("ppList").querySelectorAll(".prow")){const sm=row.querySelector("b small");if(!sm)continue;const t=m.get(+row.dataset.k);
-    if(!t){sm.textContent="";sm.title="";continue}
+    if(!t){patch(sm,"");fx.attr(sm,"title","");continue}
     const [k,cap,used,fps,ram]=t,lim=+((profOf(phones.get(ppId))||{}).ram_mb||0),over=lim>0&&ram>lim;
-    sm.innerHTML=esc((used==null?"-":Math.round(used)+"%")+(fps==null?"":" · "+(+fps).toFixed(+fps<10?1:0)+"fps"))+(ram>0?`<span class="ram">RAM ${esc(gbs(ram).replace(" ",""))}</span>`:"");
+    patch(sm,esc((used==null?"-":Math.round(used)+"%")+(fps==null?"":" · "+(+fps).toFixed(+fps<10?1:0)+"fps"))+(ram>0?`<span class="ram">RAM ${esc(gbs(ram).replace(" ",""))}</span>`:""));
     sm.classList.toggle("over",over);
     sm.title=`Tab ${k}: using ${used==null?"?":used+"%"} of one core (${cap==null?"no cap right now":"cap "+cap+"%"}) · ${fps==null?"FPS not read yet":fps+" FPS (read every 10 s)"} · RAM ${gbs(ram)}`+
       (lim?` (limit ${gbs(lim)}${over?": over it - restarted if it stays over for 3 minutes":""})`:" (no RAM limit in the profile)")}}
@@ -2062,22 +2268,24 @@ function coresOf(p){return +(p&&p.plan_cores)||+((p&&p.info||{}).cores)||8}
 function cpuOf(p){const inf=(p&&p.info)||{};if(inf.cpu==null)return null;const n=+inf.cores||0,c=+(p&&p.plan_cores)||0;
   return c>0&&n>c?Math.min(100,Math.round(+inf.cpu*n/c)):+inf.cpu}
 function sysInf(p){const inf=(p&&p.info)||{};return Object.assign({},inf,{cores:coresOf(p),cpu:cpuOf(p)})}
-function renderFarm(p){const b=$("ppFarm"),on=!!(p&&p.farm);if(b.dataset.busy)return;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);b.querySelector(".ft").textContent=on?"Start":"Stop"}
-function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p){$("ppName").textContent=ppId;return}
-  const on=isOn(ppId),inf=p.info||{};$("ppName").textContent=p.name||ppId;
-  {const fs=farmOf(p),pr=isProc(p),b=$("ppBadge");b.className="badge"+(pr?" proc":{farm:" ok",join:" warn",bad:" bad"}[fs[0]]);b.textContent=pr?"PROCESSING":fs[1];b.title=pr?"":fs[2]}
-  $("ppModel").textContent=inf.model||"Phone";{const pr=profOf(p);$("ppProf").textContent=pr?"Profile: "+pr.name:"No profile";$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
-  $("ppStat").querySelector("span").textContent=!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones";ppStatuses();
-  $("ppStat").querySelector("i").className=!tot||!on?"":act>=tot?"ok":act>0?"part":"bad";
-  const sy=$("ppSys"),gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0;
-  {const c=cpuOf(p),e=sy.querySelector(".cpu");e.innerHTML=`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`;e.title=`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)")}
-  sy.querySelector(".ram").innerHTML=`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`;
-  {const e=sy.querySelector(".tmp");e.innerHTML=`<em>TEMP:</em>${has&&inf.temp_c!=null?esc(inf.temp_c)+"°C":"-"}`;e.title=TEMP_TIP}setLoad(sy.querySelector(".ld"),has?sysInf(p):null);
+// the CPU / RAM / TEMP / LOAD line of a phone card and of the phone page
+function renderSys(sy,p,on){const inf=p.info||{},gb=mb=>(mb/1024).toFixed(1).replace(/\.0$/,""),has=on&&inf.ram_total_mb>0,c=cpuOf(p),e=x=>sy.querySelector(x);
+  patch(e(".cpu"),`<em>CPU:</em>${has&&c!=null?c+"%/"+coresOf(p)+"C":"-"}`);fx.attr(e(".cpu"),"title",`CPU used, out of ${coresOf(p)} cores`+(p.plan_cores?" (the UgPhone plan's cores)":" (what the phone says - the UgPhone plan wasn't read yet)"));
+  patch(e(".ram"),`<em>RAM:</em>${has?gb(inf.ram_used_mb)+"GB/"+ramGB(p)+"GB":"-"}`);
+  patch(e(".tmp"),`<em>TEMP:</em>${has&&inf.temp_c!=null?esc(inf.temp_c)+"°C":"-"}`);fx.attr(e(".tmp"),"title",TEMP_TIP);setLoad(e(".ld"),has?sysInf(p):null)}
+function renderFarm(p){const b=$("ppFarm"),on=!!(p&&p.farm);if(b.dataset.busy)return;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);fx.text(b.querySelector(".ft"),on?"Start":"Stop")}
+function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p){fx.text($("ppName"),since===null?"Loading...":ppId);return}
+  const on=isOn(ppId),inf=p.info||{};fx.text($("ppName"),p.name||ppId);
+  {const fs=farmOf(p),pr=isProc(p),b=$("ppBadge");fx.cls(b,"badge"+(pr?" proc":{farm:" ok",join:" warn",bad:" bad"}[fs[0]]));fx.text(b,pr?"PROCESSING":fs[1],true);fx.attr(b,"title",pr?"":fs[2])}
+  fx.text($("ppModel"),inf.model||"Phone");{const pr=profOf(p);fx.text($("ppProf"),pr?"Profile: "+pr.name:"No profile");$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
+  fx.text($("ppStat").querySelector("span"),!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?setName(inf.clone_set).replace(/"/g,""):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones",true);ppStatuses();
+  fx.cls($("ppStat").querySelector("i"),!tot||!on?"":act>=tot?"ok":act>0?"part":"bad");
+  renderSys($("ppSys"),p,on);
   renderTabs(on?inf:null);
   const s=$("ppScreen"),img=s.querySelector("img"),f=frames.get(ppId);
   if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
-    s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
-  else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=on?"Loading screen...":offTxt(p.id)}}
+    s.classList.add("has");fx.text(s.querySelector(".age"),ago(f.at))}
+  else{s.classList.remove("has");img.hidden=true;fx.text(s.querySelector(".ns"),on?"Loading screen...":offTxt(p.id))}}
 async function ppSave(){if(!ppId)return;
   if(!ppRows){$("ppMsg").textContent="Not saved - this phone's accounts are still loading. Press Save again when they show";return}
   const list=[];for(let k=1;k<=NT;k++){const l=getL(k);if(l||ppWas[k])list.push({clone:k,login:l})}   // (empty and nothing was shown there: left out, an empty login deletes)
@@ -2100,9 +2308,9 @@ async function ppSave(){if(!ppId)return;
       $("ppMsg").textContent+=` - logging in clone ${chg.join(", ")} now`+(on?"":" (the phone is offline: when it is back)")}
   ppLoad(false)}
 $("ppFarm").onclick=async()=>{if(!ppId)return;const b=$("ppFarm"),p=phones.get(ppId),on=!(p&&p.farm);let leave=false;
-  if(on&&!await gameReady([ppId]))return;
   if(!on){const c=await askStop(p?p.name:ppId);if(!c)return;leave=c==="leave"}
-  b.dataset.busy=1;b.disabled=true;b.classList.toggle("on",on);b.querySelector(".ft").textContent=on?"Start":"Stop";
+  b.dataset.busy=1;b.disabled=true;b.classList.toggle("on",on);fx.text(b.querySelector(".ft"),on?"Start":"Stop");
+  if(on&&!await gameReady([ppId])){delete b.dataset.busy;b.disabled=false;renderFarm(phones.get(ppId));return}
   if(await setFarm([ppId],on,leave,false))
     toast(on?"Started - every logged-in clone joins the game and is put back in if it drops out":leave?"Stopped - the tabs leave the game. Hands off until Start":"Stopped - hands off until Start. The tabs stay in the game");
   delete b.dataset.busy;b.disabled=false;renderFarm(phones.get(ppId));ppLoad(false)};
@@ -2117,14 +2325,14 @@ $("tabsBtn").onclick=async()=>{const ids=[...sel].filter(id=>!isUg(id));
   const how=await askRestart(ids.length===1?pname(ids[0]):ids.length+" phone(s)");if(!how)return;
   if(how==="rejoin")await send("clones-rejoin",ids,"Restart Tabs (rejoin only)");else await send("clones-restart",ids,"Restart Tabs");sel.clear();save();renderPhones()};
 $("ppList").addEventListener("click",async e=>{const b=e.target.closest("[data-tab]");if(!b||!ppId)return;const k=+b.dataset.tab,p=phones.get(ppId);if(!p)return;
-  const on=!tabOn(p,k);b.disabled=true;
-  try{p.tabs_over=await rpc("ugc_dash_tab_set",{p_phone:ppId,p_clone:k,p_on:on})||{};ppStatuses();renderPhones();
+  const on=!tabOn(p,k),h=hold(p.id,"tabs_over",{...p.tabs_over,[k]:on});b.disabled=true;ppStatuses();   // (flips at once)
+  try{h.ok(await rpc("ugc_dash_tab_set",{p_phone:p.id,p_clone:k,p_on:on})||{});ppStatuses();fmL.go();
     toast(on?`Tab ${k} is on for this phone - `+(p.farm?"Start opens it and puts it in the game":"it opens when Start is on"):`Tab ${k} is off for this phone - it is closed and stays closed`)}
-  catch(err){toast("Couldn't switch the tab - "+err.message)}b.disabled=false});
+  catch(err){h.undo();ppStatuses();toast("Couldn't switch the tab - "+err.message)}b.disabled=false});
 $("ppBackProf").onclick=async()=>{const p=phones.get(ppId);if(!p)return;const ks=Object.keys(p.tabs_over||{}).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
   const pr=profOf(p);if(!pr){toast("This phone has no profile yet");return}const chg=ks.filter(k=>!!p.tabs_over[k]===(pr.tabs_off||[]).includes(k));
   if(!await ask(`Back to the profile "${pr.name}" on ${p.name}?\nThis phone's own switches (tab ${ks.join(", ")}) are cleared, so every tab follows the profile again.`+(chg.length?`\n\nThat changes tab ${chg.join(", ")}: `+chg.map(k=>`${k} goes ${(pr.tabs_off||[]).includes(k)?"off":"on"}`).join(", ")+".":"\n\nNo tab changes - they already are as the profile says."),"Back to profile"))return;
-  try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});p.tabs_over={};ppStatuses();renderPhones();toast("This phone follows its profile's tabs again")}catch(err){toast("Couldn't do that - "+err.message)}};
+  try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});hold(p.id,"tabs_over",{}).ok();ppStatuses();toast("This phone follows its profile's tabs again")}catch(err){toast("Couldn't do that - "+err.message)}};
 $("ppBack").onclick=closePhone;$("ppProf").onclick=()=>{const id=+$("ppProf").dataset.pr;if(id)openProfiles(id)};$("ppSave").onclick=ppSave;$("ppScreen").onclick=()=>ppId&&openLive(ppId);
 $("ppShow").onchange=()=>{for(const i of $("ppList").querySelectorAll(".acc .p"))i.classList.toggle("masked",!$("ppShow").checked)};
 // Paste accounts in the box (one per line: username:password or username:password:cookie), then Confirm: clones 1-15 are
@@ -2148,7 +2356,6 @@ $("ppRemove").onclick=async()=>{if(!ppId)return;const n=(ppRows||[]).length;
   $("ppMsg").textContent=`Removed ${n} account${n===1?"":"s"}`;await ppLoad(true)};
 $("ppClear").onclick=()=>{$("ppPaste").value="";$("ppMsg").textContent="";$("ppPaste").focus()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ppId&&!document.querySelector(".modal.show"))closePhone()});
-{const m=/#phone=([^&]+)/.exec(location.hash);if(m)setTimeout(()=>openPhone(decodeURIComponent(m[1])),600)}
 
 
 function openLive(id){liveId=id;liveSince=null;$("lvTitle").textContent=pname(id);$("lvImg").hidden=true;$("lvMsg").hidden=false;
@@ -2172,7 +2379,8 @@ $("rnForm").addEventListener("submit",async e=>{e.preventDefault();const v=$("rn
   const ph=phones.get(id);if(isUg(id)||!ph)return;
   const ugl=$("rnUgL").style.display==="none"?"":$("rnUg").value;
   if(ugl&&/^[0-9a-f-]{20,}$/.test(ugl))await send("ug-link "+ugl,[id],"Link to its UgPhone card");   // (the phone then takes the UgPhone name)
-  if(v&&v!==ph.name)try{await rpc("ugc_dash_rename",{p_id:id,p_name:v});ph.name=v;renderAll();toast("Renamed")}catch(e){}
+  if(v&&v!==ph.name){const h=hold(id,"name",v);renderAll();
+    try{await rpc("ugc_dash_rename",{p_id:id,p_name:v});h.ok();toast("Renamed")}catch(e){h.undo();renderAll();toast("Couldn't rename - "+e.message)}}
 });
 $("rnForget").onclick=async()=>{const id=$("rename").dataset.n,u=isUg(id),nm=u?$("rnIn").value:pname(id);$("rename").classList.remove("show");
   if(!await ask(`Remove ${nm} from the dashboard?\nThis only clears it from this list - the cloud phone on UgPhone is not deleted or reset.\nIf it still exists on UgPhone (or is online), it comes back here by itself within a minute or two.`,"Yes, remove"))return;
@@ -2185,7 +2393,7 @@ $("selOn").onclick=()=>{sel.clear();[...phones.keys()].filter(isOn).forEach(id=>
 $("selNone").onclick=()=>{sel.clear();save();renderPhones();renderTarget()};
 $("prev").onclick=()=>{page--;renderPhones();$("plist").scrollTop=0};$("next").onclick=()=>{page++;renderPhones();$("plist").scrollTop=0};
 $("planF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;planF=planF===b.dataset.p?"":b.dataset.p;store.set("plan_f",planF);page=0;
-  for(const x of $("planF").children)x.classList.toggle("on",x.dataset.p===planF);renderPhones()});
+  for(const x of $("planF").children)x.classList.toggle("on",x.dataset.p===planF);renderPhones();renderSummary()});
 for(const x of $("planF").children)x.classList.toggle("on",x.dataset.p===planF);
 $("filter").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filter=b.dataset.f;page=0;for(const x of $("filter").children)x.classList.toggle("on",x===b);renderPhones()});
 let qTyped=false;$("q").addEventListener("keydown",()=>{qTyped=true});$("q").addEventListener("paste",()=>{qTyped=true});
@@ -2198,18 +2406,17 @@ $("customForm").addEventListener("submit",async e=>{e.preventDefault();const v=$
   if(mode==="sh"&&!await ask(`Run as root on ${ids.length} phone(s):\n${v}`,"Yes, run it"))return;send(mode==="sh"?"sh "+v:v,ids,"Custom command");$("customIn").value=""});
 $("log").addEventListener("click",e=>{const h=e.target.closest("[data-b]");if(!h)return;const b=batches[+h.dataset.b];b.open=!b.open;save();renderLog()});
 // Clear keeps only what is still working; a command a phone hasn't answered in 30 min is dropped too
-function clearLog(){const t=Math.floor(now||Date.now()/1000);batches=batches.filter(b=>b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()}
+function clearLog(){const t=Math.floor(now||Date.now()/1000);batches=batches.filter(b=>b.pend?true:b.job?Object.values(jobRes(b)).some(x=>x.st==="wait"):t-b.at<1800&&Object.keys(b.ids).some(c=>!b.res[c]));save();renderLog()}
 $("clearLog").onclick=clearLog;
 $("openSettings").onclick=openSettings;$("setCancel").onclick=()=>$("settings").classList.remove("show");
 $("setForm").addEventListener("submit",async e=>{e.preventDefault();
   const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
   const connChanged=n.url!==cfg.url||n.key!==cfg.key||n.pass!==cfg.pass;
   cfg=n;store.set("sb_url",cfg.url);store.set("sb_key",cfg.key);store.set("sb_pass",cfg.pass);$("settings").classList.remove("show");
-  if(connChanged){phones.clear();profiles=[];since=null;fmH=cjH=ugH=null;ppEvFor=null;setConn(false,"Connecting...");renderAll();await poll();loadProfiles();ugLoad();fmLoad();watchThumbs()}});
+  if(connChanged){snapDrop();phones.clear();profiles=[];since=cur=null;fmH=cjH=ugH=null;ppEvFor=null;setConn(false,"Connecting...");fmRows=ovData=emgAll=null;profLoaded=false;gsData=stData=null;store.set("pw_ok",false);renderAll();await poll();watchThumbs()}});
 $("lvClose").onclick=closeLive;
 // Escape = the pop-up's own No/Close button, so whatever waits for its answer gets one (Update Apps stayed greyed out)
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;closeLive();for(const m of document.querySelectorAll(".modal.show")){const no={confirm:"cfNo",stopm:"stNo",lgm:"lgNo",rtm:"rtNo",bulk:"bkNo"}[m.id];if(no&&$(no).onclick&&!(m.id==="bulk"&&bk.busy))$(no).onclick();else m.classList.remove("show")}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();watchThumbs();ugLoad();fmLoad();emgLoad()}});
 
 // ---------- EMERGENCY pop-up: phones that need a Delta key from you ----------
 // Close hides it for 2 minutes (in every open dashboard page: the time is kept in this browser); it comes back while a
@@ -2263,19 +2470,122 @@ function emgNeeds(p,now){const v=Object.values(p.tabs||{}),same=!!p.key&&p.used=
 // asked every 30 s (the answer is big), every 5 s while the pop-up shows so it goes soon after the key is in. While this
 // tab is hidden: only with PC alerts on, every 30 s, and quietly (p_quiet: it doesn't count as you looking, so the phones
 // don't check in faster because of it)
-let emgAt=0,emgPhones=[],emgBusy=false;
+let emgAt=0,emgPhones=[],emgBusy=false,emgAll=null;
 async function emgLoad(){const bg=document.hidden;if(!cfg.pass||!connected||emgBusy||(bg&&!pcOn()))return;
   if((!bg&&!$("emg").hidden)||Date.now()-emgAt>=30000){emgBusy=true;
-    try{const r=await rpc("ugc_dash_delta",bg?{p_quiet:true}:{});emgAt=Date.now();
+    try{const q=bg?{p_quiet:true}:{},h=emgAll&&emgAll.h;if(h)q.p_hash=h;let r=await rpcLite("ugc_dash_delta",q);emgAt=Date.now();
+      if(r.same){for(const p of emgAll.phones||[])if(r.seen&&r.seen[p.id])p.seen=r.seen[p.id];emgAll.now=r.now;r=emgAll}else emgAll=r;
       emgPhones=(r.phones||[]).filter(p=>emgNeeds(p,r.now)).sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),undefined,{numeric:true}))}
     catch(e){}finally{emgBusy=false}}
   emgDraw(emgPhones)}
 setInterval(emgLoad,5000);
 
+// ---------- animations of the pages that CSS alone can't do. They only look at the page after it was drawn: no value waits
+// for them, nothing here writes a value ----------
+{
+// rows of a list: the ones that are really new come in, the ones that moved a few places (sorted by a number that changed)
+// glide there. Only the rows in view. byHand = you sorted or filtered: all rows in view come in; typing in a search: none
+const watchRows=(box,rows,keyOf)=>{let was=new Map(),hand=0,typed=0;
+  new MutationObserver(ms=>{if(!ms.some(m=>m.target===box||m.target.tagName==="TABLE"||m.target.tagName==="TBODY"))return;
+    const all=[...box.querySelectorAll(rows)],is=new Map(all.map((r,i)=>[keyOf(r),i])),old=was;was=is;if(!all.length||!fx.on())return;
+    const t=performance.now(),mine=t-hand<400;hand=0;if(t-typed<400)return;
+    if(!mine&&old.size===is.size&&[...is].every(([k,i])=>old.get(k)===i))return;   // (drawn again, same rows in the same places)
+    const h=all[0].offsetHeight||1,from=Math.max(0,Math.floor(box.scrollTop/h)-1),to=from+Math.min(40,Math.ceil(Math.min(box.clientHeight,1200)/h)+2);let n=0;
+    for(const [k,i] of is){if(i<from||i>=to)continue;const o=old.get(k),d=o==null?0:o-i;
+      if(mine||o==null||Math.abs(d)>6)fx.enter(all[i],n++/2);
+      else if(d)fx.run(all[i],[{transform:`translateY(${d*h}px)`},{transform:"none"}],fx.T.slow)}}).observe(box,{childList:true,subtree:true});
+  return{hand(){hand=performance.now()},typed(){typed=performance.now()}}};
+const gs=watchRows($("gsList"),"tbody tr",r=>r.querySelector(".nm").textContent),ov=watchRows($("ovList"),"tbody tr",r=>r.dataset.id+r.querySelector(".ovp").textContent);
+watchRows($("ppLog"),".pe",r=>r.title+r.lastElementChild.title);watchRows($("prList"),"button",r=>r.dataset.pr||"new");watchRows($("axList"),"button",r=>r.dataset.ax);
+$("gsList").addEventListener("click",e=>{if(e.target.closest("th.srt"))gs.hand()},true);$("gsSort").addEventListener("click",gs.hand,true);$("ovChips").addEventListener("click",ov.hand,true);
+$("gsQ").addEventListener("input",gs.typed,true);$("ovQ").addEventListener("input",ov.typed,true);
+// a message under a form ("Saved", "Not saved yet"): comes in when its words change; "Loading ..." gets the small dot
+for(const el of [$("prMsg"),$("ppMsg"),$("axMsg"),$("jgErr"),$("ppScreen").querySelector(".ns"),$("lvMsg")]){let old=el.textContent;const dot=()=>el.classList.toggle("wk",/^(Loading|Starting) /.test(old));dot();
+  new MutationObserver(()=>{const v=el.textContent;if(v===old)return;old=v;dot();if(v)fx.enter(el)}).observe(el,{childList:true,characterData:true,subtree:true})}
+// another profile picked: its settings come in
+$("prTitle")._id=null;const prSwap=new MutationObserver(()=>{if(prOpen&&$("prTitle")._id!==prCur){if($("prTitle")._id!=null)for(const [i,x] of [...$("prForm").children].entries())if(!x.hidden)fx.enter(x,i);$("prTitle")._id=prCur}});
+prSwap.observe($("prTitle"),{childList:true,characterData:true,subtree:true});
+// Stats: the graph draws itself when the page opens and when you pick another range (not at a refresh)
+const plot=$("stPlot");let wipe=false;const wiped=()=>{const g=plot.querySelector("svg");if(!wipe||!g||!g.getAttribute("aria-label").endsWith(`last ${stDays} days`))return;wipe=false;if(fx.on()){plot.classList.remove("wipe");void plot.offsetWidth;plot.classList.add("wipe")}};
+plot.addEventListener("animationend",e=>{if(e.animationName==="stwipe")plot.classList.remove("wipe")});
+new MutationObserver(wiped).observe(plot,{childList:true});new MutationObserver(()=>{wipe=!$("stpage").hidden;wiped()}).observe($("stpage"),{attributes:true,attributeFilter:["hidden"]});
+$("stRange").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b&&+b.dataset.d!==stDays)wipe=true},true);
+}
+// ---------- motion (home screen) ----------
+// It only watches what the page already draws: a card / Activity line that is really new comes in, a value moves only when
+// its text changed. Nothing here is waited for, so it can't slow a click or a refresh. fx.run does nothing with "reduce motion" on or in the background
+const mvIn=(el,from,ms,delay)=>{if(el&&el.offsetParent!==null)fx.run(el,[from,{}],ms,delay)};
+const mvVal=new WeakMap(),mvNum=el=>parseFloat(el.textContent)||0;
+const mvHow={pop:el=>mvIn(el,{opacity:.2,transform:"scale(.82)"}),fade:el=>mvIn(el,{opacity:.4},300),soft:el=>mvIn(el,{opacity:.6},300),   // (soft: numbers that change at every check)
+ 
+  roll:(el,was)=>mvIn(el,{opacity:0,transform:`translateY(${mvNum(el)<(parseFloat(was)||0)?-60:60}%)`},280)};
+const mvValO=new MutationObserver(l=>{for(const t of new Set(l.map(m=>{let n=m.target;while(n&&!mvVal.has(n))n=n.parentNode;return n}))){
+  if(!t)continue;const v=mvVal.get(t),was=v.txt;v.txt=t.textContent;if(was!==v.txt)mvHow[v.how](t,was)}});
+function mvWatch(el,how){if(!el||mvVal.has(el))return;mvVal.set(el,{txt:el.textContent,how});mvValO.observe(el,{childList:true,characterData:true,subtree:true})}
+for(const id of ["nTot","nFarm","nJoin","nBad","nProc","pageTxt"])mvWatch($(id),"roll");
+mvWatch($("connTxt"),"fade");
+// cards: next / previous page slides the way you went, another filter / search fades the list in (one move for the whole
+// list: lighter than ten), a card that joins the ones on screen and the first load come in card by card
+let mvDir=0;const mvSeen=new WeakSet();
+for(const [id,d] of [["next",1],["prev",-1]])$(id).addEventListener("click",()=>{mvDir=d},true);
+let mvFirst=true;
+new MutationObserver(l=>{const el=$("plist"),add=new Set();
+  for(const m of l)for(const c of m.addedNodes)if(c.nodeType===1&&c.isConnected&&!mvSeen.has(c)){mvSeen.add(c);add.add(c);
+    if(c.classList.contains("ph")){if(!c.querySelector(".screen.has"))c.classList.add("nopic");mvWatch(c.querySelector(".pt .badge"),"pop");for(const e of c.querySelectorAll(".cmodel,.cstat span"))mvWatch(e,"fade");for(const e of c.querySelectorAll(".cpu,.ram,.tmp,.ld"))mvWatch(e,"soft")}}
+  if(!add.size)return;
+  if(!mvFirst&&add.size===el.children.length)mvIn(el,{opacity:0,transform:mvDir?`translateX(${mvDir*28}px)`:"translateY(6px)"},240);
+  else{let i=0;for(const c of add)fx.enter(c,i++/2)}
+  mvDir=0;if(phones.size)mvFirst=false}).observe($("plist"),{childList:true});
+// Activity is drawn again as a whole: line i is batches[i]
+let mvLogN=batches.length;const mvLog=new WeakMap();for(const b of batches)mvLog.set(b,{});
+new MutationObserver(()=>{const el=$("log"),k=el.children,n=batches.length;
+  if(!n){if(mvLogN)mvIn(k[0],{opacity:0});mvLogN=0;return}
+  if(k.length!==n)return;let add=0;
+  batches.forEach((b,i)=>{const e=k[i],st=(e.querySelector(".h>.badge")||{}).textContent,o=!!b.open,w=mvLog.get(b);mvLog.set(b,{st,o});
+    if(!w){add++;mvIn(e,{opacity:0,transform:"translateY(-10px)"},260);return}
+    if(w.st&&w.st!==st)mvIn(e.querySelector(".h>.badge"),{opacity:.2,transform:"scale(.82)"});
+    if(w.st&&w.o!==o){mvIn(e.querySelector(".chev svg"),{transform:`rotate(${o?0:180}deg)`});if(o)mvIn(e.querySelector(".h").nextElementSibling,{opacity:0,transform:"translateY(-6px)"})}});
+  if(add===1&&n>1&&mvLog.has(batches[0])&&n>mvLogN){const h=k[0].offsetHeight+8;for(let i=1;i<Math.min(n,8);i++)mvIn(k[i],{transform:`translateY(${-h}px)`},260)}
+  mvLogN=n}).observe($("log"),{childList:true,characterData:true,subtree:true});   // (a line keeps its element: its badge changes inside it)
+// a pop-up that is fading out takes no more keys (Enter twice must not press its button twice)
+addEventListener("keydown",e=>{const m=e.target.closest&&e.target.closest(".modal:not(.show),.emg[hidden]");if(m){e.preventDefault();e.stopPropagation()}},true);
+
+// ---------- the last known data: on screen the moment the page opens, paler and marked "Old data", until the fresh data is in ----------
+// Kept in this browser once a minute and when the page is left. Never in it: passwords, cookies, Delta keys, private server
+// links, failure screenshots, command output. It goes when the password or address changes or the password is refused, and is not used after a day
+const SNAP_V=1,SNAP_DAY=86400e3;
+function snapSave(){if(since===null||!okAt)return;
+  store.set("snap",{v:SNAP_V,url:cfg.url,t:okAt,now,total,seen,open,phones:[...phones.values()],
+    prof:profiles.length?profiles.map(p=>({id:p.id,name:p.name,tabs_off:p.tabs_off,ram_mb:p.ram_mb,game_url:p.game_url?"-":""})):snapProf,   // ("-": it has one; the link itself is not kept)
+    ov:ovData&&{now:ovData.now,rows:ovData.rows},cj:{now:cjState.now,jobs:cjState.jobs},
+    ug:{...ug,devices:ug.devices.map(d=>d.job&&d.job.shot?{...d,job:{...d.job,shot:null}}:d)},
+    gs:snapNew(gsData),st:snapNew(stData)&&{days:stDays,r:stData}})}
+const snapNew=r=>r&&now-r.now<3600?r:null;   // (a page not looked at for an hour starts from fresh data next time)
+function snapLoad(){const s=store.get("snap",null),age=s?Date.now()-s.t:0;if(!s||!cfg.pass)return;
+  if(s.v!==SNAP_V||s.url!==cfg.url||!(age>=0&&age<SNAP_DAY)){snapDrop();return}
+  try{for(const p of s.phones)phones.set(p.id,p);seen=s.seen;open=s.open;total=s.total;snapNow=s.now;snapAt=s.t;snapProf=s.prof;
+    if(s.ov)fmSet(s.ov);   // (no hashes: the first answers come in full)
+    cjState=s.cj;cjLoc=Date.now()/1000;ug=s.ug;
+    if(s.gs)gsData=s.gs;if(s.st&&s.st.days===stDays)stData=s.st.r}
+  catch(e){snapDrop()}}
+function snapDrop(){try{localStorage.removeItem("ugc_snap")}catch(e){}
+  if(since===null){phones.clear();seen={};open={};fmRows=fmH=null;ovData=gsData=stData=null;ug={devices:[],now:0,helper_seen:null};cjState={jobs:[],now:0}}
+  const was=snapAt;snapAt=snapNow=okAt=0;snapProf=[];if(was&&since===null)renderAll()}
+// a button that acts on phones waits for the fresh data (well under a second), so nothing is decided on old numbers
+document.addEventListener("click",e=>{if(since===null&&snapAt&&e.target.closest(".act,#ppFarm,.tsw,#ppBackProf,#ppRemove,#rnForget")){
+  e.preventDefault();e.stopImmediatePropagation();toast("One moment - still getting the newest data")}},true);
+document.addEventListener("submit",e=>{if(since===null&&snapAt&&e.target.id==="customForm"){e.preventDefault();e.stopImmediatePropagation();toast("One moment - still getting the newest data")}},true);
+function keepNow(){for(const k of [...frames.keys()])if(since!==null&&!phones.has(k))frames.delete(k);   // (pictures of phones that are gone)
+  thumbKeep();snapSave()}
+setInterval(()=>{if(connected&&!document.hidden)keepNow()},60000);setTimeout(keepNow,5000);   // (and soon after opening, for a browser that is closed at once)
+addEventListener("pagehide",keepNow);document.addEventListener("visibilitychange",()=>{if(document.hidden)keepNow()});
+
+snapLoad();if(cfg.pass)setConn(false,"Connecting...");
+// a link to a page (#stats, #phone=...) opens it right away
+{const h=location.hash,m=/^#phone=([^&]+)/.exec(h),f={"#tools":openTools,"#stats":openStats,"#gstats":openGstats,"#overview":openOverview,"#profiles":openProfiles}[h];
+  if(m)openPhone(decodeURIComponent(m[1]));else if(f)f()}
 renderAll();
-if(cfg.pass){poll().then(()=>{fmLoad();watchThumbs();emgLoad()});loadProfiles();ugLoad()}else openSettings();   // all at once (fmLoad / watchThumbs need the first poll's "connected")
-setInterval(()=>{if(!document.hidden&&connected&&!prDirty)loadProfiles(1)},30000);
-setInterval(fmLoad,5000);setInterval(()=>{if(!document.hidden)poll()},5000)   // phones (online, CPU / RAM / TEMP / LOAD, tabs): asked every 5 s;
+if(cfg.pass){refreshAll(true);(pollP||poll()).then(()=>{watchThumbs();emgLoad()})}else openSettings();
 setInterval(watchThumbs,5000);   // (only pictures newer than the last ask come back)
 }
 </script>

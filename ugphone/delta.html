@@ -9,9 +9,18 @@
 <meta name="referrer" content="no-referrer">
 <title>Delta Keys - UgPhone Control</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23140a05'/%3E%3Cg fill='none' stroke='%23ffa94d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' transform='translate%282.4 2.4%29 scale%28.8%29'%3E%3Cpath d='m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4'/%3E%3Cpath d='m21 2-9.6 9.6'/%3E%3Ccircle cx='7.5' cy='15.5' r='5.5'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://ibdpdvrkjfzpjzjyrbzb.supabase.co" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2" crossorigin>
 <style>
+/* Poppins straight from Google's font files (what fonts.googleapis.com/css2 answers, latin only): that style sheet held the
+   whole page back until it had loaded. Until a font is in, the text shows in the computer's own font */
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiEyp8kv8JHgFVrJJfecg.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLGT9Z1xlFQ.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLEj6Z1xlFQ.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLCz7Z1xlFQ.woff2) format('woff2')}
+@font-face{font-family:Poppins;font-weight:800;font-display:swap;src:url(https://fonts.gstatic.com/s/poppins/v24/pxiByp8kv8JHgFVrLDD4Z1xlFQ.woff2) format('woff2')}
 /* Delta Keys: one block per phone that runs Delta. Delta's key is tied to the phone (HWID), so 1 key = 1 phone.
    The phone copies Delta's "Get Key" link and sends it here; you open it, get the key, paste it in that phone's
    block; the phone types it into all its tabs by itself. Same look as index.html (near-black, #161616 cards, orange) */
@@ -46,7 +55,8 @@ svg{display:block}
 .rail{background:var(--rail);border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16px 0;position:sticky;top:16px;height:calc(100vh / var(--z,1) - 32px)}
 .logo{width:44px;height:44px;border-radius:14px;background:#140a05;color:var(--cy);border:1px solid #ffa94d44;display:grid;place-items:center;cursor:pointer;transition:border-color .15s}
 .logo:hover,.logo:focus-visible{border-color:var(--cy);outline:none}
-.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--muted)}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--muted);transition:background var(--t-fast),color var(--t-fast)}
+.ico svg{transition:transform var(--t) var(--ease)}.ico:hover svg{transform:scale(1.1)}
 .ico:hover{background:var(--row2);color:var(--cy)}.ico.here{background:#ffa94d1f;color:var(--cy)}
 /* top */
 .main{display:flex;flex-direction:column;gap:14px}
@@ -58,11 +68,13 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .tr{display:flex;justify-content:flex-end}
 .pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border-radius:999px;background:var(--card);font-weight:600;white-space:nowrap;font-size:13px}
 .seg{display:inline-flex;background:var(--row);border-radius:999px;padding:4px;gap:2px}
-.seg button{min-height:34px;padding:4px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+.seg button{min-height:34px;padding:4px 14px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap;transition:background var(--t),color var(--t)}
+.seg button:hover:not(.on){color:var(--ink)}
 .seg button.on{background:var(--cy);color:var(--cy-ink)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 0 3px #ef444422}
 .dot.on{background:var(--green);box-shadow:0 0 0 3px #22c55e26}.dot.off{background:#555;box-shadow:0 0 0 3px #55555526}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 16px;border-radius:999px;background:var(--row2);font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:6px 16px;border-radius:999px;background:var(--row2);font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none;color:var(--ink);transition:background var(--t-fast),opacity var(--t-fast),transform var(--t-fast) var(--ease)}
+.btn:active:not(:disabled),.seg button:active{transform:scale(.96)}
 .btn:hover:not(:disabled){background:#363636}.btn.cy{background:var(--cy);color:var(--cy-ink)}
 .btn.cy:hover:not(:disabled){background:var(--cy);filter:brightness(1.1)}.btn.ghost{background:none;border:1px solid var(--line)}
 .btn.sm{min-height:32px;padding:3px 12px;font-size:12px}
@@ -70,8 +82,8 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .note{margin:0;color:var(--muted);font-size:12px}
 .banner{background:#2a1515;border:1px solid #ef444455;border-radius:14px;padding:10px 14px;display:none}
 .banner.show{display:block}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--row2);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
-.toast.show{opacity:1}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--row2);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;translate:0 12px;transition:opacity var(--t),translate var(--t) var(--ease);pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1;translate:0 0}
 /* tool bar: counters, filter, buttons */
 .bar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .cnts{display:flex;gap:8px;flex-wrap:wrap}
@@ -94,13 +106,14 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs:empty{display:none}
 .tabs span{display:inline-flex;align-items:center;gap:6px;background:var(--row);border-radius:9px;padding:3px 9px;font-size:12px;font-weight:600;color:#cfcfcf;white-space:nowrap}
 .tabs i{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
-.tabs .need i,.tabs .bad i{background:var(--red)}.tabs .ok i{background:var(--green)}.tabs .typing i,.tabs .join i{background:var(--amber)}
+.tabs .need i,.tabs .bad i{background:var(--red)}.tabs .ok i{background:var(--green)}.tabs .typing i,.tabs .join i{background:var(--amber);animation:busy 1.4s ease-in-out infinite}
+@keyframes busy{50%{opacity:.3}}
 .why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#cfcfcf}.why:empty{display:none}
 .why li{line-height:1.45}.why li.bad{color:#f87171;font-weight:600}.why li.good{color:#4ade80}.why li.m{color:var(--muted)}
 .sec{display:flex;flex-direction:column;gap:6px;background:var(--row);border-radius:14px;padding:10px 12px}
 .sl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .lrow,.krow{display:flex;gap:6px;align-items:center}
-.lrow input,.krow input{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--row2);padding:6px 10px;font:12.5px/1.3 ui-monospace,Consolas,monospace;outline:none;color:inherit}
+.lrow input,.krow input{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--row2);padding:6px 10px;font:12.5px/1.3 ui-monospace,Consolas,monospace;outline:none;color:inherit;transition:border-color var(--t-fast)}
 .lrow input{cursor:text;text-overflow:ellipsis}
 .lrow input:focus,.krow input:focus{border-color:var(--cy)}
 .krow input{font-size:13.5px}.krow input::placeholder{font:500 12.5px Poppins,system-ui,sans-serif;color:#7a7a7a}
@@ -109,10 +122,16 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .saved{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .saved code{font:600 12px ui-monospace,Consolas,monospace;color:var(--ink);background:var(--row2);border-radius:7px;padding:2px 7px;word-break:break-all}
 .saved .btn{margin-left:auto}
+/* while the first answer is on its way: the phones that were on the page last time, by name only (no state is guessed) */
+.skb{background:var(--card);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;animation:k-fade var(--t) var(--ease) backwards}
+.skb b{font-weight:800;font-size:19px;line-height:1.2;color:var(--muted)}.skb i{display:block;height:46px;border-radius:14px;background:var(--row)}.skb i+i{height:92px}
 .empty{background:var(--card);border-radius:var(--r);padding:28px 20px;text-align:center;color:var(--muted);grid-column:1/-1}
+.cnt b,.bh,.st,.tabs,.why,.lage{transition:opacity var(--t)}
+.stale :is(.cnt b,.bh,.st,.tabs,.why,.lage){opacity:.45}   /* (no answer for 20 s) */
 /* settings */
-.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:10}
-.modal.show{display:grid}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:10;opacity:0;visibility:hidden;transition:opacity var(--t),visibility 0s var(--t)}
+.modal.show{opacity:1;visibility:visible;transition:opacity var(--t)}
+.modal .box{transform:scale(.96);transition:transform var(--t) var(--ease)}.modal.show .box{transform:none}
 .box{width:min(520px,100%);background:var(--card);border-radius:var(--r);padding:22px;display:flex;flex-direction:column;gap:12px;border:1px solid var(--line)}
 .box h3{margin:0;color:var(--cy);font:700 19px Poppins,sans-serif}
 .box label{display:flex;flex-direction:column;gap:6px;font-weight:600}
@@ -120,8 +139,9 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .box .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .masked{-webkit-text-security:disc}
 /* EMERGENCY pop-up: phones that need a Delta key from you (the same block is in index.html and delta.html) */
-.emg{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:15;background:#2a0d0d;border:2px solid var(--red);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:emgin .25s ease-out,emgpulse 1.6s ease-in-out infinite}
-.emg[hidden]{display:none}
+.emg{position:fixed;top:max(16px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:15;background:#2a0d0d;border:2px solid var(--red);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 12px 40px #000a;animation:emgin .25s ease-out;transition:opacity .16s,transform .16s,display .16s allow-discrete}
+.emg::after{content:"";position:absolute;inset:-2px;border-radius:inherit;box-shadow:0 0 0 8px #ef444455;opacity:0;pointer-events:none;animation:emgpulse 1.6s ease-in-out infinite}
+.emg[hidden]{display:none;opacity:0;transform:translate(-50%,-14px);pointer-events:none}.emg[hidden]::after{animation:none}
 .emg h2{margin:0;color:#ff5a5a;font:800 26px/1.2 Poppins,system-ui,sans-serif;letter-spacing:.06em}
 .emg p{margin:0;font-weight:700;font-size:16px}
 .emg ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:calc(38vh / var(--z,1));overflow:auto}
@@ -130,8 +150,7 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .emg .btn{text-decoration:none}
 .emg .foot{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 @keyframes emgin{from{opacity:0;transform:translate(-50%,-20px)}}
-@keyframes emgpulse{0%,100%{box-shadow:0 12px 40px #000a,0 0 0 0 #ef444488}50%{box-shadow:0 12px 40px #000a,0 0 0 10px #ef444400}}
-@media(prefers-reduced-motion:reduce){.emg{animation:none}}
+@keyframes emgpulse{50%{opacity:1}}
 /* phone screens: one column, the rail on top, 16 px text in boxes (iPhones zoom in on smaller text) */
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr);gap:12px;padding:max(12px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
@@ -170,9 +189,9 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 
     <section class="card bar" aria-label="Counters and buttons">
       <div class="cnts">
-        <div class="cnt all" title="Phones that run Delta"><b id="nAll">0</b><span>Phones</span></div>
-        <div class="cnt need" title="Delta asks for a key on a tab of the phone (or the key was refused)"><b id="nNeed">0</b><span>❌ Need key</span></div>
-        <div class="cnt ok" title="Every tab that shows Delta has a working key"><b id="nOk">0</b><span>✅ Key OK</span></div>
+        <div class="cnt all" title="Phones that run Delta"><b id="nAll">-</b><span>Phones</span></div>
+        <div class="cnt need" title="Delta asks for a key on a tab of the phone (or the key was refused)"><b id="nNeed">-</b><span>❌ Need key</span></div>
+        <div class="cnt ok" title="Every tab that shows Delta has a working key"><b id="nOk">-</b><span>✅ Key OK</span></div>
       </div>
       <div class="seg" id="filt" role="group" aria-label="Show phones">
         <button type="button" class="on" data-f="all">All</button><button type="button" data-f="need">Needs key</button><button type="button" data-f="ok">Key OK</button>
@@ -242,9 +261,21 @@ let cfg={url:store.get("sb_url",DEF_URL),key:store.get("sb_key",DEF_KEY),pass:st
 let now=0, h=null, phones=[], loaded=false, filter="all", planF=["SVIP","GVIP"].includes(store.get("delta_plan_f",""))?store.get("delta_plan_f",""):"", query="";
 
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
-function banner(m){const b=$("banner");b.textContent=m||"";b.classList.toggle("show",!!m)}
-function setConn(ok,txt){$("connDot").className="dot"+(ok?" on":"");$("connTxt").textContent=txt}
-function ago(s){if(!s)return"never";const d=Math.max(0,(now||Date.now()/1000)-s);return d<60?Math.round(d)+"s ago":d<3600?Math.round(d/60)+"m ago":d<86400?Math.round(d/3600)+"h ago":Math.round(d/86400)+"d ago"}
+function banner(m){const b=$("banner");m=m||"";if(b.textContent===m)return;b.textContent=m;b.classList.toggle("show",!!m);if(m)fx.enter(b)}
+let conn=[false,"Not connected"];
+function setConn(ok,txt){conn=[ok,txt];drawConn()}
+// no answer for 20 s while you look at the page: what is on it is dimmed and says how old it is
+let shownAt=0;
+function drawConn(){const t=performance.now(),old=loaded&&!document.hidden&&t-srvAt>20000&&t-shownAt>4000;
+  document.body.classList.toggle("stale",old);
+  fx.cls($("connDot"),"dot"+(conn[0]&&!old?" on":""));
+  fx.text($("connTxt"),old&&(conn[0]||/retrying/.test(conn[1]))?"Offline - last update "+ago(now-(t-srvAt)/1000):conn[1])}
+// the database's clock, kept going between answers (so "3m ago" and online / offline are right every second). It stops
+// 40 s after the last answer: with the connection gone, phones must not all turn "offline" here
+let srvNow=0,srvAt=0;
+const clock=()=>{if(srvNow)now=srvNow+Math.min(40,(performance.now()-srvAt)/1000)};
+function ago(s){if(!s)return"never";const d=Math.max(0,Math.floor((now||Date.now()/1000)-s)),m=Math.floor(d/60),h=Math.floor(m/60),g=Math.floor(h/24);   // (rounded down)
+  return(d<60?d+"s":m<60?m+"m":h<24?h+"h"+(m%60?" "+m%60+"m":""):g+"d"+(h%24?" "+h%24+"h":""))+" ago"}
 const agoMs=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?"just now":m+"m ago"};
 const byName=(a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),undefined,{numeric:true});
 
@@ -258,17 +289,19 @@ async function rpc(fn,args,quiet){
   if(Date.now()<lockedTill)throw new Error("locked");
   const hd={"apikey":cfg.key,"Content-Type":"application/json"};
   if(cfg.key.startsWith("eyJ"))hd.Authorization="Bearer "+cfg.key;
-  let r;
-  try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:hd,body:JSON.stringify({p_secret:cfg.pass,...args})})}
+  let r;const pass=cfg.pass;
+  try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:hd,body:JSON.stringify({p_secret:cfg.pass,...args}),signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined})}
   catch(e){setConn(false,"Offline - retrying");throw e}
-  if(r.ok){banner("");const t=await r.text();return t?JSON.parse(t):null}
+  if(r.ok){let t;try{t=await r.text()}catch(e){setConn(false,"Offline - retrying");throw e}banner("");return t?JSON.parse(t):null}
   let msg="";try{msg=(await r.json()).message||""}catch(e){}
-  if(/wrong dash secret/.test(msg)){badPass=cfg.pass;setConn(false,"Wrong password");banner("Wrong dashboard password. Open Settings (gear icon) and paste the password from your UgPhone Control password file. (After 8 wrong passwords in 15 minutes the dashboard is locked for a while.)")}
+  if(/wrong dash secret/.test(msg)){badPass=pass;if(pass!==cfg.pass)throw new Error(msg);   // (Settings got another password meanwhile)
+    setConn(false,"Wrong password");banner("Wrong dashboard password. Open Settings (gear icon) and paste the password from your UgPhone Control password file. (After 8 wrong passwords in 15 minutes the dashboard is locked for a while.)")}
   else if(/locked: too many wrong passwords/.test(msg)){const mm=+(/(\d+) min/.exec(msg)||[0,15])[1];lockedTill=Date.now()+mm*60000;setConn(false,"Locked");
     banner(`Too many wrong passwords from here - the dashboard is locked for ${mm} minute${mm===1?"":"s"}. It connects again by itself after that.`)}
   else if(r.status===401||r.status===403){setConn(false,"Key rejected");banner("Supabase rejected the publishable key. Check it in Settings.")}
+  else if(args.p_lite&&/could not find the function/i.test(msg)){}   // (an older database: poll asks again the old way)
   else if(r.status===404){setConn(false,"Not set up");banner("The Delta page isn't in the database yet: run setup.sql in Supabase > SQL Editor.")}
-  else if(!quiet)banner("Supabase error "+r.status+": "+msg);
+  else if(!quiet){setConn(false,"Error - retrying");banner("Supabase error "+r.status+": "+msg)}
   throw new Error(msg||String(r.status));
 }
 
@@ -349,6 +382,7 @@ const emgCheck=()=>emgDraw(phones.filter(needsYou).sort(byName));
 // ---------- the blocks: made once per phone and then only changed in place, so a key being typed is never wiped ----------
 const blocks=new Map();
 const put=fx.html;
+const hide=(el,v)=>{if(el.hidden!==v)el.hidden=v};
 function mkBlock(p){const d=document.createElement("article");d.className="blk";d.dataset.id=p.id;
   d.innerHTML=`<div class="bh"></div><div class="st"></div><div class="tabs"></div><ul class="why"></ul>
   <div class="sec"><div class="sl">Key link</div><div class="nolink">No link yet - the phone copies it when Delta asks for a key</div>
@@ -359,13 +393,16 @@ function mkBlock(p){const d=document.createElement("article");d.className="blk";
     <div class="krow"><input class="kin" type="text" name="dkey-${esc(p.id)}" placeholder="Paste the key here (FREE_...)" aria-label="Key for this phone" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore enterkeyhint="done"><button type="button" class="btn sm cy" data-act="save">Save key</button></div>
     <div class="saved"></div></div>`;
   return d}
-function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
-  d.className="blk "+s;
-  put(d.querySelector(".bh"),`<span class="dot ${on?"on":"off"}" title="${on?"Online":"Offline"}"></span><div class="bn"><b class="nm">${esc(p.name||p.id)}</b>
+// the parts of a block, looked up once
+const PARTS={bh:".bh",st:".st",tabs:".tabs",why:".why",nolink:".nolink",lrow:".lrow",lk:".lk",open:"[data-act=open]",lage:".lage",saved:".saved",lsec:".sec .sl",ksec:".sec:last-child .sl"};
+const partsOf=d=>{const o={};for(const k in PARTS)o[k]=d.querySelector(PARTS[k]);return o};
+function fill(d,p,s){const on=isOn(p),L=linkOf(p),x=d._x||(d._x=partsOf(d)),was=d._was;
+  fx.cls(d,"blk "+s);
+  put(x.bh,`<span class="dot ${on?"on":"off"}" title="${on?"Online":"Offline"}"></span><div class="bn"><b class="nm">${esc(p.name||p.id)}</b>
     <small>${esc(p.profile||"no profile")} · ${on?"online":"offline, seen "+esc(ago(p.seen))}</small></div>${p.delta===false?'<span class="badge" title="This phone\'s profile does not use Delta now">not Delta</span>':""}`);
-  const st=d.querySelector(".st");st.className="st "+s;put(st,esc(STATE[s][0]));
+  fx.cls(x.st,"st "+s);put(x.st,esc(STATE[s][0]));
   const tabs=Object.entries(p.tabs||{}).sort((a,b)=>(+a[0]||0)-(+b[0]||0));
-  put(d.querySelector(".tabs"),tabs.map(([k,v])=>{v=String(v||"");return`<span class="${esc(v)}"><i></i>Tab ${esc(k)}: ${esc(TABW[v]||"not checked")}</span>`}).join(""));
+  put(x.tabs,tabs.map(([k,v])=>{v=String(v||"");return`<span class="${esc(v)}"><i></i>Tab ${esc(k)}: ${esc(TABW[v]||"not checked")}</span>`}).join(""));
   const why=[];
   if(keyBad(p))why.push(["bad",now-(p.key_at||0)<3600?"This key didn't work here - it is probably another phone's key. Get this phone's key from its own link":"This key didn't work (expired or wrong) - get a new one"]);
   else if(keyWaiting(p)&&s!=="ok")why.push(["",on?"Key saved - the phone types it in by itself in a few seconds":"Key saved - the phone types it in when it is back online"]);
@@ -375,19 +412,25 @@ function fill(d,p){const s=stateOf(p),on=isOn(p),L=linkOf(p);
   if(s==="need"&&startOff(p))why.push(["bad","Start is off on this phone - it types no key until you press Start"]);
   else if(keyBad(p)&&L&&(p.link_at||0)<=(p.used_at||0))why.push(["","Wait for the new link (it comes by itself in about a minute) - this one is old"]);
   if(p.note)why.push(["m","Phone says: "+p.note]);
-  put(d.querySelector(".why"),why.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join(""));
-  const nl=d.querySelector(".nolink");nl.hidden=!!L;
-  put(nl,!linkOld(p)?"No link yet - the phone copies it when Delta asks for a key":`The old link (copied ${esc(ago(p.link_at))}) is hidden - `+
+  put(x.why,why.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join(""));
+  hide(x.nolink,!!L);
+  put(x.nolink,!linkOld(p)?"No link yet - the phone copies it when Delta asks for a key":`The old link (copied ${esc(ago(p.link_at))}) is hidden - `+
     (s!=="need"||keyWaiting(p)?"no new one is needed right now":!on?"the phone copies a new one when it is back online":startOff(p)?"press Get a new link":"the phone is getting a new one, it shows here by itself"));
-d.querySelector(".lrow").hidden=!L;
-  const lk=d.querySelector(".lk");if(lk.value!==L&&document.activeElement!==lk)lk.value=L;
-  const a=d.querySelector("[data-act=open]");if(L){if(a.getAttribute("href")!==L)a.setAttribute("href",L)}else a.removeAttribute("href");
-  put(d.querySelector(".lage"),L&&p.link_at?"copied "+esc(ago(p.link_at))+(opened.has(p.id)?` · <b>you opened it ${esc(agoMs(opened.get(p.id)))} - its key goes in this block</b>`:""):"");
-  let sv;
+  hide(x.lrow,!L);
+  const lk=x.lk;if(lk.value!==L&&document.activeElement!==lk)lk.value=L;
+  const a=x.open;if(L){if(a.getAttribute("href")!==L)a.setAttribute("href",L)}else a.removeAttribute("href");
+  put(x.lage,L&&p.link_at?"copied "+esc(ago(p.link_at))+(opened.has(p.id)?` · <b>you opened it ${esc(agoMs(opened.get(p.id)))} - its key goes in this block</b>`:""):"");
+  let sv,when="";
   if(!p.key)sv="No key saved yet";
-  else{const how=p.used===p.key?(p.used_ok===true?" · ✅ it worked":p.used_ok===false?" · ❌ refused":" · typed "+esc(ago(p.used_at))):" · not typed yet";
-    sv=`Saved: <code>${esc(mask(p.key))}</code> <span>${esc(ago(p.key_at))}${how}</span><button type="button" class="btn sm ghost" data-act="clear">Clear</button>`}
-  put(d.querySelector(".saved"),sv)}
+  else{when=ago(p.key_at)+(p.used===p.key?(p.used_ok===true?" · ✅ it worked":p.used_ok===false?" · ❌ refused":" · typed "+ago(p.used_at)):" · not typed yet");
+    sv=`Saved: <code>${esc(mask(p.key))}</code> <span class="when"></span><button type="button" class="btn sm ghost" data-act="clear">Clear</button>`}
+  put(x.saved,sv);   // (the time is changed on its own, so the Clear button is never swapped under a click)
+  const w=when&&x.saved.querySelector(".when");if(w)fx.text(w,when);
+  // what changed since the last look moves a little: a new state, a new link, a newly saved key
+  d._was={s,L,key:p.key||""};
+  if(was&&d._on){if(was.s!==s)fx.enter(x.st);
+    if(L&&was.L!==L){fx.enter(x.lrow);fx.flash(x.lsec)}
+    if(p.key&&was.key!==p.key){fx.enter(x.saved);fx.flash(x.ksec,"#22c55e")}}}
 
 // the blocks keep their places while the mouse is over them or a key was saved in the last 10 s (a block that moved
 // under the cursor got a key meant for another phone - Cloud Phones 14 / 16, Dec 23 2026)
@@ -400,43 +443,83 @@ const holding=()=>{const t=Date.now();for(const [id,at] of opened)if(t-at>HOLD)o
 function markOpen(p){opened.set(p.id,Date.now())}
 function doneWith(id){if(opened.delete(id)&&!opened.size)graceTill=Date.now()+10000}
 function unhold(){opened.clear();graceTill=0}   // (another filter was picked: sort again)
-function render(){
-  const list=[...phones].sort((a,b)=>STATE[stateOf(a)][1]-STATE[stateOf(b)][1]||byName(a,b));
+// a block that has to move slides to its new place; one that comes in fades in (the first time one after the other)
+const places=()=>{const m=new Map();for(const d of blocks.values())if(d._on)m.set(d,d.getBoundingClientRect());return m};
+function slide(from){if(!fx.on())return;let i=0;
+  const to=[...places()].filter(([,b])=>b.bottom>0&&b.top<innerHeight);
+  for(const [d,b] of to){const a=from.get(d);
+    if(!a)fx.enter(d,i++);
+    else{const z=b.width/d.offsetWidth||1,dx=(a.left-b.left)/z,dy=(a.top-b.top)/z;
+      if(Math.abs(dx)>1||Math.abs(dy)>1)fx.run(d,[{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],fx.T.slow)}}}
+let lastSaved="";
+function skeleton(){const g=$("grid"),old=g.querySelectorAll(".skb");
+  if(loaded||!cfg.pass){for(const x of old)x.remove();return false}
+  if(old.length)return true;
+  const names=store.get("delta_last",[]);if(!Array.isArray(names)||!names.length)return false;
+  g.insertAdjacentHTML("beforeend",names.slice(0,60).map(n=>`<div class="skb" aria-hidden="true"><b>${esc(n)}</b><i></i><i></i></div>`).join(""));return true}
+function render(){clock();drawConn();
+  const state=new Map(phones.map(p=>[p.id,stateOf(p)])),stOf=p=>state.get(p.id);
+  const list=[...phones].sort((a,b)=>STATE[stOf(a)][1]-STATE[stOf(b)][1]||byName(a,b));
   const mine=list.filter(inPlan);   // the counters follow the SVIP / GVIP choice
-  $("nAll").textContent=mine.length;
-  $("nNeed").textContent=mine.filter(p=>stateOf(p)==="need").length;
-  $("nOk").textContent=mine.filter(p=>stateOf(p)==="ok").length;
-  const grid=$("grid"),ids=new Set(list.map(p=>p.id));
-  for(const [id,d] of blocks)if(!ids.has(id)){d.remove();blocks.delete(id)}
-  let shown=0;const hold=holding();
-  for(const p of list){let d=blocks.get(p.id);if(!d){d=mkBlock(p);blocks.set(p.id,d);grid.appendChild(d)}
-    fill(d,p);const s=stateOf(p);
-    const hit=inPlan(p)&&(filter==="all"||s===filter||(hold&&d._on))&&(!query||[p.name,p.id,p.profile].some(x=>String(x||"").toLowerCase().includes(query)));
-    if(hold&&hit&&!d._on)grid.appendChild(d);
-    d._on=hit;d.hidden=!hit;if(hit)shown++}
+  const n=(id,v)=>{const from=$(id).textContent;if(fx.text($(id),v)&&from!=="-")fx.run($(id),[{opacity:.3,transform:"translateY(5px)"},{opacity:1,transform:"none"}])};
+  n("nAll",loaded?mine.length:"-");n("nNeed",loaded?mine.filter(p=>stOf(p)==="need").length:"-");n("nOk",loaded?mine.filter(p=>stOf(p)==="ok").length:"-");
+  const grid=$("grid"),waiting=skeleton(),ae=document.activeElement;
+  const hold=holding()||!!(ae&&ae.classList.contains("kin"));   // (a key being typed holds the blocks too)
+  const hits=new Map(list.map(p=>{const d=blocks.get(p.id),s=stOf(p);
+    return [p.id,inPlan(p)&&(filter==="all"||s===filter||(hold&&!!d&&d._on))&&(!query||[p.name,p.id,p.profile].some(x=>String(x||"").toLowerCase().includes(query)))]}));
   // put the blocks in order - but never while you are in a box on the page (moving it would drop the cursor)
-  const ae=document.activeElement,cur=[...grid.querySelectorAll(":scope>.blk")],want=list.map(p=>blocks.get(p.id));
-  if(!(ae&&ae!==document.body&&grid.contains(ae))&&!overGrid&&!hold&&want.some((d,i)=>cur[i]!==d))for(const d of want)grid.appendChild(d);
-  const e=$("empty");e.hidden=shown>0;
-  e.textContent=!loaded?(cfg.pass?"Loading...":"Open Settings (gear icon) and put in the dashboard password.")
+  const cur=[...blocks.values()].map(d=>d.dataset.id),inBox=ae&&ae!==document.body&&grid.contains(ae);
+  const gone=cur.filter(id=>!hits.has(id)),sort=!inBox&&!overGrid&&!hold&&(order.length!==list.length||list.some((p,i)=>order[i]!==p.id));
+  const from=sort||gone.length||list.some(p=>!blocks.has(p.id)||blocks.get(p.id)._on!==hits.get(p.id))?places():null;
+  for(const id of gone){blocks.get(id).remove();blocks.delete(id);order=order.filter(x=>x!==id)}
+  let shown=0;
+  const last=id=>{grid.appendChild(blocks.get(id));order=order.filter(x=>x!==id);order.push(id)};
+  for(const p of list){let d=blocks.get(p.id);const hit=hits.get(p.id);if(!d){d=mkBlock(p);blocks.set(p.id,d);last(p.id)}
+    fill(d,p,stOf(p));
+    if(hold&&hit&&!d._on)last(p.id);
+    d._on=hit;hide(d,!hit);if(hit)shown++}
+  if(sort){order=list.map(p=>p.id);for(const id of order)grid.appendChild(blocks.get(id))}
+  if(from)slide(from);
+  if(loaded){const names=JSON.stringify(list.filter(p=>hits.get(p.id)).map(p=>p.name||p.id));if(names!==lastSaved){lastSaved=names;store.set("delta_last",JSON.parse(names))}}
+  const e=$("empty");hide(e,shown>0||waiting);
+  const txt=!loaded?(cfg.pass?"Loading...":"Open Settings (gear icon) and put in the dashboard password.")
     :!list.length?"No Delta phones yet. Put a phone on a profile that uses Delta (main dashboard > Profiles > Clone Set > Delta)."
     :filter==="need"&&!query?`No ${planF?planF+" ":""}phone needs a key right now ✅`:"No phone matches.";
+  fx.text(e,txt);
   if(grid.firstElementChild!==e)grid.prepend(e)}
+let order=[];   // the phones' ids in the order their blocks stand on the page
 
 // ---------- asking the database: every 5 s (30 s while this tab is hidden); unchanged answers are tiny ----------
-let busy=false,again=false,timer=null;
+// for up to 3 min after you saved a key or asked for a new link: every 2 s, so what the phone does with it shows at once
+const EVERY=5000,EVERY_SOON=2000,EVERY_HIDDEN=30000;
+let busy=false,again=false,timer=null,lite=true,edits=0;
+const soon=new Map();   // phone id -> [until when, is it done?]
+const expect=(id,done)=>soon.set(id,[Date.now()+3*60000,done]);
+function wait(){if(document.hidden)return EVERY_HIDDEN;
+  for(const [id,[till,done]] of soon){const p=findP(id);if(!p||Date.now()>till||done(p))soon.delete(id)}
+  return soon.size?EVERY_SOON:EVERY}
+// lite: online / offline times come apart from the rest, so an answer in which nothing else changed stays tiny
+async function ask(){const a=h?{p_hash:h}:{};
+  if(lite)try{return await rpc("ugc_dash_delta",{...a,p_lite:true})}catch(e){if(!/could not find the function/i.test(e.message))throw e;lite=false}
+  return rpc("ugc_dash_delta",a)}
 async function poll(){
   if(busy){again=true;return}
   clearTimeout(timer);
   if(!cfg.pass){render();return}
-  busy=true;
-  try{const r=await rpc("ugc_dash_delta",h?{p_hash:h}:{});
-    if(r){if(r.now)now=r.now;if(!r.same){h=r.h||null;phones=Array.isArray(r.phones)?r.phones:[];loaded=true}}
-    setConn(true,"Connected");
+  busy=true;const at=edits;
+  try{const r=await ask();
+    // (an answer from before a key was saved or cleared, or from before Settings changed, is not used: it would show the old key again)
+    if(at!==edits)again=true;
+    else if(r){if(r.now){srvNow=r.now;srvAt=performance.now()}
+      if(!r.same){h=r.h||null;phones=Array.isArray(r.phones)?r.phones:[];loaded=true}
+      else if(r.seen)for(const p of phones)if(r.seen[p.id])p.seen=r.seen[p.id];
+      setConn(true,"Connected")}
   }catch(e){}
   finally{busy=false;render();emgCheck();
-    if(again){again=false;poll()}else timer=setTimeout(poll,document.hidden?30000:5000)}}
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+    if(again){again=false;poll()}else timer=setTimeout(poll,wait())}}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){shownAt=performance.now();poll()}});
+addEventListener("online",()=>poll());
+setInterval(()=>{if(!document.hidden&&loaded)render()},1000);   // (the times on the blocks; nothing is asked)
 
 // ---------- copy / open / save / clear ----------
 async function copy(text){
@@ -444,6 +527,8 @@ async function copy(text){
   const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";
   document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();return ok}
 const findP=id=>phones.find(p=>p.id===id);
+// the key as it now is in the database (the list may have been read again while it was being saved)
+function setKey(id,k){edits++;h=null;const p=findP(id);if(p){p.key=k;p.key_at=k?now||Math.floor(Date.now()/1000):null}}
 async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
   const inp=d.querySelector(".kin"),btn=d.querySelector("[data-act=save]"),k=inp.value.trim();
   if(!k){toast("Paste the key first");inp.focus();return}
@@ -456,8 +541,8 @@ async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
   if(!/^FREE_[0-9a-f]{32}$/i.test(k)&&!confirm(`This doesn't look like a Delta key (FREE_ and 32 letters/numbers).\n\nSave it on ${p.name||p.id} anyway?`)){inp.focus();return}
   btn.disabled=true;
   try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:k},true);
-    inp.value="";p.key=k;p.key_at=now||Math.floor(Date.now()/1000);h=null;doneWith(p.id);inp.blur();render();
-    for(const q of twins)rpc("ugc_dash_delta_key",{p_id:q.id,p_key:""},true).then(()=>{q.key="";q.key_at=null;h=null;render()}).catch(()=>{});
+    inp.value="";setKey(p.id,k);doneWith(p.id);inp.blur();expect(p.id,q=>q.key!==k||(q.used===k&&stateOf(q)==="ok"));render();
+    for(const q of twins)rpc("ugc_dash_delta_key",{p_id:q.id,p_key:""},true).then(()=>{setKey(q.id,"");render()}).catch(()=>{});
     // (the phone is also told to type it now - and again if it is the same key it refused before: the key site can give it again)
     rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-key"},true).catch(()=>{});
     toast(twins.length?`Key moved here from ${twins[0].name||twins[0].id} (it was refused there) - ${p.name||p.id} types it in by itself`:`Key saved on ${p.name||p.id} - the phone types it in by itself`);poll()}
@@ -466,7 +551,7 @@ async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
   finally{btn.disabled=false}}
 async function clearKey(d){const p=findP(d.dataset.id);if(!p||!p.key)return;
   if(!confirm(`Clear the saved key of ${p.name||p.id}?\nThe phone stops typing it in.`))return;
-  try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:""},true);p.key="";p.key_at=null;h=null;render();toast("Key cleared");poll()}
+  try{await rpc("ugc_dash_delta_key",{p_id:p.id,p_key:""},true);setKey(p.id,"");render();toast("Key cleared");poll()}
   catch(e){toast("Not cleared: "+e.message)}}
 $("grid").addEventListener("click",async e=>{const b=e.target.closest("[data-act]"),d=e.target.closest(".blk");if(!d)return;
   if(e.target.classList.contains("lk")){e.target.select();return}
@@ -476,7 +561,7 @@ $("grid").addEventListener("click",async e=>{const b=e.target.closest("[data-act
   else if(act==="open"&&!b.getAttribute("href"))e.preventDefault();
   else if(act==="save")saveKey(d);
   else if(act==="clear")clearKey(d)
-  else if(act==="relink"&&p){b.disabled=true;try{await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-link"},true);toast(`Asked ${p.name||p.id} for a new link - it shows here in about a minute (up to 10 if a tab has to be restarted first)`)}
+  else if(act==="relink"&&p){b.disabled=true;try{await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-link"},true);const was=p.link_at||0;expect(p.id,q=>(q.link_at||0)>was);poll();toast(`Asked ${p.name||p.id} for a new link - it shows here in about a minute (up to 10 if a tab has to be restarted first)`)}
     catch(err){toast("Not sent: "+(err.message||err))}finally{setTimeout(()=>{b.disabled=false},20000)}}});
 $("grid").addEventListener("pointerenter",()=>{overGrid=true;clearTimeout(overT)});
 $("grid").addEventListener("pointerleave",()=>{clearTimeout(overT);overT=setTimeout(()=>{overGrid=false;render()},1500)});
@@ -508,8 +593,9 @@ $("setForm").addEventListener("submit",e=>{e.preventDefault();
   const n={url:$("setUrl").value.trim()||DEF_URL,key:$("setKey").value.trim()||DEF_KEY,pass:$("setPass").value.trim()};
   const changed=n.url!==cfg.url||n.key!==cfg.key||n.pass!==cfg.pass;
   cfg=n;store.set("sb_url",cfg.url);store.set("sb_key",cfg.key);store.set("sb_pass",cfg.pass);$("settings").classList.remove("show");
-  if(changed){h=null;phones=[];loaded=false;setConn(false,"Connecting...");render();poll()}});
+  if(changed){edits++;h=null;phones=[];loaded=false;srvNow=0;setConn(false,"Connecting...");render();poll()}});
 
+if(cfg.pass)setConn(false,"Connecting...");
 render();
 if(cfg.pass)poll();else openSettings();
 }
