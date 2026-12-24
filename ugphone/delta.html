@@ -193,7 +193,7 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 </div>
 <div class="emg" id="emg" role="alert" hidden>
   <h2>🚨 EMERGENCY 🚨</h2><p id="emgTxt"></p><ul id="emgList"></ul>
-  <div class="foot"><button type="button" class="btn" id="emgClose" title="Comes back in 2 minutes if a phone still needs a key">Close</button></div>
+  <div class="foot"><button type="button" class="btn" id="emgPc" hidden title="Shows the EMERGENCY as a Windows notification too, while this page is open (minimized is fine)">Turn on PC alerts</button><button type="button" class="btn" id="emgClose" title="Comes back in 2 minutes if a phone still needs a key">Close</button></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -283,9 +283,36 @@ function emgDraw(list){const seenAt=store.get("emg_closed",{}),t=Date.now(),box=
     const txt=`${n} phone${n===1?" needs":"s need"} a Delta key (${tabs} tab${tabs===1?"":"s"})`;
     const li=list.map(p=>`<li>${esc(p.name||p.id)}${cnt(p)>1?` <small>${cnt(p)} tabs</small>`:""}</li>`).join("");
     if(box._h!==txt+li){box._h=txt+li;$("emgTxt").textContent=txt;$("emgList").innerHTML=li}}
-  box.hidden=!show}
+  box.hidden=!show;emgPc(list,show)}
 function emgClose(){const t=Date.now(),o=Object.fromEntries(Object.entries(store.get("emg_closed",{})).filter(([,at])=>t-at<EMG_AGAIN));for(const id of $("emg")._ids||[])o[id]=t;store.set("emg_closed",o);$("emg").hidden=true}
 $("emgClose").onclick=emgClose;
+// PC alert: the EMERGENCY also shows as a Windows notification, outside the browser, while a dashboard page is open in
+// it (minimized or behind other windows is fine). It comes when a phone starts needing a key, and again every 10 min
+// while one still does; never while you look at this page, or for 2 min after Close. The pages share one list in this
+// browser, so the main page and Delta Keys open together alert once. It goes away by itself when no phone needs a key.
+const EMG_PC_AGAIN=10*60000,pcHas=()=>"Notification" in window,pcOn=()=>pcHas()&&Notification.permission==="granted";
+let emgN=null,pcAsking=false;
+function emgPc(list,show){$("emgPc").hidden=!pcHas()||pcOn();
+  if(!list.length){if(emgN){try{emgN.close()}catch(e){}emgN=null}return}
+  if(!show||!pcOn())return;
+  const t=Date.now(),sent=Object.fromEntries(Object.entries(store.get("emg_pc",{})).filter(([,at])=>t-at<EMG_PC_AGAIN));
+  if(!list.some(p=>!sent[p.id]))return;
+  for(const p of list)sent[p.id]=t;store.set("emg_pc",sent);
+  if(!document.hidden&&document.hasFocus())return;   // the pop-up is in front of you
+  const names=list.map(p=>p.name||p.id),tabs=list.reduce((s,p)=>s+Object.values(p.tabs||{}).filter(v=>v==="need"||v==="bad").length,0);
+  const body=(names.length>4?names.slice(0,4).join(", ")+` and ${names.length-4} more`:names.join(", "))+` (${tabs} tab${tabs===1?"":"s"})`;
+  try{const n=new Notification(`🚨 EMERGENCY: ${list.length} phone${list.length===1?" needs":"s need"} a Delta key`,
+      {body,tag:"ugc-emg",renotify:true,requireInteraction:true,icon:(document.querySelector("link[rel=icon]")||{}).href});
+    n.onclick=()=>{window.focus();n.close()};emgN=n}catch(e){}}
+function pcAsk(){if(!pcHas()||pcAsking)return;
+  if(Notification.permission==="denied"){toast("PC alerts are blocked for this page: click the icon left of the web address, set Notifications to Allow, then reload");return}
+  pcAsking=true;
+  Promise.resolve(Notification.requestPermission()).then(v=>{if(v!=="granted")return;$("emgPc").hidden=true;toast("PC alerts are on");
+    try{new Notification("PC alerts are on ✅",{body:"An EMERGENCY (a phone needs a Delta key) now also shows here, outside the browser, while a dashboard page is open."})}catch(e){}})
+    .catch(()=>{}).finally(()=>{pcAsking=false})}
+$("emgPc").onclick=pcAsk;
+// asked once by itself, on your first click on the page (browsers only ask after a click)
+addEventListener("pointerdown",()=>{if(pcHas()&&Notification.permission==="default"&&!store.get("emg_pc_asked",false)){store.set("emg_pc_asked",true);pcAsk()}},true);
 // needs a key from you: not one with a saved key still to be typed, an offline phone or one with Start off (they type nothing)
 const needsYou=p=>stateOf(p)==="need"&&!keyWaiting(p)&&isOn(p)&&!startOff(p)&&p.delta!==false;
 const emgCheck=()=>emgDraw(phones.filter(needsYou).sort(byName));
