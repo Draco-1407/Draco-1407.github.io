@@ -17,6 +17,17 @@
    block; the phone types it into all its tabs by itself. Same look as index.html (near-black, #161616 cards, orange) */
 :root{--bg:#0b0b0b;--card:#161616;--rail:#131313;--row:#1f1f1f;--row2:#2a2a2a;--line:#262626;
 --ink:#f4f4f4;--muted:#9a9a9a;--cy:#ffa94d;--cy-ink:#2b1500;--green:#22c55e;--red:#ef4444;--amber:#facc15;--beige:#d6c09a;--r:22px}
+/* ===== SHARED KIT css: the same block in index.html and delta.html (tools/check.sh refuses a difference) =====
+   One set of timings for every animation: var(--t-fast) presses and hovers, var(--t) things that open, close or change,
+   var(--t-slow) a page. Animate only transform and opacity (the graphics chip does those, so the page stays light), and nothing
+   that loops, except a small "working on it" dot. Entering things: animation:k-in var(--t) var(--ease) backwards */
+:root{--t-fast:.12s;--t:.2s;--t-slow:.32s;--ease:cubic-bezier(.2,.8,.2,1);--ease-pop:cubic-bezier(.3,1.35,.5,1)}
+@keyframes k-fade{from{opacity:0}}
+@keyframes k-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes k-pop{from{opacity:0;transform:scale(.96)}}
+/* the computer's "reduce motion" setting: everything still works, nothing moves */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* ===== SHARED KIT css end ===== */
 *{box-sizing:border-box;min-width:0;scrollbar-width:thin;scrollbar-color:#323232 transparent}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -137,7 +148,6 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
  .krow input::placeholder{font-size:13px}
  .box{padding:18px;max-height:calc(100dvh - 24px);overflow:auto}
  .toast{bottom:max(18px,env(safe-area-inset-bottom))}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -200,6 +210,25 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 <script>
 {
 const $=id=>document.getElementById(id);
+// ===== SHARED KIT js: the same block in index.html and delta.html (tools/check.sh refuses a difference) =====
+// Values go on the page through fx: it writes only what changed (an unchanged value costs nothing), always the true value
+// at once (an animation is only a look on top: never a number counting through values that were never real), and moves
+// nothing while the page is in the background or the computer asks for reduced motion.
+const fx={T:{fast:120,base:200,slow:320},EASE:"cubic-bezier(.2,.8,.2,1)",_mq:matchMedia("(prefers-reduced-motion: reduce)"),
+  on:()=>!document.hidden&&!fx._mq.matches,
+  run(el,frames,ms,delay){if(fx.on()&&el.animate)el.animate(frames,{duration:ms||fx.T.base,delay:delay||0,easing:fx.EASE,fill:"backwards"})},
+  // something new came in; i = its place in a group that comes in together (each a little later, 12 at most)
+  enter(el,i){fx.run(el,[{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],fx.T.base,Math.min(i||0,12)*20)},
+  // a value that matters changed: it lights up in this colour and fades back (not for what changes at every check: ages, CPU, RAM)
+  flash(el,colour){fx.run(el,[{color:colour||"#ffa94d"},{}],900)},
+  // el holds only text. flash: a colour (or true) = light up when it changes from one real value to another. Returns true when it changed
+  text(el,v,flash){v=String(v??"");const old=el.textContent;if(old===v)return false;el.textContent=v;
+    if(flash&&v&&old&&old!=="-")fx.flash(el,flash===true?"":flash);return true},
+  // the same for html (esc() whatever comes from outside). Use it for every write to that el: it remembers the last one
+  html(el,v){if(el._h===v)return false;el._h=v;el.innerHTML=v;return true},
+  cls(el,v){if(el.className===v)return false;el.className=v;return true},
+  attr(el,k,v){v=String(v??"");if(el.getAttribute(k)===v)return false;el.setAttribute(k,v);return true}};
+// ===== SHARED KIT js end =====
 // fit to the screen, same as the main dashboard: computers get everything a bit smaller unless the window is very big; phones never
 function fitZoom(){const w=innerWidth,h=innerHeight,z=w<=760?1:Math.round(100*Math.max(.7,Math.min(1,w/2300,h/1140)))/100;
   const d=document.documentElement;d.style.zoom=z===1?"":String(z);d.style.setProperty("--z",String(z))}
@@ -319,7 +348,7 @@ const emgCheck=()=>emgDraw(phones.filter(needsYou).sort(byName));
 
 // ---------- the blocks: made once per phone and then only changed in place, so a key being typed is never wiped ----------
 const blocks=new Map();
-function put(el,html){if(el._h!==html){el._h=html;el.innerHTML=html}}
+const put=fx.html;
 function mkBlock(p){const d=document.createElement("article");d.className="blk";d.dataset.id=p.id;
   d.innerHTML=`<div class="bh"></div><div class="st"></div><div class="tabs"></div><ul class="why"></ul>
   <div class="sec"><div class="sl">Key link</div><div class="nolink">No link yet - the phone copies it when Delta asks for a key</div>
