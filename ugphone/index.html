@@ -1553,24 +1553,25 @@ function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id==
   $("prDel").disabled=!p||p.is_default;$("prDel").title=p&&p.is_default?"The main profile can't be deleted - press Change profile on another profile first":"";
   $("prMkDef").disabled=!p||p.is_default;$("prCopy").disabled=!p;prSum()}
 // ---- the profile's summary: its phones and their accounts (counted by the database; only tabs that are on) ----
-let sumData={};   // { phone id: [accounts, farming, in the game - script not confirmed, need you, not in the game] }
+let sumData={};   // { phone id: [accounts, farming, in the game - script not confirmed, need you, not in the game, Stop is on] }
 const prPhonesOf=pr=>[...phones.values()].filter(p=>!isUg(p.id)&&(profOf(p)||{}).id===pr.id).sort((a,b)=>byName(String(a.name),String(b.name)));
 // a phone that is offline can't be farming: its accounts count as "not in the game" (the ones that need you stay)
-const phSum=p=>{const c=sumData[p.id]||[0,0,0,0,0];return isOn(p.id)?c:[c[0],0,0,c[3],c[0]-c[3]]};
+const phSum=p=>{const c=sumData[p.id]||[0,0,0,0,0,0];return isOn(p.id)?c:[c[0],0,0,c[3],c[0]-c[3],0]};
 let sumHash="";   // the hash of sumData: {same:true} back when nothing changed (null = the database has no p_hash yet)
 async function loadSummary(){if(!prOpen)return;const h=sumHash;
   try{let r=await rpc("ugc_dash_summary",h==null?{}:{p_hash:h});if(h!=null){if(r&&r.same)return;sumHash=r&&r.h||"";r=r&&r.data}sumData=r||{}}
   catch(e){if(h!=null&&/^404/.test(e.message))sumHash=null;return}prSum()}
 function prSum(){const box=$("prSum"),list=$("prPhones");if(!prOpen)return;const pr=prCur==="new"?null:profiles.find(x=>x.id===prCur);
   if(!pr){box.hidden=true;patch(list,"");return}
-  const ps=prPhonesOf(pr),on=ps.filter(p=>isOn(p.id)).length,t=[0,0,0,0,0];for(const p of ps)phSum(p).forEach((v,i)=>t[i]+=v);
+  const ps=prPhonesOf(pr),on=ps.filter(p=>isOn(p.id)).length,t=[0,0,0,0,0,0];for(const p of ps)phSum(p).forEach((v,i)=>t[i]+=v);
   box.hidden=false;
   if(box._pr!==pr.id){box._pr=pr.id;box.textContent="";box._h=null}   // (another profile: its numbers are not a change)
   patch(box,`<span class="sl">Phones</span><div class="sumt"><span><b data-fl>${ps.length}</b>total</span><span class="g"><b data-fl>${on}</b>online</span><span class="m"><b data-fl>${ps.length-on}</b>offline</span></div>
     <span class="sl">Accounts</span><div class="sumt"><span><b data-fl>${t[0]}</b>total</span><span class="g" title="In the game and the script ran"><b data-fl>${t[1]}</b>farming</span>
     <span class="y" title="In the game, but the script's signal is not there (yet)"><b data-fl>${t[2]}</b>in game, not confirmed</span>
     <span class="m" title="Logged in or logged out, not in the game - also every account of a phone that is offline"><b data-fl>${t[4]}</b>not in game</span>
-    <span class="r" title="Log in failed, a pop-up, an account locked or banned by Roblox, or the script did not run after 3 rejoins"><b data-fl>${t[3]}</b>need you</span></div>
+    <span class="m" title="On a phone where Stop is on - also when the tab is still in the game"><b data-fl>${t[5]}</b>stopped</span>
+    <span class="r" title="Log in failed, a pop-up, an account locked or banned by Roblox, logged out for 30 minutes, or the script did not run after 3 rejoins"><b data-fl>${t[3]}</b>need you</span></div>
     <span class="sn">Accounts on tabs that are on. A phone that is offline counts as not in the game.</span>`);
   patch(list,ps.map(p=>{const o=isOn(p.id),c=phSum(p),cs=(p.info||{}).clone_set;
     const warn=cs===undefined?"":!cs?"no clones yet - run Set Up Clones":cs!==pr.clone_release?`has the ${setName(cs)} clones - run Set Up Clones for ${setName(pr.clone_release)}`:"";
