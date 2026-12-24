@@ -815,6 +815,8 @@ function setConn(ok,txt){connected=ok;$("connDot").className="dot"+(ok?" on":"")
 function ago(s){if(!s)return"never";const d=Math.max(0,(now||Date.now()/1000)-s);return d<60?Math.round(d)+"s ago":d<3600?Math.round(d/60)+"m ago":d<86400?Math.round(d/3600)+"h ago":Math.round(d/86400)+"d ago"}
 const iso=e=>new Date(e*1000).toISOString();
 function save(){store.set("sel2",[...sel]);store.set("batches",batches.slice(0,40));store.set("after_cmd",afterCmd)}
+// an offline phone's screen: since when (still on on ugphone.com = floatwin isn't running: restart it there)
+const offTxt=id=>seen[id]?"Offline - last seen "+ago(seen[id]):"Offline";
 const isOn=id=>!isExp(id)&&now-(seen[id]||0)<OFFLINE_AFTER;
 // a phone that is still reporting in is running, so it can't be expired (a wrong "Renew" read on the UgPhone page
 // must never hide a working phone)
@@ -977,7 +979,7 @@ function renderPhones(){
     const s=c.querySelector(".screen"),f=frames.get(p.id),img=s.querySelector("img");
     if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;
       img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
-    else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=isExp(p.id)?"":ugBusy(p)?ugJob(p).step:isRepl(p)?"New device - tick it and press Auto Set Up":!on?"Offline":inf.screen_tool===false?"Update this phone to see its screen":"Loading screen..."}
+    else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=isExp(p.id)?"":ugBusy(p)?ugJob(p).step:isRepl(p)?"New device - tick it and press Auto Set Up":!on?offTxt(p.id):inf.screen_tool===false?"Update this phone to see its screen":"Loading screen..."}
   });
 }
 function expTag(c,on){const sc=c.querySelector(".screen");let x=sc.querySelector(".exp");
@@ -2046,7 +2048,7 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   const s=$("ppScreen"),img=s.querySelector("img"),f=frames.get(ppId);
   if(f&&on){img.hidden=false;if(img.dataset.at!=f.at){img.src="data:image/jpeg;base64,"+f.img;img.dataset.at=f.at;img.onload=()=>{if(img.naturalWidth)s.style.aspectRatio=img.naturalWidth+"/"+img.naturalHeight}}
     s.classList.add("has");s.querySelector(".age").textContent=ago(f.at)}
-  else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=on?"Loading screen...":"Offline"}}
+  else{s.classList.remove("has");img.hidden=true;s.querySelector(".ns").textContent=on?"Loading screen...":offTxt(p.id)}}
 async function ppSave(){if(!ppId)return;
   if(!ppRows){$("ppMsg").textContent="Not saved - this phone's accounts are still loading. Press Save again when they show";return}
   const list=[];for(let k=1;k<=NT;k++){const l=getL(k);if(l||ppWas[k])list.push({clone:k,login:l})}   // (empty and nothing was shown there: left out, an empty login deletes)
