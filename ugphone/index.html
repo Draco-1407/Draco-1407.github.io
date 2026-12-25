@@ -439,12 +439,12 @@ html{-webkit-text-size-adjust:100%}
 .ovbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:none}.ovchips{display:flex;gap:8px;flex-wrap:wrap;flex:1}
 .ovchip{border:1px solid var(--line);background:transparent;color:#fff;border-radius:999px;padding:10px 18px;min-height:40px;font-family:inherit;font-size:14px;line-height:1;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .ovchip:hover{border-color:#555;color:#fff}
-.ovchip b{color:#fff;font-weight:800}.ovchip i{width:9px;height:9px;border-radius:50%;background:#555}.ovchip.ok i{background:#22c55e}.ovchip.wait i{background:var(--amber)}.ovchip.bad i{background:var(--red)}.ovchip.mv i{background:#38bdf8}
+.ovchip b{color:#fff;font-weight:800}.ovchip i{width:9px;height:9px;border-radius:50%;background:#555}.ovchip.ok i{background:#22c55e}.ovchip.wait i{background:var(--amber)}.ovchip.bad i{background:var(--red)}.ovchip.mv i{background:#38bdf8}.ovchip.cd i{background:#c084fc}
 .ovchip.on{border-color:var(--ink);color:var(--ink)}.ovq{max-width:260px}.gsq{width:300px;min-height:38px}.gsq input{min-width:0;min-height:36px;font-size:14px}
 .ovt td{text-align:left!important}.gst.ovt th:nth-child(3),.gst.ovt td:nth-child(3){padding-left:14px}.ovt th{text-align:left!important}.ovt tbody tr{cursor:pointer}.ovt tbody tr:hover td{background:rgba(255,255,255,.03)}
 .ovt td.ovp b{font-weight:700}.ovt td.ovp small{color:var(--muted);font-size:11px;margin-left:6px}.ovt td.ac{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
 .gst.ovt td.st .pst{justify-content:flex-start;white-space:normal}.gst.ovt th:nth-child(1){width:30%}.gst.ovt th:nth-child(2){width:28%}.ovt td.st small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin:2px 0 0 14px;white-space:normal}
-.pst.mv i{background:#38bdf8}
+.pst.mv i{background:#38bdf8}.pst.cd i{background:#c084fc}
 @media(max-width:700px){.gst.ovt tr{grid-template-columns:1fr 1fr!important}.gst.ovt td.st{grid-column:1/-1}.gst.ovt td::before{text-align:left}.ovt td{text-align:left!important}.ovq,.gsq{max-width:none;width:100%}#gspage .ppacts{flex-wrap:wrap}}
 .gst th,.gst td{text-align:center;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
 .gst th:first-child,.gst td:first-child{text-align:left}.gst th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card)}
@@ -1140,12 +1140,14 @@ function farmOf(p){
   const rows=fmRows.get(p.id)||[];if(!rows.length)return["bad","NO ACCOUNTS","No tab has an account - nothing is farming"];
   // (STUCK gives way to a tab that needs you: that is what you can do something about. While most tabs farm, the others get
   //  30 min instead of 10: they join one at a time. A tab whose turn to get Delta's key hasn't come yet isn't stuck)
-  let bad="",join=0,mv=0;const tip=[],st=rows.map(ovState),lim=st.filter(s=>s[0]==="farm").length*2>rows.length?FM_STUCK*3:FM_STUCK;
+  // (Kicked (CD): a tab that waits out its hour on purpose - never STUCK or a problem, and not counted for "most tabs farm")
+  let bad="",join=0,mv=0,cd=0;const tip=[],st=rows.map(ovState),ncd=st.filter(s=>s[0]==="cd").length,lim=st.filter(s=>s[0]==="farm").length*2>rows.length-ncd?FM_STUCK*3:FM_STUCK;
   for(const [i,x] of rows.entries()){const s=st[i];let g=s[0],l=s[2];
-    if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&clock()-t>lim&&!/^waiting for the script - Delta's key/.test(x.note||"")){g="stuck";l="Stuck - "+(s[0]==="move"?"moving server":"not farming")+" for "+Math.floor((clock()-t)/60)+" min ("+l+")";bad=bad||"STUCK"}else if(g==="move")mv++;else join++}
+    if(g==="cd")cd++;
+    else if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&clock()-t>lim&&!/^waiting for the script - Delta's key/.test(x.note||"")){g="stuck";l="Stuck - "+(s[0]==="move"?"moving server":"not farming")+" for "+Math.floor((clock()-t)/60)+" min ("+l+")";bad=bad||"STUCK"}else if(g==="move")mv++;else join++}
     else if(g!=="farm")bad=(bad!=="STUCK"&&bad)||(g==="locked"?"LOCKED":l==="Stopped"?"STOPPED":l==="No account"?"NO ACCOUNT":g==="off"?"OFFLINE":l.toUpperCase());
     tip.push("Tab "+x.tab+(x.user?" ("+x.user+")":"")+": "+l+(s[3]?" - "+s[3]:""))}
-  return bad?["bad",bad,tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:mv?["join","MOVING SERVER",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
+  return bad?["bad",bad,tip.join("\n")]:cd?["join","KICKED (CD)",tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:mv?["join","MOVING SERVER",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
 const phaseOf=p=>isProc(p)?"proc":farmOf(p)[0];
 // the UgPhone plan (SVIP, GVIP, ...): the linked UgPhone card's plan name, else guessed from the plan's RAM + cores
 function planOf(p){const d=isUg(p.id)?p.ug:ugOf(p),n=String((d&&d.plan)||"").toUpperCase();if(n)return n;
@@ -1808,7 +1810,7 @@ function gsState(r){   // what the account is doing now (the same words as the O
   const v=liveState(r.status,r.note);if(v&&v[0]==="locked")return[v[1],v[2]];
   if(!r.online)return["off","Phone offline"];
   if(/^farming/i.test(r.note||"")&&r.status==="in_game")return["ok","Farming"+gsLen(r.since)];
-  if(v)return[v[1],v[2]];if(r.status==="failed"&&/^kicked/i.test(r.note||""))return["bad","Kicked"];
+  if(v)return[v[1],v[2]];if(r.status==="failed"&&/^kicked \(cd\)/i.test(r.note||""))return["cd","Kicked (CD)"];if(r.status==="failed"&&/^kicked/i.test(r.note||""))return["bad","Kicked"];
   const m=ST[r.status]||["",r.status||"-"];return[m[0],m[1]]}
 // how long this session has run (since the tab joined its game - a rejoin or restart starts again): " (28m)", " (1h 30m)"
 const gsLen=t=>t?` (${ovDur(t)})`:"";
@@ -1897,6 +1899,9 @@ function ovState(x){const n=x.note||"",at=x.at?" · "+ago(x.at):"";
   if(!x.online)return["off","bad","Phone offline","last seen "+ago(x.seen)];
   if(!x.user)return["empty","","No account","tab is on but has no account saved"];
   if(!x.farm)return["off","off","Stopped",(x.status==="in_game"?"still in the game":x.open===false?"the tab is closed":x.status==="signed_in"?"not in the game":(ST[x.status]||["",x.status||"-"])[1])+" - Stop is on"+at];
+  // Kicked (CD): an Invalid position kick again within the hour - the phone leaves the tab on the Roblox home page until its
+  // hour is over, then rejoins it once (not stuck, not a problem: it waits on purpose)
+  if(x.status==="failed"&&/^kicked \(cd\)/i.test(n))return["cd","cd","Kicked (CD)",n.replace(/^kicked \(cd\) - /i,"")+at];
   // (a move is asked for, then waits for a break between rounds: most land within 70 s. A tab that is still farming 90 s
   //  later didn't move - it was shown as "Transferring" for up to 6 minutes; a frozen one is frozen, not moving)
   if(x.move&&(x.status==="in_game"||x.status==="signed_in")&&!/frozen|quiet/i.test(n)&&!(/^farming/i.test(n)&&clock()-x.move_at>90))return["move","mv","Transferring Server",(OV_MV[x.move]||x.move)+" · moving for "+ovDur(x.move_at)];
@@ -1909,7 +1914,7 @@ function ovState(x){const n=x.note||"",at=x.at?" · "+ago(x.at):"";
   if(x.status==="failed")return["problem","bad",/^kicked/i.test(n)?"Kicked":"Failed",n+at];
   if(x.status==="new")return["join","","Not logged in yet","logs in by itself when Start is on"];
   return["join","",x.status||"-",n+at]}
-const OV_CH=[["farm","ok","Farming"],["join","wait","Joining / Loading"],["move","mv","Transferring Server"],["locked","bad","Locked"],["problem","bad","Problems"],["off","","Offline / Stopped"],["empty","","No account"]];
+const OV_CH=[["farm","ok","Farming"],["join","wait","Joining / Loading"],["move","mv","Transferring Server"],["cd","cd","Kicked (CD)"],["locked","bad","Locked"],["problem","bad","Problems"],["off","","Offline / Stopped"],["empty","","No account"]];
 const ovStamp=()=>{$("ovAt").textContent="Updated "+new Date(ovData.now*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 2 s"};
 function ovDraw(){const d=ovData;if(!d)return;ovDrawn=Date.now();ovStamp();
   const all=(d.rows||[]).map(x=>({...x,s:ovState(x)})),cnt={};for(const x of all)cnt[x.s[0]]=(cnt[x.s[0]]||0)+1;
