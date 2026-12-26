@@ -116,7 +116,7 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
 .lrow input,.krow input{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--row2);padding:6px 10px;font:12.5px/1.3 ui-monospace,Consolas,monospace;outline:none;color:inherit;transition:border-color var(--t-fast)}
 .lrow input{cursor:text;text-overflow:ellipsis}
 .lrow input:focus,.krow input:focus{border-color:var(--cy)}
-.krow input{font-size:13.5px}.krow input::placeholder{font:500 12.5px Poppins,system-ui,sans-serif;color:#7a7a7a}
+.krow input{font-size:13.5px;min-width:0}.krow input::placeholder{font:500 12.5px Poppins,system-ui,sans-serif;color:#7a7a7a}
 .sub{font-size:11.5px;color:var(--muted)}.sub:empty{display:none}
 .nolink{font-size:12.5px;color:var(--muted)}
 .saved{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
@@ -200,10 +200,10 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
         <button type="button" data-p="SVIP" aria-pressed="false" title="Show only SVIP phones (press again to show all)">SVIP</button><button type="button" data-p="GVIP" aria-pressed="false" title="Show only GVIP phones (press again to show all)">GVIP</button>
       </div>
       <div class="bacts">
-        <button type="button" class="btn" id="copyAll" title="Copy the key link of every phone that needs a key - one per line, &quot;Phone name: link&quot;">Copy all links</button>
-        <button type="button" class="btn cy" id="openAll" title="Open the key link of every phone that needs a key, each in a new tab">Open all links</button>
+        <button type="button" class="btn" id="copyAll" title="Copy the key link of every phone that needs a key - one per line, &quot;Phone name: link&quot;">Copy All Links</button>
+        <button type="button" class="btn cy" id="openAll" title="Open the key link of every phone that needs a key, each in a new tab">Open All Links</button>
       </div>
-      <p class="note">When Delta asks a phone for a key, the phone presses Delta's "Get Key" by itself and its link shows up here. Open the link, get the key, paste it in that phone's block and press Save key - the phone types it into all its tabs by itself. 1 key = 1 phone (Delta locks the key to the phone). The blocks stay in place from the moment you open a link until you save its key.</p>
+      <p class="note">When Delta asks a phone for a key, the phone presses Delta's "Get Key" by itself and its link shows up here. Open the link, get the key, paste it in that phone's block and press Save Key - the phone types it into all its tabs by itself. 1 key = 1 phone (Delta locks the key to the phone). The blocks stay in place from the moment you open a link until you save its key.</p>
     </section>
 
     <div class="grid" id="grid"><div class="empty" id="empty">Loading...</div></div>
@@ -392,7 +392,7 @@ function mkBlock(p){const d=document.createElement("article");d.className="blk";
     <div class="sub"><button type="button" class="btn sm ghost" data-act="relink" title="The phone presses Delta's Get key again and sends the new link. Works with Start off and with Roblox's Disconnected box up; if no link comes, the phone restarts a tab, rejoins and tries again">Get a new link</button></div>
     <div class="sub lage"></div></div>
   <div class="sec"><div class="sl">Key</div>
-    <div class="krow"><input class="kin" type="text" name="dkey-${esc(p.id)}" placeholder="Paste the key here (FREE_...)" aria-label="Key for this phone" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore enterkeyhint="done"><button type="button" class="btn sm cy" data-act="save">Save key</button></div>
+    <div class="krow"><input class="kin" type="text" name="dkey-${esc(p.id)}" placeholder="Paste key here" aria-label="Key for this phone" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" data-lpignore="true" data-1p-ignore enterkeyhint="done"><button type="button" class="btn sm" data-act="paste" title="Puts the key you copied into the box">Paste Key</button><button type="button" class="btn sm cy" data-act="save">Save Key</button></div>
     <div class="saved"></div></div>`;
   return d}
 // the parts of a block, looked up once
@@ -528,6 +528,12 @@ async function copy(text){
   try{await navigator.clipboard.writeText(text);return true}catch(e){}
   const t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.cssText="position:fixed;left:-9999px;top:0";
   document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();return ok}
+// Paste: the copied key goes into the box (just the FREE_ key when the copied text has more around it); Save Key still saves it
+async function pasteKey(d){const inp=d.querySelector(".kin");let t="";
+  try{t=await navigator.clipboard.readText()}catch(e){toast("Couldn't read what you copied - allow it in the browser, or press and hold the box to paste");inp.focus();return}
+  t=(t||"").trim();const m=t.match(/FREE_[0-9a-f]{32}/i);if(m)t=m[0];
+  if(!t){toast("Nothing copied yet - copy the key first");inp.focus();return}
+  inp.value=t;inp.focus();inp.setSelectionRange(t.length,t.length);toast("Key pasted - press Save Key")}
 const findP=id=>phones.find(p=>p.id===id);
 // the key as it now is in the database (the list may have been read again while it was being saved)
 function setKey(id,k){edits++;h=null;const p=findP(id);if(p){p.key=k;p.key_at=k?now||Math.floor(Date.now()/1000):null}}
@@ -561,6 +567,7 @@ $("grid").addEventListener("click",async e=>{const b=e.target.closest("[data-act
   if((act==="copy"||act==="open")&&p&&linkOf(p)){markOpen(p);render()}
   if(act==="copy"&&p&&linkOf(p))toast(await copy(linkOf(p))?`Link of ${p.name||p.id} copied`:"Couldn't copy - press and hold the link to copy it");
   else if(act==="open"&&!b.getAttribute("href"))e.preventDefault();
+  else if(act==="paste")pasteKey(d);
   else if(act==="save")saveKey(d);
   else if(act==="clear")clearKey(d)
   else if(act==="relink"&&p){b.disabled=true;try{await rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-link"},true);const was=p.link_at||0;expect(p.id,q=>(q.link_at||0)>was);poll();toast(`Asked ${p.name||p.id} for a new link - it shows here in about a minute (up to 10 if a tab has to be restarted first)`)}
