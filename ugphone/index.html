@@ -1149,19 +1149,22 @@ function farmOf(p){
   // (STUCK gives way to a tab that needs you: that is what you can do something about. While most tabs farm, the others get
   //  30 min instead of 10: they join one at a time. A tab whose turn to get Delta's key hasn't come yet isn't stuck)
   // (Kicked (CD): a tab that waits out its hour on purpose - never STUCK or a problem, and not counted for "most tabs farm")
-  let bad="",join=0,mv=0,cd=0,lk=0,held="";const tip=[],st=rows.map(ovState),ncd=st.filter(s=>s[0]==="cd").length,lim=st.filter(s=>s[0]==="farm").length*2>rows.length-ncd?FM_STUCK*3:FM_STUCK;
+  let bad="",join=0,mv=0,cd=0,lk=0,sk=0,held="";const tip=[],st=rows.map(ovState),ncd=st.filter(s=>s[0]==="cd").length,lim=st.filter(s=>s[0]==="farm").length*2>rows.length-ncd?FM_STUCK*3:FM_STUCK;
   for(const [i,x] of rows.entries()){const s=st[i];let g=s[0],l=s[2];
     if(g==="cd")cd++;
     else if(g==="join"&&x.status==="failed"&&isHold(x.note))held=held||l.toUpperCase();   // (waits for its next try on purpose: never STUCK)
-    else if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&clock()-t>lim&&!/^waiting for the script - Delta's key/.test(x.note||"")){g="stuck";l="Stuck - "+(s[0]==="move"?"moving server":"not farming")+" for "+Math.floor((clock()-t)/60)+" min ("+l+")";bad=bad||"STUCK"}else if(g==="move")mv++;else join++}
+    else if(g==="join"||g==="move"){const t=g==="move"?x.move_at:(x.chg||x.at);if(t&&clock()-t>lim&&!/^waiting for the script - Delta's key/.test(x.note||"")){g="stuck";l="Stuck - "+(s[0]==="move"?"moving server":"not farming")+" for "+Math.floor((clock()-t)/60)+" min ("+l+")";sk++}else if(g==="move")mv++;else join++}
     else if(g==="locked")lk++;   // (a locked tab - its account needs replacing - doesn't call a phone whose other tabs farm LOCKED: see below)
-    else if(g!=="farm")bad=(bad!=="STUCK"&&bad)||(l==="Stopped"?"STOPPED":l==="No account"?"NO ACCOUNT":g==="off"?"OFFLINE":l.toUpperCase());
+    else if(g!=="farm")bad=bad||(l==="Stopped"?"STOPPED":l==="No account"?"NO ACCOUNT":g==="off"?"OFFLINE":l.toUpperCase());
     tip.push("Tab "+x.tab+(x.user?" ("+x.user+")":"")+": "+l+(s[3]?" - "+s[3]:""))}
-  // (Draco, Dec 26: Cloud Phone 5 SVIP said LOCKED while 6 of its tabs farmed - one tab's account was locked. A locked tab is
-  //  only the phone's word when no tab farms; otherwise the word says what the rest does, and how many tabs are locked)
+  // (Draco, Dec 26: Cloud Phone 5 SVIP said LOCKED, then STUCK, while 7 of its 8 tabs farmed - one tab's account was locked.
+  //  A locked or stuck tab is only the phone's word when no tab farms; otherwise the word says what the rest does, and how
+  //  many tabs are stuck / locked: "FARMING - 1 STUCK" (yellow: a tab needs a look), "FARMING - 1 LOCKED" (green))
   const nf=st.filter(s=>s[0]==="farm").length;
+  if(sk&&!nf)bad=bad||"STUCK";
   if(lk&&!nf)bad=bad||"LOCKED";
-  if(lk&&!bad){const w=cd?"KICKED (CD)":held||(join?"JOINING":mv?"MOVING SERVER":"FARMING");return[w==="FARMING"?"farm":"join",w+" - "+lk+" LOCKED",tip.join("\n")]}
+  if((lk||sk)&&!bad){const w=cd?"KICKED (CD)":held||(join?"JOINING":mv?"MOVING SERVER":"FARMING");
+    return[w==="FARMING"&&!sk?"farm":"join",w+" - "+[sk?sk+" STUCK":"",lk?lk+" LOCKED":""].filter(Boolean).join(", "),tip.join("\n")]}
   return bad?["bad",bad,tip.join("\n")]:cd?["join","KICKED (CD)",tip.join("\n")]:held?["join",held,tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:mv?["join","MOVING SERVER",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
 const phaseOf=p=>isProc(p)?"proc":farmOf(p)[0];
 // the UgPhone plan (SVIP, GVIP, ...): the linked UgPhone card's plan name, else guessed from the plan's RAM + cores
