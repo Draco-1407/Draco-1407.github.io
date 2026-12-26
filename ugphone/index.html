@@ -639,6 +639,7 @@ html{-webkit-text-size-adjust:100%}
               <span class="note" id="prJoinN"></span></div>
           </div>
           <div class="prrow"><div><b>Auto move if same server</b><span class="note" id="prSsN"></span></div><label class="tgl"><input type="checkbox" id="prSs"><span class="sw"></span><span id="prSsT">On</span></label></div>
+          <div class="prrow"><div><b>1 rejoin per hour after Invalid position kick</b><span class="note" id="prIpN"></span></div><label class="tgl"><input type="checkbox" id="prIp"><span class="sw"></span><span id="prIpT">On</span></label></div>
           <div class="prrow"><div><b>Tabs</b><span class="note" id="prTabN"></span></div><div class="tabsw" id="prTabs"></div></div>
           <div class="prrow"><div><b>Scripts</b><span class="note" id="prScN"></span></div><button type="button" class="btn" id="prScripts">Edit scripts</button></div>
           <div class="prrow"><div><b>Phones</b><span class="note" id="prPhN"></span></div><button type="button" class="btn" id="prAssign">Put ticked phones here</button><button type="button" class="btn cy" id="prPick">CHOOSE PHONES</button></div>
@@ -1549,6 +1550,12 @@ function prSsShow(){const on=$("prSs").checked;$("prSsT").textContent=on?"On":"O
   $("prSsN").textContent=(on?"On: when two of your accounts are in the same game server, the newer one moves to another server by itself (at most once an hour per tab).":"Off: your accounts can stay in the same game server - nobody is moved for that.")
     +" Moves for a server with 5+ players or with nobody else stay on. Only with Public server"+(prPs.mode!=="public"?" (this profile joins private servers now, so it does nothing yet).":".")}
 $("prSs").addEventListener("change",prSsShow);
+// "1 rejoin per hour after Invalid position kick" (Kicked (CD)): on = a tab kicked again within the hour waits on the Roblox
+// home page until the hour is over (KICKED (CD)); off = it rejoins after every such kick. The phones get it at their next check-in
+function prIpShow(){const on=$("prIp").checked;$("prIpT").textContent=on?"On":"Off";
+  $("prIpN").textContent=on?"On: after the game's Invalid position kick a tab rejoins once an hour. Kicked again within that hour, it waits on the Roblox home page until the hour is over (KICKED (CD)), then rejoins once."
+    :"Off: a tab rejoins right away after every Invalid position kick - no hour limit, no KICKED (CD) wait."}
+$("prIp").addEventListener("change",prIpShow);
 function jgDraw(){const priv=jg.mode!=="public";
   for(const b of document.querySelectorAll("#jgs [data-jg]"))b.classList.toggle("on",(b.dataset.jg==="private")===priv);
   for(const b of document.querySelectorAll("#jgs [data-jp]"))b.classList.toggle("on",b.dataset.jp===jg.mode);
@@ -1577,9 +1584,9 @@ $("jgYes").onclick=()=>{if(jg.mode==="list"||jg.mode==="user"){jg.links=$("jgLin
   for(const m of ["list","user"])if(m!==jg.mode&&jg[m].trim()){const e2=psCheck(m,jg[m],placeOf($("prGame").value));if(e2){$("jgErr").textContent=(m==="list"?"Private server links: ":"Account -> link: ")+e2;return}}
   prPs={mode:jg.mode,links:jg.mode==="list"||jg.mode==="user"?psNorm(jg.links):prPs.links,list:psNorm(jg.list),user:psNorm(jg.user)};prDirty=true;prJoinShow();$("jgs").classList.remove("show");
   $("prForm").requestSubmit()};
-function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor:"Arceus X",autoexec_dir:"Arceus X/Autoexec",tabs_off:[],private_server:true,ps_mode:"own",ps_links:"",clone_release:"clones",ram_mb:0,srv_shared:true}:profiles.find(x=>x.id===prCur);if(!p)return;
+function prFill(){const p=prCur==="new"?{name:"",game_url:"",cpu_pct:50,executor:"Arceus X",autoexec_dir:"Arceus X/Autoexec",tabs_off:[],private_server:true,ps_mode:"own",ps_links:"",clone_release:"clones",ram_mb:0,srv_shared:true,ip_cd:true}:profiles.find(x=>x.id===prCur);if(!p)return;
   $("prName").value=p.name;$("prGame").value=p.game_url;$("prCpu").value=p.cpu_pct;$("prRam").value=p.ram_mb?+(p.ram_mb/1024).toFixed(2):0;$("prExec").value=p.executor;$("prDir").value=p.autoexec_dir;$("prRel").value=p.clone_release||"clones";$("prSet").value=setOf(p.clone_release||"clones");prSetShow();prPs={mode:p.ps_mode||(p.private_server===false?"public":"own"),links:p.ps_links||"",
-    list:p.ps_list??(p.ps_mode==="list"?p.ps_links||"":""),user:p.ps_user??(p.ps_mode==="user"?p.ps_links||"":"")};prJoinShow();$("prSs").checked=p.srv_shared!==false;prSsShow();prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
+    list:p.ps_list??(p.ps_mode==="list"?p.ps_links||"":""),user:p.ps_user??(p.ps_mode==="user"?p.ps_links||"":"")};prJoinShow();$("prSs").checked=p.srv_shared!==false;prSsShow();$("prIp").checked=p.ip_cd!==false;prIpShow();prDirty=false;prOff=new Set(p.tabs_off||[]);prTabsDraw();
   $("prMsg").textContent=prCur==="new"?"New profile - fill it in and press Save":""}
 function prSide(){const isNew=prCur==="new",p=isNew?null:profiles.find(x=>x.id===prCur),n=prTicked().length;
   $("prTitle").textContent=isNew?"NEW PROFILE":p?p.name.toUpperCase():"PROFILE";$("prDef").hidden=!(p&&p.phones>0);
@@ -2108,13 +2115,14 @@ $("prForm").addEventListener("submit",async e=>{e.preventDefault();
   {const e=psCheck(prPs.mode,prPs.links,placeOf(g));if(e){toast("Join Game Settings: "+e);jgOpen();return}}
   if(!/^[A-Za-z0-9._-]{1,60}$/.test(rel)){toast("Clone set: the release's tag from GitHub - letters, numbers, . _ - only (no spaces)");$("prRel").focus();return}
   const old=prCur==="new"?null:profiles.find(x=>x.id===prCur),toff=[...prOff].sort((a,b)=>a-b);
-  try{prCur=await rpc("ugc_dash_profile_save",{p_id:old?old.id:null,p_name:name,p_game:g,p_cpu:+cp,p_executor:ex,p_dir:dir,p_tabs_off:toff,p_private:priv,p_release:rel,p_ram:ram,p_ps_mode:prPs.mode,p_ps_links:prPs.mode==="list"||prPs.mode==="user"?prPs.links:"",p_ps_list:prPs.list,p_ps_user:prPs.user,p_srv_shared:$("prSs").checked});prDirty=false;await loadProfiles();$("prMsg").textContent="Saved";
+  try{prCur=await rpc("ugc_dash_profile_save",{p_id:old?old.id:null,p_name:name,p_game:g,p_cpu:+cp,p_executor:ex,p_dir:dir,p_tabs_off:toff,p_private:priv,p_release:rel,p_ram:ram,p_ps_mode:prPs.mode,p_ps_links:prPs.mode==="list"||prPs.mode==="user"?prPs.links:"",p_ps_list:prPs.list,p_ps_user:prPs.user,p_srv_shared:$("prSs").checked,p_ip_cd:$("prIp").checked});prDirty=false;await loadProfiles();$("prMsg").textContent="Saved";
     const ch=[];if(old&&old.phones){if(old.game_url!==g)ch.push(g?"phones with Start on move their tabs to the new game":"the game link is removed");
       if(old.cpu_pct!==+cp)ch.push("the new CPU per tab applies in about 15 s");if((old.ram_mb||0)!==ram)ch.push(ram?"tabs over the new RAM limit for 3 minutes are restarted (with Start on)":"no RAM limit now");if(old.autoexec_dir!==dir)ch.push("the scripts move to the new folder in 5 - 30 s");
       if((old.tabs_off||[]).join()!==toff.join())ch.push("tabs switched off are closed, tabs switched on are opened by Start (a phone's own switches stay)");
       if((old.ps_mode||(old.private_server===false?"public":"own"))!==prPs.mode||((old.ps_links||"")!==(prPs.mode==="list"||prPs.mode==="user"?psNorm(prPs.links):"")&&prPs.mode!=="own"&&prPs.mode!=="public"))
         ch.push("tabs use the new Join Game Settings from their next join (Restart Tabs makes every tab join again)");
       if((old.srv_shared!==false)!==$("prSs").checked)ch.push($("prSs").checked?"accounts in the same server are moved apart again (within a minute)":"accounts in the same server are no longer moved apart");
+      if((old.ip_cd!==false)!==$("prIp").checked)ch.push($("prIp").checked?"tabs rejoin once an hour after Invalid position kicks again (within a minute)":"tabs rejoin after every Invalid position kick, a tab waiting in KICKED (CD) rejoins now (within a minute)");
       }
     toast(old?"Profile saved"+(ch.length?" - "+ch.join("; "):""):`Profile "${name}" made - add its scripts, then put phones on it`);
     // a new clone set: the phones of this profile that don't have it yet change to it (after asking)
