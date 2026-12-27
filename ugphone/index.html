@@ -1162,11 +1162,13 @@ function farmOf(p){
   // (Draco, Dec 26: Cloud Phone 5 SVIP said LOCKED, then STUCK, while 7 of its 8 tabs farmed - one tab's account was locked.
   //  A locked or stuck tab is only the phone's word when no tab farms; otherwise the word says what the rest does, and how
   //  many tabs are stuck / locked: "FARMING - 1 STUCK" (yellow: a tab needs a look), "FARMING - 1 LOCKED" (green))
-  const nf=st.filter(s=>s[0]==="farm").length;
+  //  Kicked (CD) the same way (Dec 27): a tab waiting out its hour on purpose doesn't make a farming phone KICKED (CD):
+  //  "FARMING - 1 KICKED (CD)" (green: nothing to do); KICKED (CD) only when no tab farms
+  const nf=st.filter(s=>s[0]==="farm").length,cdn=nf?cd:0;
   if(sk&&!nf)bad=bad||"STUCK";
   if(lk&&!nf)bad=bad||"LOCKED";
-  if((lk||sk)&&!bad){const w=cd?"KICKED (CD)":held||(join?"JOINING":mv?"MOVING SERVER":"FARMING");
-    return[w==="FARMING"&&!sk?"farm":"join",w+" - "+[sk?sk+" STUCK":"",lk?lk+" LOCKED":""].filter(Boolean).join(", "),tip.join("\n")]}
+  if((lk||sk||cdn)&&!bad){const w=cd&&!nf?"KICKED (CD)":held||(join?"JOINING":mv?"MOVING SERVER":"FARMING");
+    return[w==="FARMING"&&!sk?"farm":"join",w+" - "+[sk?sk+" STUCK":"",lk?lk+" LOCKED":"",cdn?cdn+" KICKED (CD)":""].filter(Boolean).join(", "),tip.join("\n")]}
   return bad?["bad",bad,tip.join("\n")]:cd?["join","KICKED (CD)",tip.join("\n")]:held?["join",held,tip.join("\n")]:join?["join","JOINING",tip.join("\n")]:mv?["join","MOVING SERVER",tip.join("\n")]:["farm","FARMING",tip.join("\n")]}
 const phaseOf=p=>isProc(p)?"proc":farmOf(p)[0];
 // the UgPhone plan (SVIP, GVIP, ...): the linked UgPhone card's plan name, else guessed from the plan's RAM + cores
