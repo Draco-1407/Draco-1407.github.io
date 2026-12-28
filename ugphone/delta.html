@@ -197,7 +197,7 @@ h1{margin:0;text-align:center;font:800 clamp(26px,3.2vw,42px)/1.05 Poppins,sans-
         <button type="button" class="on" data-f="all">All</button><button type="button" data-f="need">Needs key</button><button type="button" data-f="ok">Key OK</button>
       </div>
       <div class="seg" id="planF" role="group" aria-label="Show one UgPhone plan">
-        <button type="button" data-p="SVIP" aria-pressed="false" title="Show only SVIP phones (press again to show all)">SVIP</button><button type="button" data-p="GVIP" aria-pressed="false" title="Show only GVIP phones (press again to show all)">GVIP</button>
+        <button type="button" data-p="SVIP" aria-pressed="false" title="Show only SVIP phones (press again to show all)">SVIP</button><button type="button" data-p="GVIP" aria-pressed="false" title="Show only GVIP phones (press again to show all)">GVIP</button><button type="button" data-p="UVIP" aria-pressed="false" title="Show only UVIP phones (press again to show all)">UVIP</button>
       </div>
       <div class="bacts">
         <button type="button" class="btn" id="copyAll" title="Copy the key link of every phone that needs a key - one per line, &quot;Phone name: link&quot;">Copy All Links</button>
@@ -260,7 +260,7 @@ const store={get(k,d){try{const v=localStorage.getItem("ugc_"+k);return v===null
 const DEF_URL="https://ibdpdvrkjfzpjzjyrbzb.supabase.co", DEF_KEY="sb_publishable_wqm7TCrsgiJswlFHU-9lPg_EdBAeQYm";
 const OFFLINE_AFTER=150;
 let cfg={url:store.get("sb_url",DEF_URL),key:store.get("sb_key",DEF_KEY),pass:store.get("sb_pass","")};
-let now=0, h=null, phones=[], loaded=false, filter="all", planF=["SVIP","GVIP"].includes(store.get("delta_plan_f",""))?store.get("delta_plan_f",""):"", query="";
+let now=0, h=null, phones=[], loaded=false, filter="all", planF=["SVIP","GVIP","UVIP"].includes(store.get("delta_plan_f",""))?store.get("delta_plan_f",""):"", query="";
 
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
 function banner(m){const b=$("banner");m=m||"";if(b.textContent===m)return;b.textContent=m;b.classList.toggle("show",!!m);if(m)fx.enter(b)}
@@ -322,8 +322,8 @@ const LINK_OLD=3600;
 const anyLink=p=>/^https:\/\/\S+$/i.test(p.link||"")?p.link:"";
 const linkOld=p=>!!anyLink(p)&&now-(p.link_at||0)>LINK_OLD;
 const linkOf=p=>linkOld(p)?"":anyLink(p);
-// the UgPhone plan: the "(SVIP)" / "(GVIP)" in the phone's name, else in its profile's name
-const planOf=p=>{const m=/\b(SVIP|GVIP)\b/i.exec(p.name||"")||/\b(SVIP|GVIP)\b/i.exec(p.profile||"");return m?m[1].toUpperCase():""};
+// the UgPhone plan: the "(SVIP)" / "(GVIP)" / "(UVIP)" in the phone's name, else in its profile's name
+const planOf=p=>{const m=/\b(SVIP|GVIP|UVIP)\b/i.exec(p.name||"")||/\b(SVIP|GVIP|UVIP)\b/i.exec(p.profile||"");return m?m[1].toUpperCase():""};
 const inPlan=p=>!planF||planOf(p)===planF;
 const isOn=p=>now-(p.seen||0)<=OFFLINE_AFTER;
 const keyWaiting=p=>!!(p.key&&p.used!==p.key);          // a key is saved that the phone hasn't typed yet
@@ -462,7 +462,7 @@ function skeleton(){const g=$("grid"),old=g.querySelectorAll(".skb");
 function render(){clock();drawConn();
   const state=new Map(phones.map(p=>[p.id,stateOf(p)])),stOf=p=>state.get(p.id);
   const list=[...phones].sort((a,b)=>STATE[stOf(a)][1]-STATE[stOf(b)][1]||byName(a,b));
-  const mine=list.filter(inPlan);   // the counters follow the SVIP / GVIP choice
+  const mine=list.filter(inPlan);   // the counters follow the SVIP / GVIP / UVIP choice
   const n=(id,v)=>{const from=$(id).textContent;if(fx.text($(id),v)&&from!=="-")fx.run($(id),[{opacity:.3,transform:"translateY(5px)"},{opacity:1,transform:"none"}])};
   n("nAll",loaded?mine.length:"-");n("nNeed",loaded?mine.filter(p=>stOf(p)==="need").length:"-");n("nOk",loaded?mine.filter(p=>stOf(p)==="ok").length:"-");
   const grid=$("grid"),waiting=skeleton(),ae=document.activeElement;
