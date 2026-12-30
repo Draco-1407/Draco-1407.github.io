@@ -572,6 +572,7 @@ html{-webkit-text-size-adjust:100%}
       <div class="tr"><span class="pill"><span class="dot" id="connDot"></span><span id="connTxt">Not connected</span></span></div>
     </header>
     <div class="banner" id="banner"></div>
+    <div class="banner" id="limitMsg" style="background:#2a2210;border-color:#f59e0b55"></div>
 
     <div class="bento">
       <section class="card stats" aria-label="Phones counters">
@@ -917,6 +918,103 @@ const fx={T:{fast:120,base:200,slow:320},EASE:"cubic-bezier(.2,.8,.2,1)",_mq:mat
   html(el,v){if(el._h===v)return false;el._h=v;el.innerHTML=v;return true},
   cls(el,v){if(el.className===v)return false;el.className=v;return true},
   attr(el,k,v){v=String(v??"");if(el.getAttribute(k)===v)return false;el.setAttribute(k,v);return true}};
+// ---- the log for fixing bugs (nothing of it shows on the page). What is written down: every press that changes something
+// (the button, the phones, what the database answered), failed and slow calls, script errors, and the messages you saw.
+// Entries wait in this browser and go out together, one small call (ugc_dash_log, read them in ugc.logs) a few seconds after something happened:
+// nothing happened = no call. The same thing again within 5 min is counted, not sent again. Never in it: passwords, keys,
+// tokens, cookies, private server codes, script texts (safe / clean below; the database cleans it once more)
+const dlog={q:[],sid:Math.random().toString(36).slice(2,10),n:0,t:null,busy:false,wait:0,last:new Map(),clicks:[],hour:[0,0],
+  page:"",ready:()=>false,conf:()=>({}),where:()=>"",SLOW:2500,AGAIN:300000,
+  // text without anything secret
+  clean(s,max){s=String(s??"");const c=dlog.conf();for(const w of [c.pass,c.key])if(w&&w.length>3)s=s.split(w).join("[hidden]");
+    s=s.replace(/gh[pousr]_\w{8,}|github_pat_\w{8,}/g,"[github-token]").replace(/FREE_\w{6,}/gi,"[delta-key]").replace(/eyJ[\w-]{8,}[\w.-]*/g,"[token]").replace(/sb_secret_\w+/g,"[secret]")
+      .replace(/_\|WARNING[\s\S]*/g,"[cookie]").replace(/(\.ROBLOSECURITY|\w*(?:token|password|passwd|secret|cookie|authorization|apikey|linkcode|accesscode)|\b(?:code|pass|pw|key))(["']?\s*[=:]\s*["']?)(?:Bearer\s+)?[^\s"'&,;}]{3,}/gi,"$1$2[hidden]");
+    return s.length>max?s.slice(0,max)+"...":s},
+  // a call's arguments: phones on their own, the rest cut short; secret ones only as "a key of 37 letters"
+  safe(args){const ph=[],o={};for(const [k,v] of Object.entries(args||{})){if(v==null||/^p_(secret|hash|lite|since|cur)$/.test(k))continue;
+      if(/^p_(ids|ug_ids)$/.test(k)&&Array.isArray(v))ph.push(...v.map(String));
+      else if(k==="p_phone"||(k==="p_id"&&typeof v==="string"))ph.push(v);
+      else if(/key|token|pass/i.test(k))o[k]=v?`set (${String(v).length} characters)`:"cleared";
+      else if(k==="p_content")o[k]=String(v).length+" characters";
+      else if(k==="p_ps_links")o[k]=(Array.isArray(v)?v.length:String(v).split(/\s+/).filter(Boolean).length)+" links";
+      else if(k==="p_list"&&Array.isArray(v))o.tabs=v.slice(0,50).map(a=>{const l=String(a&&a.login||""),i=l.indexOf(":");return (a&&a.clone)+": "+(!l?"removed":i>0?l.slice(0,i).slice(0,40):"(no username:password)")});
+      else o[k]=typeof v==="object"?dlog.clean(JSON.stringify(v),300):typeof v==="string"?dlog.clean(v,300):v}
+    return{phones:ph,args:o}},
+  // what the database answered to a press: the new commands' numbers, or its short answer
+  answer(r){if(r==null)return{};if(Array.isArray(r))return r.length&&r[0]&&r[0].id?{cmds:r.slice(0,200).map(x=>x.id),n:r.length}:{n:r.length};
+    return{got:dlog.clean(typeof r==="object"?JSON.stringify(r):r,300)}},
+  // one entry. sig = what makes it "the same thing again"; phones of the same press go together in one entry
+  add(kind,d,sig){try{const now=Date.now();
+      if(now-dlog.hour[0]>3600000)dlog.hour=[now,0];
+      sig=kind+"|"+sig;const w=dlog.q.find(e=>e.sig===sig&&!e.out);
+      if(w){w.n++;w.end=now;if(d.ms>w.d.ms)w.d.ms=d.ms;
+        for(const k of ["phones","cmds"])if(d[k])w.d[k]=[...new Set([...(w.d[k]||[]),...d[k]])].slice(0,200)}
+      else{if(++dlog.hour[1]>400||dlog.q.length>=200)return;   // (something is going round in circles: enough is written down)
+        const l=kind==="press"?0:dlog.last.get(sig)||0;
+        dlog.q.push({uid:dlog.sid+"-"+(++dlog.n),at:now,kind,sig,n:1,page:dlog.page,build:dlog.build,due:Math.max(now+3000,l?l+dlog.AGAIN:0),d:{screen:dlog.where(),...d}})}
+      dlog.keep();dlog.plan()}catch(e){}},
+  keep(){try{const k="ugc_dlog_"+dlog.sid;if(dlog.q.length)localStorage.setItem(k,JSON.stringify(dlog.q));else localStorage.removeItem(k)}catch(e){}},
+  plan(){clearTimeout(dlog.t);if(!dlog.q.length)return;const now=Date.now();
+    dlog.t=setTimeout(()=>dlog.send(),Math.max(50,Math.min(...dlog.q.map(e=>e.due))-now,dlog.wait-now))},
+  // the line as the database keeps it (the shared format of ugc.logs: area, kind, saw, did, result ...)
+  row(e){const d=e.d,x={screen:d.screen,ms:d.ms,session:e.uid.split("-")[0],page:e.page||dlog.page},ph=d.phones||[],o={uid:e.uid,t:Math.floor(e.at/1000),area:"dash",n:e.n};
+    if(e.end)x.until=Math.floor(e.end/1000);if(e.build&&e.build!==dlog.build)x.build=e.build;
+    if(ph.length===1)o.phone=ph[0];if(ph.length>1)x.n_phones=ph.length;if(ph.length)x.phones=ph.slice(0,70); // (one can be a UgPhone card that is no phone yet)
+    if(d.cmds&&d.cmds.length)x.cmds=d.cmds.length<3?d.cmds:[Math.min(...d.cmds),"to",Math.max(...d.cmds)];
+    const args=d.args&&Object.keys(d.args).length?" "+JSON.stringify(d.args):"";
+    if(d.args&&d.args.p_clone)o.tab=d.args.p_clone;
+    if(e.kind==="press")Object.assign(o,{kind:"press_"+d.call.replace(/^ugc_(dash_)?/,""),lvl:d.res==="ok"?"info":d.res==="refused"?"error":"warn",saw:d.btn,did:d.call+args,res:d.res+(d.err?": "+d.err:d.got?" "+d.got:"")});
+    else if(e.kind==="message")Object.assign(o,{kind:"message",lvl:"info",saw:d.text,did:d.btn});
+    else if(e.kind==="page_error")Object.assign(o,{kind:"page_error",lvl:"error",saw:d.text,did:d.btn,res:d.stack}),x.part=d.at_part;
+    else if(e.kind==="open")Object.assign(o,{kind:"page_open",lvl:"info",saw:d.text+" "+d.size});
+    else Object.assign(o,{kind:e.kind,lvl:"warn",saw:d.err||d.ms+" ms",did:d.call});
+    for(const k of ["saw","did","res"])if(o[k])o[k]=o[k].slice(0,400);else delete o[k];
+    o.x=x;return o},
+  // leaving = the page is being closed or hidden: what waits goes out now (or with the next visit: it is kept in this browser)
+  async send(leaving){const now=Date.now(),c=dlog.conf();
+    if(dlog.busy||!dlog.q.length)return;
+    if(!dlog.ready()||!navigator.onLine){dlog.wait=Math.max(dlog.wait,now+15000);dlog.plan();return}
+    if(leaving&&now<dlog.wait)return;
+    const l=dlog.q.filter(e=>leaving||e.due<=now+1000).slice(0,leaving?40:100);if(!l.length){dlog.plan();return}
+    dlog.busy=true;for(const e of l)e.out=1;let ok=false,st=0;
+    try{const h={"apikey":c.key,"Content-Type":"application/json"};if(c.key.startsWith("eyJ"))h.Authorization="Bearer "+c.key;
+      const r=await fetch(c.url.replace(/\/$/,"")+"/rest/v1/rpc/ugc_dash_log",{method:"POST",headers:h,keepalive:!!leaving,signal:AbortSignal.timeout?AbortSignal.timeout(20000):undefined,
+        body:JSON.stringify({p_secret:c.pass,p_src:"dash",p_ver:dlog.page+" "+dlog.build,p_rows:l.map(dlog.row),p_now:Math.floor(Date.now()/1000)})});
+      ok=r.ok;st=r.status}catch(e){}
+    dlog.busy=false;
+    if(ok){for(const e of l)if(e.kind!=="press")dlog.last.set(e.sig,now);dlog.q=dlog.q.filter(e=>!l.includes(e));dlog.fails=0;dlog.wait=0}
+    else{for(const e of l)delete e.out;dlog.fails=(dlog.fails||0)+1;   // (kept, and tried again later and later: 30 s ... 10 min; the call isn't in the database yet: 1 h)
+      dlog.wait=now+(st===404?3600000:Math.min(600000,15000*2**dlog.fails))}
+    dlog.keep();dlog.plan()},
+  // the last buttons pressed (a press and the "Yes" of its question): goes with what the page does next
+  btn(){const now=Date.now();return dlog.clicks.filter(c=>now-c.at<60000).map(c=>c.b).join(" > ")},
+  // every database call ends here. rd = it only reads: written down when it failed or was slow
+  call(fn,args,rd,t0,r,e){const ms=Math.round(performance.now()-t0);
+    if(e){try{e.logged=1}catch(x){}if(e.skip||(args&&args.p_lite&&/^404|could not find the function/i.test(e.message)))return;}
+    if(rd&&!e&&ms<dlog.SLOW)return;
+    const s=dlog.safe(args),err=e?dlog.clean((e.name&&e.name!=="Error"?e.name+": ":"")+e.message,300):undefined;
+    if(rd){dlog.add(e?"db_error":"db_slow",{call:fn,phones:s.phones.slice(0,60),ms,err},fn+"|"+(err||""));return}
+    const b=dlog.btn(),res=!e?"ok":e.unsure||/^(Timeout|Abort)/.test(e.name||"")||/failed to fetch|network/i.test(e.message)?"not sure":/^(setup|wrong password|locked|no internet)/.test(e.message)?"not sent":"refused";
+    dlog.add("press",{call:fn,btn:b,phones:s.phones,args:s.args,res,ms,err,...(e?{}:dlog.answer(r))},[fn,b,JSON.stringify(s.args),res,err].join("|"))},
+  said(m){m=String(m||"");if(m)dlog.add("message",{text:dlog.clean(m,300),btn:dlog.btn()},m.replace(/\d+/g,"#"))},   // (a message on the page)
+  error(e,where){if(!e||e.logged)return;const m=dlog.clean(e.message||e,300),st=dlog.clean(String(e.stack||"").replace(/https?:\/\/[^\s)]*\//g,""),700);
+    if(/^ResizeObserver loop/.test(m)||/(chrome|moz)-extension:/.test(st))return;   // (harmless / not from this page)
+    dlog.add("page_error",{text:m,stack:st,at_part:where||"",btn:dlog.btn()},m+"|"+st.slice(0,120))},
+  start(page,o){Object.assign(dlog,o,{page});try{dlog.build=new Date(document.lastModified).toISOString().slice(0,19)+"Z"}catch(e){dlog.build=""}
+    // (what a page that was left couldn't send any more, or one that was cut off 15 min ago: an open page sends its own. A line that did arrive is known by its uid)
+    try{for(const k of Object.keys(localStorage))if(k.startsWith("ugc_dlog_")&&k!=="ugc_dlog_"+dlog.sid){const l=JSON.parse(localStorage.getItem(k)||"[]");
+        if(!k.startsWith("ugc_dlog_left_")&&l.some(e=>Date.now()-(e.end||e.at)<900000))continue;localStorage.removeItem(k);
+        for(const e of l.slice(0,100)){delete e.out;dlog.q.push({...e,sig:"old|"+e.uid,due:Date.now()+3000})}}}catch(e){}
+    dlog.add("open",{text:navigator.userAgent.slice(0,200),size:innerWidth+"x"+innerHeight},"open");
+    addEventListener("error",e=>{if(e.error||e.message)dlog.error(e.error||{message:e.message,stack:(e.filename||"")+":"+e.lineno+":"+e.colno},"page")});
+    addEventListener("unhandledrejection",e=>dlog.error(e.reason,"not caught"));
+    const note=e=>{const b=e.target&&e.target.closest&&e.target.closest("button,a,select,input,label,summary,[data-act],[data-k],.act,.tgl");if(!b)return;
+      const typed=/^(INPUT|SELECT|TEXTAREA)$/.test(b.nodeName),t=typed?b.id||b.getAttribute("aria-label")||b.name||b.nodeName.toLowerCase():(b.textContent||"").replace(/\s+/g," ").trim()||b.getAttribute("aria-label")||b.title||"";   // (never what is typed in)
+      const s=dlog.clean(t,60)+(b.id&&!typed?" #"+b.id:b.dataset.act?" ["+b.dataset.act+"]":"");const c=dlog.clicks,p=c[c.length-1];
+      if(p&&p.b===s)p.at=Date.now();else c.push({b:s,at:Date.now()});if(c.length>3)c.shift()};
+    document.addEventListener("click",note,true);document.addEventListener("change",note,true);
+    addEventListener("pagehide",()=>{dlog.send(true);try{const k="ugc_dlog_"+dlog.sid,l=localStorage.getItem(k);if(l){localStorage.setItem("ugc_dlog_left_"+dlog.sid,l);localStorage.removeItem(k)}}catch(e){}});
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)dlog.send(true)})}};
 // ===== SHARED KIT js end =====
 // fit to the screen: computers get everything smaller unless the window is very big (~2300 x 1140 shows at 100 %; a
 // 1840 x 910 window at about 80 %; 70 % at least); phones never
@@ -983,8 +1081,8 @@ function patchLit(e,o,v){const f=e&&e.closest("[data-fl],[data-fw]");if(!f||!o.t
   if(f.hasAttribute("data-fl")||bare(o)!==bare(v))lit.add(f)}
 const byName=new Intl.Collator(undefined,{numeric:true}).compare;
 
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),Math.max(2600,m.length*50))}   // (a long one stays long enough to read)
-function banner(m){const b=$("banner");fx.text(b,m||"");b.classList.toggle("show",!!m)}
+function toast(m){dlog.said(m);const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),Math.max(2600,m.length*50))}   // (a long one stays long enough to read)
+function banner(m){const b=$("banner");if(m&&b.textContent!==m)dlog.said(m);fx.text(b,m||"");b.classList.toggle("show",!!m)}
 // (while only the data of last time is on screen, the pill says so and how old it is)
 let snapAt=0,snapNow=0,snapProf=[],okAt=0;   // when that data was read (this computer's clock, ms / the database's, s), its profiles, the last good answer
 function setConn(ok,txt){const back=ok&&!connected,old=!ok&&snapAt>0&&since===null;connected=ok;
@@ -1005,7 +1103,7 @@ setInterval(()=>{if(document.hidden||!cfg.pass||!okAt)return;const old=Date.now(
 const LOOPS=[];
 function loop(run,on,ms){const L={t:null,busy:false,again:false,go:async()=>{clearTimeout(L.t);L.t=null;if(!on())return;
     if(L.busy){L.again=true;return}L.busy=true;L.again=false;const t0=performance.now();
-    try{await run()}catch(e){}
+    try{await run()}catch(e){dlog.error(e,"refresh")}
     L.busy=false;if(!on())return;const took=performance.now()-t0,w=ms();
     L.t=setTimeout(L.go,L.again?0:Math.max(200,Math.max(w,Math.min(5000,took*3))-took))}};
   LOOPS.push(L);return L}
@@ -1058,7 +1156,9 @@ let netBad=0,errs={},banOf=null,banAt=0;
 function unsure(){const e=new Error("the database didn't answer. The page is reading the real state again - check it before you press again");e.unsure=true;
   pollAll=true;refreshAll();if(ppId)ppLoad(false);return e}
 const why=(what,e)=>e.unsure?"Not sure if it went through: "+e.message:what+" - "+e.message;
-async function rpc(fn,args){
+async function rpc(fn,args){const t0=performance.now(),rd=READS.test(fn);   // (what it did goes into the log: dlog)
+  try{const r=await rpcDo(fn,args);dlog.call(fn,args,rd,t0,r);return r}catch(e){dlog.call(fn,args,rd,t0,null,e);throw e}}
+async function rpcDo(fn,args){
   if(!cfg.url||!cfg.key||!cfg.pass){openSettings();throw new Error("setup")}
   if(cfg.pass===badPass)throw new Error("wrong password");
   if(Date.now()<lockedTill)throw new Error("locked");
@@ -1068,7 +1168,7 @@ async function rpc(fn,args){
   let r,t;const a={ctl:new AbortController(),at:Date.now()},stop=setTimeout(()=>a.ctl.abort(),rd?8000:20000);if(rd)asking.add(a);
   try{r=await fetch(cfg.url.replace(/\/$/,"")+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,signal:a.ctl.signal,body:JSON.stringify({p_secret:cfg.pass,...args})});
     if(r.ok)t=await r.text()}
-  catch(e){if(rd&&!a.woke&&++netBad>1)setConn(false,"Offline - retrying");throw rd?e:unsure()}
+  catch(e){if(rd&&!a.woke&&++netBad>1)setConn(false,"Offline - retrying");if(a.woke)e.skip=1;throw rd?e:unsure()}
   finally{clearTimeout(stop);asking.delete(a)}
   netBad=0;
   if(r.ok){errs[fn]=0;if(!banOf||banOf===fn||Date.now()-banAt>10000){banOf=null;banner("")}return t?JSON.parse(t):null}
@@ -1108,6 +1208,7 @@ async function pollRun(){
   try{
     const r=await rpc("ugc_dash_poll",{p_since:all?null:iso(since-4),p_after_cmd:Math.floor(afterCmd),...(cur&&!all?{p_cur:cur}:{})});
     setNow(r.now);since=r.now;cur=r.cur||null;total=r.total;seen=r.seen||{};open=r.open||{};
+    fx.text($("limitMsg"),r.space||"");$("limitMsg").classList.toggle("show",!!r.space);   // a storage or traffic limit is getting close (database: ugc.space_note)
     for(const p of r.changed)phones.set(p.id,p);
     for(const id of [...phones.keys()]) if(!(id in seen)){phones.delete(id);sel.delete(id)}
     holdsOver(t0);
@@ -1119,7 +1220,7 @@ async function pollRun(){
     for(const b of batches){const ids=Object.keys(b.ids);if(!b.told&&ids.length&&ids.every(c=>b.res[c])){b.told=1;
       if(document.hidden){const bad=ids.filter(c=>!b.res[c].ok).length;notify(`"${labelOf(b)}" finished`,`${ids.length-bad} ok, ${bad} failed`)}}}
     pruneGone();pollFails=0;setConn(true,"Connected");save();renderAll();
-  }catch(e){pollFails++;if(all)pollAll=true;if(!phones.size)renderPhones()}
+  }catch(e){dlog.error(e,"poll");pollFails++;if(all)pollAll=true;if(!phones.size)renderPhones()}
 }
 // Activity forgets a phone that is gone from the dashboard (removed after 5 min offline, replaced): its presses go too.
 // Only once both the phone list and the UgPhone list have loaded, so nothing is dropped while the page is starting
@@ -1146,7 +1247,7 @@ let ovData=null,ovDrawn=0;   // (the same answer, as the Account Farm Overview p
 function fmSet(d){const m=new Map();for(const x of d.rows||[]){if(!m.has(x.id))m.set(x.id,[]);m.get(x.id).push(x)}fmRows=m;fmH=d.h||null;ovData=d}
 async function fmLoad(){const h=fmRows?fmH:null;let d;
   try{d=await rpcLite("ugc_dash_overview",h?{p_hash:h}:{})}
-  catch(e){if(ovOpen&&!ovData)patch($("ovList"),`<div class="stempty">Couldn't load the overview - ${esc(e.message)}</div>`);return}
+  catch(e){dlog.error(e,"farm overview");if(ovOpen&&!ovData)patch($("ovList"),`<div class="stempty">Couldn't load the overview - ${esc(e.message)}</div>`);return}
   if(h!==(fmRows?fmH:null))return;   // (the connection was changed meanwhile)
   if(d.same){ovData.now=d.now;if(d.seen)for(const x of ovData.rows||[])x.seen=d.seen[x.id]??x.seen;   // nothing changed: only the clock (the ages shown: redrawn every 5 s)
     if(ovOpen){if(Date.now()-ovDrawn>=5000)ovDraw();else ovStamp()}return}
@@ -1383,24 +1484,23 @@ const placeOf=u=>{const m=/(?:games\/|placeId=)(\d{3,})/i.exec(u||"");return m?m
 function openSettings(){if($("settings").classList.contains("show"))return;$("setUrl").value=cfg.url;$("setKey").value=cfg.key;$("setPass").value=cfg.pass;$("settings").classList.add("show");$(cfg.pass?"setUrl":"setPass").focus()}
 
 /* screens: small previews for phones on screen, fast frames for the one opened in the live view */
-let thumbSince=null,lastVis="";
+const haveAt=ids=>Object.fromEntries(ids.filter(id=>frames.get(id)?.at).map(id=>[id,frames.get(id).at]));   // pictures this page has: the database sends only other ones
 let thumbBusy=false;
 async function watchThumbs(){
   if(document.hidden||liveId||!connected||thumbBusy)return;
   const ids=[...new Set([...vis,...(ppId?[ppId]:[])])].filter(isOn);if(!ids.length)return;
-  const key=ids.sort().join(",");const fresh=key!==lastVis;lastVis=key;
-  thumbBusy=true;
-  try{const r=await rpc("ugc_dash_watch",{p_thumbs:ids,p_since:!fresh&&thumbSince?iso(thumbSince-3):ids.every(id=>frames.get(id)?.at)?iso(Math.min(...ids.map(id=>frames.get(id).at))):null});
-    thumbSince=r.now;let ch=false;for(const f of r.frames){const o=frames.get(f.id);if(!o||o.img!==f.img||o.at!==f.at){frames.set(f.id,f);ch=true}}
+    thumbBusy=true;
+  try{const r=await rpc("ugc_dash_watch",{p_thumbs:ids,p_have:haveAt(ids)});
+    let ch=false;for(const f of r.frames){const o=frames.get(f.id);if(!o||o.img!==f.img||o.at!==f.at){frames.set(f.id,f);ch=true}}
     if(ch){renderPhones();renderPP();thumbSave()}
     // a phone on screen has no picture yet (it sends one at its next report, 5 - 30 s): look again in 3 s, not 10
-    clearTimeout(thumbSoon);if(ids.some(id=>!frames.has(id))&&thumbTries<12){thumbTries++;thumbSoon=setTimeout(watchThumbs,3000)}else if(!ids.some(id=>!frames.has(id)))thumbTries=0}catch(e){}
+    clearTimeout(thumbSoon);if(ids.some(id=>!frames.has(id))&&thumbTries<12){thumbTries++;thumbSoon=setTimeout(watchThumbs,3000)}else if(!ids.some(id=>!frames.has(id)))thumbTries=0}catch(e){dlog.error(e,"screen pictures")}
   thumbBusy=false}
 let thumbSoon=null,thumbTries=0;
 let liveSince=null,liveT=null;
 async function watchLive(){
   clearTimeout(liveT);if(!liveId)return;
-  try{const r=await rpc("ugc_dash_watch",{p_thumbs:[],p_live:liveId,p_since:liveSince?iso(liveSince-1):null});
+  try{const r=await rpc("ugc_dash_watch",{p_thumbs:[],p_live:liveId,p_since:liveSince?iso(liveSince-1):null,p_have:$("lvImg").hidden?{}:haveAt([liveId])});
     setNow(r.now);const f=r.frames.find(x=>x.id===liveId);
     if(f&&(!liveSince||f.at>=liveSince-1)){frames.set(f.id,f);$("lvImg").src="data:image/jpeg;base64,"+f.img;$("lvImg").hidden=false;$("lvMsg").hidden=true;
       if(f.w&&f.h)document.querySelector(".lscreen").style.aspectRatio=f.w+"/"+f.h}
@@ -1889,7 +1989,7 @@ async function gsLoad(){   // ("today" = the last 24 hours, rolling - not since 
     const r=await rpc("ugc_dash_gstats",a);if(!gsOpen)return;
     if(r&&r.same){if(gsData){gsData.now=r.now;$("gsAt").textContent=gsAtTxt(r.now)}return}
     gsData=r;gsHash=r&&r.h||null;gsDraw()}
-  catch(e){if(!gsData)patch($("gsList"),`<div class="stempty">Couldn't load the game stats - ${esc(e.message)}</div>`)}
+  catch(e){dlog.error(e,"game stats");if(!gsData)patch($("gsList"),`<div class="stempty">Couldn't load the game stats - ${esc(e.message)}</div>`)}
   finally{gsBusy=false}}
 const gsAtTxt=t=>"Updated "+new Date(t*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · every 2 s";
 const gsN=v=>v==null?"-":(+v).toLocaleString();
@@ -2034,7 +2134,7 @@ async function stLoad(){const d0=new Date();d0.setHours(0,0,0,0);const days=stDa
     const r=await rpc("ugc_dash_stats",a);if(days!==stDays)return;
     if(r&&r.same){if(stData){stData.now=r.now;$("stAt").textContent=stAtTxt(r.now)}return}
     stData=r;stHash=r&&r.h?{k:key,h:r.h}:null;stDraw()}
-  catch(e){if(!stData){$("stEmpty").hidden=false;$("stEmpty").textContent="Couldn't load the stats - "+e.message}}
+  catch(e){dlog.error(e,"stats");if(!stData){$("stEmpty").hidden=false;$("stEmpty").textContent="Couldn't load the stats - "+e.message}}
   finally{if(stBusy===key)stBusy=false}}
 const stAtTxt=t=>"Updated "+new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+" · every 2 s";
 // the hourly points: per phone [hour, avg x10, lowest, highest] -> { hours, lines: [{id,name,col,v:Map(hour -> avg)}], total: Map }
@@ -2614,7 +2714,7 @@ async function emgLoad(){const bg=document.hidden;if(!cfg.pass||!connected||emgB
     try{const q=bg?{p_quiet:true}:{},h=emgAll&&emgAll.h;if(h)q.p_hash=h;let r=await rpcLite("ugc_dash_delta",q);emgAt=Date.now();
       if(r.same){for(const p of emgAll.phones||[])if(r.seen&&r.seen[p.id])p.seen=r.seen[p.id];emgAll.now=r.now;r=emgAll}else emgAll=r;
       emgPhones=(r.phones||[]).filter(p=>emgNeeds(p,r.now)).sort((a,b)=>String(a.name||a.id).localeCompare(String(b.name||b.id),undefined,{numeric:true}))}
-    catch(e){}finally{emgBusy=false}}
+    catch(e){dlog.error(e,"delta keys check")}finally{emgBusy=false}}
   emgDraw(emgPhones)}
 setInterval(emgLoad,5000);
 
@@ -2718,6 +2818,8 @@ function keepNow(){for(const k of [...frames.keys()])if(since!==null&&!phones.ha
 setInterval(()=>{if(connected&&!document.hidden)keepNow()},60000);setTimeout(keepNow,5000);   // (and soon after opening, for a browser that is closed at once)
 addEventListener("pagehide",keepNow);document.addEventListener("visibilitychange",()=>{if(document.hidden)keepNow()});
 
+dlog.start("dashboard",{conf:()=>cfg,ready:()=>connected&&!!cfg.pass&&cfg.pass!==badPass&&Date.now()>=lockedTill,
+  where:()=>ppId?"phone "+pname(ppId):prOpen?"profiles":tlOpen?"tools":stOpen?"stats":gsOpen?"game stats":ovOpen?"farm overview":"main"});
 snapLoad();if(cfg.pass)setConn(false,"Connecting...");
 // a link to a page (#stats, #phone=...) opens it right away
 {const h=location.hash,m=/^#phone=([^&]+)/.exec(h),f={"#tools":openTools,"#stats":openStats,"#gstats":openGstats,"#overview":openOverview,"#profiles":openProfiles}[h];
