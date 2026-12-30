@@ -805,10 +805,10 @@ html{-webkit-text-size-adjust:100%}
   <div class="box cdsbox"><h3 id="cdsTitle">Cooldowns &amp; Server Moves</h3><p class="note" id="cdsFor" style="margin:0"></p>
     <div class="prrow"><div><b>Auto move if same server</b><span class="note" id="prSsN"></span></div><label class="tgl"><input type="checkbox" id="prSs"><span class="sw"></span><span id="prSsT">On</span></label></div>
     <div class="prrow"><div><b>Server move cooldown</b><span class="note" id="prCdN"></span>
-      <span class="cdtime" id="prCdW"><span>Wait</span><input type="number" id="prCdM" min="1" max="1440" step="any" inputmode="decimal" aria-label="Server move cooldown time"><select id="prCdU" aria-label="minutes or hours"><option value="1">minutes</option><option value="60">hours</option></select></span></div>
+      <span class="cdtime" id="prCdW"><span>Wait</span><input type="text" id="prCdM" inputmode="decimal" autocomplete="off" aria-label="Server move cooldown time"><select id="prCdU" aria-label="minutes or hours"><option value="1">minutes</option><option value="60">hours</option></select></span></div>
       <label class="tgl"><input type="checkbox" id="prCd"><span class="sw"></span><span id="prCdT">On</span></label></div>
     <div class="prrow"><div><b>Invalid position kick cooldown</b><span class="note" id="prIpN"></span>
-      <span class="cdtime" id="prIpW"><span>1 rejoin per</span><input type="number" id="prIpM" min="1" max="1440" step="any" inputmode="decimal" aria-label="Invalid position kick cooldown time"><select id="prIpU" aria-label="minutes or hours"><option value="1">minutes</option><option value="60">hours</option></select></span></div>
+      <span class="cdtime" id="prIpW"><span>1 rejoin per</span><input type="text" id="prIpM" inputmode="decimal" autocomplete="off" aria-label="Invalid position kick cooldown time"><select id="prIpU" aria-label="minutes or hours"><option value="1">minutes</option><option value="60">hours</option></select></span></div>
       <label class="tgl"><input type="checkbox" id="prIp"><span class="sw"></span><span id="prIpT">On</span></label></div>
     <span class="jgerr" id="cdsErr"></span>
     <div class="foot"><button class="btn ghost" id="cdsNo">Cancel</button><button class="btn cy" id="cdsYes">Save</button></div></div>
@@ -1254,7 +1254,7 @@ function renderPhones(){if(!onMain())return;   // (another page is open: drawn w
     fx.attr(c.querySelector(".nm"),"title",`${inf.model||"-"}${inf.android?" · Android "+inf.android:""} · seen ${ago(seen[p.id])}`);
     {const tot=+inf.clones_total||0,act=+inf.clones_active||0,cs=c.querySelector(".cstat");
      {const pr=profOf(p),cm=c.querySelector(".cmodel");fx.text(cm,pr?pr.name:"No profile");fx.attr(cm,"title",(pr?"Profile: "+pr.name:"No profile yet - put it on one in Profiles -> CHOOSE PHONES")+"\n"+(inf.model||""))}
-     fx.text(cs.querySelector("span"),isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?csName(p):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones");
+     fx.text(cs.querySelector("span"),isExp(p.id)?"Expired":!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?csName(p):"Roblox"}`:!tabsOnN(p)?"All tabs off":isUvip(p)?"No Delta Official App":"No clones");
      fx.cls(cs.querySelector("i"),!tot||!on?"":act>=tot?"ok":act>0?"part":"bad");
      renderSys(c.querySelector(".csys"),p,on)}
     {const sc=c.querySelector(".screen");let cap=sc.querySelector(".cjcap");const showCap=cj&&!cjHid[cj.phone+":"+cj.at]&&(cjOn||cj.at>cjNow()-(cj.status==="done"?20:600));
@@ -1369,7 +1369,7 @@ let prHash="";   // (null = the database has no p_hash yet - full lists only)
 async function loadProfiles(t){const h=t&&profiles.length&&prHash!=null?prHash:null;
   try{let r=await rpc("ugc_dash_profiles",h==null?{}:{p_hash:h});if(h!=null){if(r&&r.same)return;prHash=r&&r.h||"";r=r&&r.data}
     profiles=r||[];profLoaded=true;renderProfiles();renderPhones();renderPP()}catch(e){if(h!=null&&/^404/.test(e.message))prHash=null}}
-const profL=loop(async()=>{if(!prDirty)await loadProfiles(1)},seenPage,()=>prOpen?10000:30000);
+const profL=loop(async()=>{if(!prDirty&&!cdsWas)await loadProfiles(1)},seenPage,()=>prOpen?10000:30000);   // (cdsWas: the Cooldowns window is open - a refresh would wipe what is typed there)
 // a phone with no profile yet can't Start or Set Up Clones: it is pointed to Profiles -> CHOOSE PHONES (false = stop)
 function profReady(ids){const np=noProf(ids);if(!np.length)return true;
   toast(`${np.length===1?pname(np[0])+" has":plural(np.length,"phone")+" have"} no profile yet - put ${np.length===1?"it":"them"} on a profile first (Profiles -> CHOOSE PHONES)`);return false}
@@ -1580,6 +1580,7 @@ let prCdMin=60,prIpMin=60,cdsWas=null;
 const durTxt=m=>m%60?(m>60?`${Math.floor(m/60)} h ${m%60} min`:plural(m,"minute")):plural(m/60,"hour");
 const durEvery=m=>m===60?"once an hour":"once every "+durTxt(m);
 function cdTimeSet(k,m){const h=m%60===0;$(k+"M").value=h?m/60:m;$(k+"U").value=h?"60":"1"}
+// (the time boxes are text boxes: a number box drops the comma, so "1,5" hours was saved as 15 hours)
 function cdTimeGet(k){const v=+String($(k+"M").value).replace(",",".");const m=Math.round(v*+$(k+"U").value);return $(k+"M").value!==""&&isFinite(m)&&m>=1&&m<=1440?m:null}
 const cdNow=k=>cdTimeGet(k)??(k==="prCd"?prCdMin:prIpMin);
 function prCdsShow(){const sw=(id,t)=>$(id).checked?t:"Off";
@@ -1607,7 +1608,7 @@ function cdsOpen(){cdsWas={ss:$("prSs").checked,cd:$("prCd").checked,ip:$("prIp"
 $("prCds").onclick=cdsOpen;
 $("cds").addEventListener("input",()=>{if(cdsWas)$("prMsg").textContent="Not saved yet"});
 $("cdsNo").onclick=()=>{if(cdsWas){$("prSs").checked=cdsWas.ss;$("prCd").checked=cdsWas.cd;$("prIp").checked=cdsWas.ip;$("prMsg").textContent=cdsWas.msg}cdsWas=null;
-  cdTimeSet("prCd",prCdMin);cdTimeSet("prIp",prIpMin);prCdShow();prIpShow();$("cds").classList.remove("show");$("prCds").focus()};
+  cdTimeSet("prCd",prCdMin);cdTimeSet("prIp",prIpMin);prCdShow();prIpShow();$("cds").classList.remove("show");if(!prDirty)prFill();$("prCds").focus()};
 $("cdsYes").onclick=()=>{const a=cdTimeGet("prCd"),b=cdTimeGet("prIp");
   if(a==null&&$("prCd").checked){$("cdsErr").textContent="Server move cooldown: from 1 minute to 24 hours";$("prCdM").focus();return}
   if(b==null&&$("prIp").checked){$("cdsErr").textContent="Invalid position kick cooldown: from 1 minute to 24 hours";$("prIpM").focus();return}
@@ -1683,7 +1684,7 @@ function renderProfiles(){if(!prOpen||!profLoaded)return;
   patch($("prList"),profiles.map(p=>`<button type="button" data-key="${p.id}" data-pr="${p.id}" class="${p.id===prCur?"on":""}"><span class="pn"><span>${esc(p.name)}</span>${p.phones>0?'<span class="badge" title="'+plural(p.phones,"phone")+' run'+(p.phones===1?"s":"")+' this profile">RUNNING</span>':""}</span>
     <span class="ps">${esc(gameName(p.game_url)||"no game link yet")}</span><span class="ps">${plural(p.phones,"phone")} · CPU ${p.cpu_pct?p.cpu_pct+"%":"no limit"}${p.ram_mb?" · RAM "+gbs(p.ram_mb):""} · ${plural(p.scripts,"script")} · ${NT-(p.tabs_off||[]).length}/${NT} tabs${" · "+psShort(p)}</span></button>`).join("")
     +(prCur==="new"?'<button type="button" class="on"><span class="pn"><span>New profile</span></span><span class="ps">not saved yet</span></button>':""));
-  if(!prDirty)prFill();prSide()}
+  if(!prDirty&&!cdsWas)prFill();prSide()}
 async function prLeaveOk(){return !prDirty||await ask("This profile has changes that are not saved. Leave them?","Leave")}
 function openProfiles(id){if(ovOpen)closeOverview();if(ppId)closePhone();if(gsOpen)closeGstats();if(stOpen)closeStats();if(tlOpen)closeTools();prOpen=true;if(id!=null)prCur=id;prDirty=false;
   history.replaceState(null,"","#profiles");document.querySelector(".main").classList.add("phone-open");document.body.classList.add("phone-open");
@@ -1700,12 +1701,13 @@ $("prBack").onclick=async()=>{if(await prLeaveOk())closeProfiles()};
 // ---------- Tools page: account formatter + private servers -> username:link. Everything stays in this page only
 // (no saving, no sending): the boxes are emptied when the page is left, and the browser is told not to keep them ----------
 let tlOpen=false,tfFmt="up",ovOpen=false;
-// one account line -> {u,p,c}: the cookie starts at "_|WARNING" (which has a ":" in it); otherwise user:pass[:cookie]
+// one account line -> {u,p,c}: user:pass or user:pass:cookie. The username ends at the first ":"; the cookie starts at
+// "_|WARNING" (which has a ":" in it); everything between is the password, ":" and all (alice:pa:ss = password pa:ss,
+// the same as the phone page keeps)
 function accParse(line){const t=line.trim();if(!t)return null;
   let head=t,c="";const w=t.search(/:?_\|WARNING/i);
   if(w>=0){head=t.slice(0,w);c=t.slice(w).replace(/^:/,"")}
   const i=head.indexOf(":");let u=i<0?head:head.slice(0,i),p=i<0?"":head.slice(i+1);
-  if(!c&&p.includes(":")){const j=p.indexOf(":");c=p.slice(j+1);p=p.slice(0,j)}
   u=u.trim();return u?{u,p:p.trim(),c:c.trim()}:null}
 const tlLines=t=>t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
 function tfRun(){const ls=tlLines($("tfIn").value),out=[];let miss=0;
@@ -2393,7 +2395,7 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   const on=isOn(ppId),inf=p.info||{};fx.text($("ppName"),p.name||ppId);
   {const fs=farmOf(p),pr=isProc(p),b=$("ppBadge");fx.cls(b,"badge"+(pr?" proc":{farm:" ok",join:" warn",bad:" bad"}[fs[0]]));fx.text(b,pr?"PROCESSING":fs[1],true);fx.attr(b,"title",pr?"":fs[2])}
   fx.text($("ppModel"),inf.model||"Phone");{const pr=profOf(p);fx.text($("ppProf"),pr?"Profile: "+pr.name:"No profile");$("ppProf").dataset.pr=pr?pr.id:""}const tot=+inf.clones_total||0,act=+inf.clones_active||0;
-  fx.text($("ppStat").querySelector("span"),!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?csName(p):"Roblox"}`:!tabsOnN(p)?"All tabs off":"No clones",true);ppStatuses();
+  fx.text($("ppStat").querySelector("span"),!on?"Offline":tot?`${act} / ${tot} ${inf.clone_set?csName(p):"Roblox"}`:!tabsOnN(p)?"All tabs off":isUvip(p)?"No Delta Official App":"No clones",true);ppStatuses();
   fx.cls($("ppStat").querySelector("i"),!tot||!on?"":act>=tot?"ok":act>0?"part":"bad");
   renderSys($("ppSys"),p,on);
   renderTabs(on?inf:null);
@@ -2403,7 +2405,10 @@ function renderPP(){if(!ppId)return;const p=phones.get(ppId);renderFarm(p);if(!p
   else{s.classList.remove("has");img.hidden=true;fx.text(s.querySelector(".ns"),on?"Loading screen...":offTxt(p.id))}}
 async function ppSave(){if(!ppId)return;
   if(!ppRows){$("ppMsg").textContent="Not saved - this phone's accounts are still loading. Press Save again when they show";return}
-  const list=[];for(let k=1;k<=NT;k++){const l=getL(k);if(l||ppWas[k])list.push({clone:k,login:l})}   // (empty and nothing was shown there: left out, an empty login deletes)
+  const list=[],one=oneTab(phones.get(ppId)),out=[];
+  for(let k=1;k<=NT;k++){const l=getL(k);
+    if(one&&k>1&&l){if(l!==(ppWas[k]||""))out.push(k);continue}   // (a one-tab phone: only tab 1 gets an account - emptying tab 2+ still removes one)
+    if(l||ppWas[k])list.push({clone:k,login:l})}   // (empty and nothing was shown there: left out, an empty login deletes)
   // the same account twice on this page: only the first one is saved
   for(const a of $("ppList").querySelectorAll(".acc"))a.classList.remove("err","warn");
   const seenU={},here=[];for(const x of list){const u=x.login.split(":")[0].trim().toLowerCase();if(!u)continue;
@@ -2412,7 +2417,8 @@ async function ppSave(){if(!ppId)return;
   let r;try{r=await rpc("ugc_dash_logins_save",{p_phone:ppId,p_list:toSave})}catch(e){$("ppMsg").textContent=why("Couldn't save",e);return}
   for(const e of r.errors||[])accEl(e.clone)?.classList.add("err");
   ppDirty=!!(r.errors||[]).length;for(const w of r.warnings||[])accEl(w.clone)?.classList.add("warn");
-  $("ppMsg").textContent=`Saved ${r.saved} account${r.saved===1?"":"s"}`+(r.errors&&r.errors.length?" - not saved: "+r.errors.map(e=>`clone ${e.clone} (${e.error})`).join(", "):"");
+  $("ppMsg").textContent=`Saved ${r.saved} account${r.saved===1?"":"s"}`+(r.errors&&r.errors.length?" - not saved: "+r.errors.map(e=>`clone ${e.clone} (${e.error})`).join(", "):"")+
+    (out.length?` - clone ${out.join(", ")} not saved (${planOf(phones.get(ppId))} phones run 1 tab)`:"");
   const ws=[...(r.warnings||[]).map(w=>`Clone ${w.clone}: ${w.username} is already on ${w.where}`),...here];
   if(ws.length){ppDirty=true;$("ppMsg").textContent+=` - ${ws.length} repeated, not saved`;
     ask(`Saved the rest. ${ws.length===1?"This account is":"These accounts are"} already used, so ${ws.length===1?"it was":"they were"} not saved:\n\n`+ws.join("\n"),"OK")}
@@ -2462,21 +2468,21 @@ $("ppList").addEventListener("click",async e=>{const b=e.target.closest("[data-t
     toast(on?`Tab ${k} is on for this phone - `+(p.farm?"Start opens it and puts it in the game":"it opens when Start is on"):`Tab ${k} is off for this phone - it is closed and stays closed`)}
   catch(err){h.undo();ppStatuses();toast(why("Couldn't switch the tab",err))}b.disabled=false});
 $("ppBackProf").onclick=async()=>{const p=phones.get(ppId);if(!p)return;const ks=Object.keys(p.tabs_over||{}).map(Number).sort((a,b)=>a-b);if(!ks.length)return;
-  const pr=profOf(p);if(!pr){toast("This phone has no profile yet");return}const chg=ks.filter(k=>!!p.tabs_over[k]===(pr.tabs_off||[]).includes(k));
+  const pr=profOf(p);if(!pr){toast("This phone has no profile yet");return}const chg=ks.filter(k=>!(k>1&&oneTab(p))&&!!p.tabs_over[k]===(pr.tabs_off||[]).includes(k));   // (GVIP / UVIP: tabs 2+ stay off whatever)
   if(!await ask(`Back to the profile "${pr.name}" on ${p.name}?\nThis phone's own switches (tab ${ks.join(", ")}) are cleared, so every tab follows the profile again.`+(chg.length?`\n\nThat changes tab ${chg.join(", ")}: `+chg.map(k=>`${k} goes ${(pr.tabs_off||[]).includes(k)?"off":"on"}`).join(", ")+".":"\n\nNo tab changes - they already are as the profile says."),"Back to profile"))return;
   try{await rpc("ugc_dash_tabs_reset",{p_phone:ppId});hold(p.id,"tabs_over",{}).ok();ppStatuses();toast("This phone follows its profile's tabs again")}catch(err){toast(why("Couldn't do that",err))}};
 $("ppBack").onclick=closePhone;$("ppProf").onclick=()=>{const id=+$("ppProf").dataset.pr;if(id)openProfiles(id)};$("ppSave").onclick=ppSave;$("ppScreen").onclick=()=>ppId&&openLive(ppId);
 $("ppShow").onchange=()=>{for(const i of $("ppList").querySelectorAll(".acc .p"))i.classList.toggle("masked",!$("ppShow").checked)};
 // Paste accounts in the box (one per line: username:password or username:password:cookie), then Confirm: clones 1-15 are
-// filled in order (line 1 -> clone 1 ...) with the username and the password only. The box is emptied, so no cookie stays
-// on the page. Nothing is stored until Save
+// filled in order (line 1 -> clone 1 ...) with the username and the password only (a one-tab phone: clone 1 only). The box
+// is emptied, so no cookie stays on the page. Nothing is stored until Save
 $("ppConfirm").onclick=()=>{const all=$("ppPaste").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   if(!all.length){$("ppMsg").textContent="Paste the accounts in the box first - one per line";$("ppPaste").focus();return}
   const good=[];let bad=0,ck=0;for(const l of all){const [u,p]=splitAcc(l);if(u&&p){good.push(u+":"+p);if(/_\|WARNING/i.test(l))ck++}else bad++}
   if(!good.length){$("ppMsg").textContent="No account found - each line has to be username:password (a cookie after it is fine)";return}
-  const use=good.slice(0,NT);use.forEach((l,i)=>{setL(i+1,l);accEl(i+1).classList.remove("err","warn")});
+  const ph=phones.get(ppId),max=oneTab(ph)?1:NT,use=good.slice(0,max);use.forEach((l,i)=>{setL(i+1,l);accEl(i+1).classList.remove("err","warn")});
   ppDirty=true;$("ppPaste").value="";
-  $("ppMsg").textContent=`Filled clone${use.length===1?" 1":"s 1-"+use.length} - press Save`+(ck?" (cookies left out)":"")+(good.length>NT?` - only the first ${NT} of ${good.length} were used`:"")+(bad?` - ${bad} line${bad===1?"":"s"} skipped (no password)`:"")};
+  $("ppMsg").textContent=`Filled clone${use.length===1?" 1":"s 1-"+use.length} - press Save`+(ck?" (cookies left out)":"")+(good.length>max?` - only the first ${max} of ${good.length} ${max===1?"was":"were"} used`+(max<NT?` (${planOf(ph)} phones run 1 tab)`:""):"")+(bad?` - ${bad} line${bad===1?"":"s"} skipped (no password)`:"")};
 // Remove: every saved account of this phone is deleted from the dashboard (asks first). The tabs aren't touched: they
 // stay as they are until new accounts are saved (those are then logged in, the old account logged out first)
 $("ppRemove").onclick=async()=>{if(!ppId)return;const n=(ppRows||[]).length;

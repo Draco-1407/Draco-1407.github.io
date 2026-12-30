@@ -322,10 +322,11 @@ const LINK_OLD=3600;
 const anyLink=p=>/^https:\/\/\S+$/i.test(p.link||"")?p.link:"";
 const linkOld=p=>!!anyLink(p)&&now-(p.link_at||0)>LINK_OLD;
 const linkOf=p=>linkOld(p)?"":anyLink(p);
-// the UgPhone plan: the "(SVIP)" / "(GVIP)" / "(UVIP)" in the phone's name, else in its profile's name
-const planOf=p=>{const m=/\b(SVIP|GVIP|UVIP)\b/i.exec(p.name||"")||/\b(SVIP|GVIP|UVIP)\b/i.exec(p.profile||"");return m?m[1].toUpperCase():""};
+// the UgPhone plan: from the database (the same as the main page: the UgPhone card's plan, else RAM + cores, else the name);
+// an older database sends none: then the "(SVIP)" / "(GVIP)" / "(UVIP)" in the phone's name, else in its profile's name
+const planOf=p=>{if(p.plan)return String(p.plan).toUpperCase();const m=/\b(SVIP|GVIP|UVIP)\b/i.exec(p.name||"")||/\b(SVIP|GVIP|UVIP)\b/i.exec(p.profile||"");return m?m[1].toUpperCase():""};
 const inPlan=p=>!planF||planOf(p)===planF;
-const isOn=p=>now-(p.seen||0)<=OFFLINE_AFTER;
+const isOn=p=>now-(p.seen||0)<OFFLINE_AFTER;   // (as the main page and the database: under 150 s)
 const keyWaiting=p=>!!(p.key&&p.used!==p.key);          // a key is saved that the phone hasn't typed yet
 const keyBad=p=>!!(p.key&&p.used===p.key&&p.used_ok===false);
 // a phone you still have to get a key for: it needs one, has a link, and has no new key waiting to be typed
@@ -555,7 +556,7 @@ async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
     rpc("ugc_dash_send",{p_ids:[p.id],p_cmd:"delta-key"},true).catch(()=>{});
     toast(twins.length?`Key moved here from ${twins[0].name||twins[0].id} (it was refused there) - ${p.name||p.id} types it in by itself`:`Key saved on ${p.name||p.id} - the phone types it in by itself`);poll()}
   catch(e){toast(e.message==="setup"?"Put in the dashboard password first":e.message==="wrong password"?"Wrong dashboard password - fix it in Settings":
-    e.message==="locked"?"Locked for a while (too many wrong passwords)":"Not saved: "+e.message)}
+    e.message==="locked"?"Locked for a while (too many wrong passwords)":e.name==="TimeoutError"||e.name==="AbortError"?"Not sure if it was saved (no answer in 20 s) - look at the block in a moment":"Not saved: "+e.message)}
   finally{btn.disabled=false}}
 async function clearKey(d){const p=findP(d.dataset.id);if(!p||!p.key)return;
   if(!confirm(`Clear the saved key of ${p.name||p.id}?\nThe phone stops typing it in.`))return;
