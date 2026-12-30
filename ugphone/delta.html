@@ -540,6 +540,7 @@ const findP=id=>phones.find(p=>p.id===id);
 function setKey(id,k){edits++;h=null;const p=findP(id);if(p){p.key=k;p.key_at=k?now||Math.floor(Date.now()/1000):null}}
 async function saveKey(d){const p=findP(d.dataset.id);if(!p)return;
   const inp=d.querySelector(".kin"),btn=d.querySelector("[data-act=save]"),k=inp.value.trim();
+  if(btn.disabled)return;   // (still saving: Enter pressed again saved it twice and sent the phone 2 "type it now")
   if(!k){toast("Paste the key first");inp.focus();return}
   if(/\s/.test(k)){toast("A key has no spaces - copy just the key");inp.focus();return}
   if(!/^[A-Za-z0-9_.:-]+$/.test(k)){toast("A key is only letters, numbers and _ . : - - copy just the key");inp.focus();return}
